@@ -17,6 +17,7 @@ from GameChatCollector.Selection.ChannelEligibilityEvaluator import ChannelEligi
 from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
 from GameChatCollector.Selection.ChannelTypeScreener import ChannelTypeReviewBook, ChannelTypeScreener
 from GameChatCollector.Selection.ChatReplayChecker import ChatReplayChecker
+from GameChatCollector.Selection.CohortActivator import CohortActivator, load_channel_attributes
 from GameChatCollector.Selection.CohortReporter import CohortReporter
 from GameChatCollector.Selection.EligibilityCriteria import build_default_criteria
 from GameChatCollector.Selection.EligibilityRejudger import EligibilityRejudger
@@ -24,6 +25,7 @@ from GameChatCollector.Settings import Settings
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
 from GameChatCollector.Sources.YouTubeApiClient import YouTubeApiClient
 from GameChatCollector.Storage.CatalogRepository import CatalogRepository
+from GameChatCollector.Storage.CollectionRepository import CollectionRepository
 from GameChatCollector.Storage.RawStore import RawStore
 
 app = typer.Typer(help="GameChatCollector command-line interface.", no_args_is_help=True)
@@ -45,6 +47,7 @@ class Context:
         self.quota = QuotaSettings.load(config / "ApiQuota.yaml")
         self.repository = CatalogRepository(self.settings.catalog_path)
         self.budget = QuotaBudget(self.quota, self.repository, profile)
+        self.collection = CollectionRepository(self.settings.catalog_path)
 
     def build_screener(self) -> ChannelTypeScreener:
         """Creates the C6 screener with the current review log."""
@@ -103,6 +106,15 @@ def report_channels(reference_date: ReferenceOption, out: Annotated[Path, typer.
     directory = out / f"Policy{context.policy.policy_version}_{reference_date.replace('-', '')}"
     files = CohortReporter(context.policy).write(records, context.repository.list_candidates(), directory)
     typer.echo(f"wrote {files.eligibility_csv}, {files.cohort_csv}, {files.summary_md}")
+
+
+@channels_app.command("activate")
+def activate_channels(reference_date: ReferenceOption) -> None:
+    """Makes the PASSED channels of this policy version and reference date the collected cohort (offline)."""
+    context = Context()
+    activator = CohortActivator(context.repository, context.collection, load_channel_attributes(context.settings.config_dir / "Channels.csv"))
+    report = activator.activate(context.policy.policy_version, reference_date, datetime.now(UTC))
+    typer.echo(f"active={report.activated} deactivated={report.deactivated}")
 
 
 @app.command("status")
