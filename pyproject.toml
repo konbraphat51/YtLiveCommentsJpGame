@@ -7,9 +7,12 @@ requires-python = ">=3.12"
 dependencies = [
   "defusedxml>=0.7.1",
   "httpx>=0.27",
+  "pyarrow>=26.0.1",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
   "pyyaml>=6.0",
+  "sudachidict-core>=20261015",
+  "sudachipy>=0.7.0",
   "typer>=0.12",
   "tzdata>=2026.6",
   "yt-dlp>=2026.12.6",
@@ -22,6 +25,7 @@ collector = "GameChatCollector.Cli:app"
 dev = [
   "black>=24.4",
   "mypy>=1.10",
+  "pyarrow-stubs>=20.0.0.20260819",
   "pytest>=8.2",
   "ruff>=0.5",
   "types-defusedxml>=0.7.0.20260504",
@@ -47,8 +51,8 @@ packages = ["GameChatCollector"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-# yt-dlp ships no type information
-module = ["yt_dlp", "yt_dlp.*"]
+# yt-dlp ships no type information; sudachipy ships stubs without a py.typed marker
+module = ["yt_dlp", "yt_dlp.*", "sudachipy", "sudachipy.*"]
 ignore_missing_imports = true
 
 [tool.black]
