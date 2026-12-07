@@ -95,4 +95,6 @@ def test_pipeline_discovers_evaluates_and_reports(tmp_path: Path) -> None:
     assert GOOD in files.cohort_csv.read_text(encoding="utf-8-sig")
     summary = files.summary_md.read_text(encoding="utf-8")
     assert "Sensitivity" in summary and "C6 review queue" in summary
+    assert "C5 (chat replay) is PENDING for 1 candidates" in summary
+    assert b"\r\n" not in files.summary_md.read_bytes()
     assert any((tmp_path / "Raw" / "Api").rglob("*.json.gz"))
