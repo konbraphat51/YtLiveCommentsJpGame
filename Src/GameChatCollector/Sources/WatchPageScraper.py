@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import json
-import random
 import re
-import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
+
+from GameChatCollector.Operations.RateLimiter import RateLimiter
 
 INITIAL_DATA_PATTERN = re.compile(r"var ytInitialData\s*=\s*(\{.*?\});\s*</script>", re.S)
 WATCH_URL = "https://www.youtube.com/watch"
@@ -84,29 +84,29 @@ def parse_watch_facts(video_id: str, initial_data: dict[str, Any]) -> WatchPageF
 class WatchPageScraper:
     """Fetches watch pages politely (one request per interval, with jitter) and parses them."""
 
-    def __init__(self, http: httpx.Client | None = None, min_interval_seconds: float = 1.0) -> None:
+    def __init__(self, limiter: RateLimiter | None = None, http: httpx.Client | None = None) -> None:
         """Creates a scraper.
 
         Args:
+            limiter: Shared limiter for YouTube web endpoints (default: one request per second).
             http: Optional HTTP client (for tests).
-            min_interval_seconds: Minimum delay between requests.
         """
+        self._limiter = limiter or RateLimiter()
         self._http = http or httpx.Client(timeout=30.0, follow_redirects=False, headers={"Accept-Language": "ja,en;q=0.8", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"})
-        self._min_interval = min_interval_seconds
-        self._last_request = 0.0
 
     def fetch_facts(self, video_id: str) -> WatchPageFacts:
         """Fetches and parses one watch page; raises WatchPageBlockedError on a bot check."""
-        wait = self._min_interval + random.uniform(0, self._min_interval / 2) - (time.monotonic() - self._last_request)
-        if wait > 0:
-            time.sleep(wait)
+        return parse_watch_facts(video_id, self.fetch_initial_data(video_id))
+
+    def fetch_initial_data(self, video_id: str) -> dict[str, Any]:
+        """Fetches one watch page and returns its ytInitialData; raises WatchPageBlockedError on a bot check."""
+        self._limiter.wait()
         response = self._http.get(WATCH_URL, params={"v": video_id, "hl": "ja", "gl": "JP"})
-        self._last_request = time.monotonic()
         if response.is_redirect or response.status_code == 429:
-            raise WatchPageBlockedError(f"watch page blocked (HTTP {response.status_code}); run check-chat from another network")
+            raise WatchPageBlockedError(f"watch page blocked (HTTP {response.status_code}); run from a network where watch pages load")
         response.raise_for_status()
         match = INITIAL_DATA_PATTERN.search(response.text)
         if match is None:
             raise ValueError(f"ytInitialData not found for {video_id}")
         data: dict[str, Any] = json.loads(match.group(1))
-        return parse_watch_facts(video_id, data)
+        return data

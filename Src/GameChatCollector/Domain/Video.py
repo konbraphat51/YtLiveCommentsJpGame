@@ -70,6 +70,7 @@ class Video:
     metadata_fetched_at: datetime | None = None
     final_metadata_at: datetime | None = None
     skip_reason: str | None = None
+    discovery_source: str = "rss"
 
     @property
     def duration_ms(self) -> int | None:

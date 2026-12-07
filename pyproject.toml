@@ -5,6 +5,7 @@ description = "Collects YouTube Live chat from Japanese game streamers and links
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+  "defusedxml>=0.7.1",
   "httpx>=0.27",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
@@ -23,6 +24,7 @@ dev = [
   "mypy>=1.10",
   "pytest>=8.2",
   "ruff>=0.5",
+  "types-defusedxml>=0.7.0.20260504",
   "types-pyyaml>=6.0",
 ]
 

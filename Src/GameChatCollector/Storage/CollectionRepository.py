@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS channels (
   tags TEXT NOT NULL DEFAULT '',
   is_active INTEGER NOT NULL DEFAULT 1,
   added_at TEXT NOT NULL,
-  rss_checked_at TEXT
+  rss_checked_at TEXT,
+  backfill_slices INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS videos (
   video_id TEXT PRIMARY KEY,
@@ -42,7 +43,8 @@ CREATE TABLE IF NOT EXISTS videos (
   capture_mode TEXT,
   metadata_fetched_at TEXT,
   final_metadata_at TEXT,
-  skip_reason TEXT
+  skip_reason TEXT,
+  discovery_source TEXT NOT NULL DEFAULT 'rss'
 );
 CREATE INDEX IF NOT EXISTS videos_state ON videos (state);
 CREATE TABLE IF NOT EXISTS collection_runs (
@@ -63,6 +65,12 @@ CREATE TABLE IF NOT EXISTS raw_artifacts (
 );
 """
 
+# columns added after the first release of a table, applied to older catalogs on open
+MIGRATIONS = {
+    "channels": {"backfill_slices": "INTEGER NOT NULL DEFAULT 0"},
+    "videos": {"discovery_source": "TEXT NOT NULL DEFAULT 'rss'"},
+}
+
 VIDEO_COLUMNS = (
     "video_id",
     "channel_id",
@@ -82,6 +90,7 @@ VIDEO_COLUMNS = (
     "metadata_fetched_at",
     "final_metadata_at",
     "skip_reason",
+    "discovery_source",
 )
 
 
@@ -104,6 +113,16 @@ class CollectionRepository:
         self._connection = sqlite3.connect(path)
         self._connection.row_factory = sqlite3.Row
         self._connection.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Adds columns that older catalogs lack."""
+        for table, columns in MIGRATIONS.items():
+            existing = {row["name"] for row in self._connection.execute(f"PRAGMA table_info({table})")}
+            for column, definition in columns.items():
+                if column not in existing:
+                    self._connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        self._connection.commit()
 
     def close(self) -> None:
         """Closes the connection."""
@@ -155,6 +174,24 @@ class CollectionRepository:
         with self._connection:
             self._connection.execute("UPDATE channels SET rss_checked_at = ? WHERE channel_id = ?", (checked_at.isoformat(), channel_id))
 
+    def load_backfill_slices(self) -> dict[str, int]:
+        """Returns how many backfill slices each active channel has completed."""
+        return {row["channel_id"]: int(row["backfill_slices"]) for row in self._connection.execute("SELECT channel_id, backfill_slices FROM channels WHERE is_active = 1")}
+
+    def mark_backfill_slice_done(self, channel_id: str, slices: int) -> None:
+        """Stores the number of completed backfill slices of a channel."""
+        with self._connection:
+            self._connection.execute("UPDATE channels SET backfill_slices = ? WHERE channel_id = ?", (slices, channel_id))
+
+    def load_collected_game_hours(self, game_category_ids: tuple[int, ...]) -> dict[str, float]:
+        """Returns hours of finished game streams tracked per channel (used to balance backfill)."""
+        marks = ", ".join("?" * len(game_category_ids))
+        rows = self._connection.execute(
+            f"SELECT channel_id, SUM((julianday(actual_end) - julianday(actual_start)) * 24) AS hours FROM videos WHERE actual_end IS NOT NULL AND category_id IN ({marks}) GROUP BY channel_id",
+            game_category_ids,
+        )
+        return {row["channel_id"]: float(row["hours"] or 0.0) for row in rows}
+
     @staticmethod
     def _to_channel(row: sqlite3.Row) -> CohortChannel:
         """Maps a channels row."""
@@ -172,14 +209,21 @@ class CollectionRepository:
 
     # --- videos ---
 
-    def add_discovered_videos(self, channel_id: str, video_ids: Iterable[tuple[str, datetime | None]], discovered_at: datetime) -> int:
-        """Registers (video_id, published_at) pairs as DISCOVERED unless already tracked; returns how many are new."""
+    def add_discovered_videos(self, channel_id: str, video_ids: Iterable[tuple[str, datetime | None]], discovered_at: datetime, source: str = "rss") -> int:
+        """Registers (video_id, published_at) pairs as DISCOVERED unless already tracked; returns how many are new.
+
+        Args:
+            channel_id: The uploading channel.
+            video_ids: Pairs of video ID and publication time.
+            discovered_at: When they were found.
+            source: "rss" (lane L1 metadata) or "backfill" (lane L2 metadata).
+        """
         added = 0
         with self._connection:
             for video_id, published_at in video_ids:
                 cursor = self._connection.execute(
-                    "INSERT OR IGNORE INTO videos (video_id, channel_id, state, discovered_at, published_at) VALUES (?, ?, ?, ?, ?)",
-                    (video_id, channel_id, VideoState.DISCOVERED.value, discovered_at.isoformat(), _format_time(published_at)),
+                    "INSERT OR IGNORE INTO videos (video_id, channel_id, state, discovered_at, published_at, discovery_source) VALUES (?, ?, ?, ?, ?, ?)",
+                    (video_id, channel_id, VideoState.DISCOVERED.value, discovered_at.isoformat(), _format_time(published_at), source),
                 )
                 added += cursor.rowcount
         return added
@@ -235,6 +279,7 @@ class CollectionRepository:
             _format_time(video.metadata_fetched_at),
             _format_time(video.final_metadata_at),
             video.skip_reason,
+            video.discovery_source,
         )
 
     @staticmethod
@@ -259,6 +304,7 @@ class CollectionRepository:
             metadata_fetched_at=_parse_time(row["metadata_fetched_at"]),
             final_metadata_at=_parse_time(row["final_metadata_at"]),
             skip_reason=row["skip_reason"],
+            discovery_source=row["discovery_source"],
         )
 
     # --- runs and artifacts ---

@@ -24,6 +24,8 @@ class PlaylistReadResult:
 
     items: list[dict[str, Any]]
     is_truncated: bool
+    # False once the oldest upload of the playlist has been read
+    has_more: bool = True
 
 
 class YouTubeApiClient:
@@ -94,7 +96,7 @@ class YouTubeApiClient:
             published = [parse_api_datetime(i.get("contentDetails", {}).get("videoPublishedAt")) for i in page_items]
             token = page.get("nextPageToken")
             if not token or any(p is not None and p < since for p in published):
-                return PlaylistReadResult(items, is_truncated=False)
+                return PlaylistReadResult(items, is_truncated=False, has_more=token is not None)
         return PlaylistReadResult(items, is_truncated=True)
 
     def list_videos(self, video_ids: list[str], lane: Lane) -> list[dict[str, Any]]:
