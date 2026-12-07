@@ -253,6 +253,11 @@ class CollectionRepository:
             params.append(limit)
         return [self._to_video(row) for row in self._connection.execute(query, params)]
 
+    def list_game_cards(self) -> list[tuple[str, str]]:
+        """Returns distinct (game topic channel ID, displayed title) pairs seen on watch pages."""
+        rows = self._connection.execute("SELECT game_card_channel_id AS c, MIN(game_card_title) AS t FROM videos WHERE game_card_channel_id IS NOT NULL GROUP BY game_card_channel_id ORDER BY c")
+        return [(row["c"], row["t"] or "") for row in rows]
+
     def count_videos_by_state(self) -> dict[str, int]:
         """Returns the number of videos per state."""
         return {row["state"]: int(row["n"]) for row in self._connection.execute("SELECT state, COUNT(*) AS n FROM videos GROUP BY state")}
