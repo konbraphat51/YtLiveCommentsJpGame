@@ -165,3 +165,4 @@ export default {
 - Cohort outputs are committed under `Cohorts/Policy<version>_<YYYYMMDD>/`; `Data/` (catalog, raw responses) is git-ignored and lost when the cloud container is reclaimed.
 - C5 for the 2026-11-24 cohort was measured on 2026-12-07 from the user's Windows machine (1,809 pages, no bot check at ~1 req/s): the final cohort is 248 PASSED (C6 resolved). The committed `Catalog.sqlite` snapshot includes it.
 - C6 decisions are human by default (`Config/ChannelTypeReviews.csv`). Claude fills them in only when the user explicitly delegates them (done once on 2026-12-07); log `reviewer` as `Claude (delegated by user)` and cite the checklist question in `reason`.
+- Title abbreviations (マイクラ, APEX, スト6, ...) never match game-card names: add them to `Config/GameAliases.csv` (game_id from the `games` table) and put agency names or generic words in `STOP_WORDS` (`Attribution/GameResolver.py`). `collector attribute` prints the top unresolved tokens to guide this.
