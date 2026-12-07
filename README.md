@@ -8,11 +8,11 @@ A data-collection pipeline that builds a dataset of YouTube Live chat from Japan
 
 ## Status
 
-Channel selection is implemented: candidate discovery, measurement of criteria C1–C6, Data API quota lanes with priority rules, and the cohort report. The first list is in [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/). Chat collection and game attribution are still at the design stage.
+Channel selection and the archive pipeline (Phase 1 MVP) are implemented: stream discovery (RSS and backfill), metadata and game cards, chat replay download, normalization, game attribution from chapters, game cards and titles, the versioned dataset export and the query layer. The final 2026-11-24 cohort (248 channels) is in [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/). Vision-based segmentation (Phase 2), live capture (Phase 3) and the persistent API work queue (`ApiScheduler`) are not built yet.
 
 ## Setup (first time)
 
-Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), and a YouTube Data API v3 key.
+Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), a YouTube Data API v3 key, and a network where YouTube watch pages load (not a cloud IP address).
 
 ```bash
 git clone https://github.com/konbraphat51/YtLiveCommentsJpGame.git
@@ -26,7 +26,7 @@ cd YtLiveCommentsJpGame
 uv sync
 ```
 
-Copy `.env.example` to `.env` and set `YOUTUBE_API_KEY` (`YT_API` is also accepted).
+Copy `.env.example` to `.env`. Set `YOUTUBE_API_KEY` (`YT_API` is also accepted) and `AUTHOR_HASH_SECRET` (a long random string that pseudonymizes commenters; never change it within a dataset).
 
 ## Running (second time and later)
 
@@ -50,6 +50,30 @@ uv run collector channels report --reference-date 2026-11-24
 
 `check-chat` reads watch pages and needs a network where YouTube serves them (cloud IP addresses get a bot check). To continue the 2026-11-24 cohort on another machine without spending quota again, copy `Cohorts/Policy1.0.0_20261124/Catalog.sqlite` (a snapshot of the catalog) to `Data/Catalog.sqlite` first. After logging C6 decisions in `Config/ChannelTypeReviews.csv`, run `apply-reviews` and then `report` again.
 
+### Collecting chat
+
+Make the PASSED channels of a cohort the collected channels, then run the pipeline. `collector run` does one tick of discovery, metadata, chat, normalization and attribution, so it can be scheduled (for example, every 30 minutes in Windows Task Scheduler).
+
+```bash
+uv run collector channels activate --reference-date 2026-11-24
+```
+
+```bash
+uv run collector run
+```
+
+To add past streams (lane L2), run `collect backfill` and then `collect metadata`. To build and query a dataset:
+
+```bash
+uv run collector export
+```
+
+```bash
+uv run collector query --dataset Dataset/v20261207 --game マイクラ --keyword 草 --out Out/kusa.parquet
+```
+
+The same filters are available in Python through `GameChatCollector.Query.DatasetQuery`.
+
 ## Important CLIs
 
 | Command                            | Purpose                                                                                        |
@@ -59,7 +83,17 @@ uv run collector channels report --reference-date 2026-11-24
 | `collector channels check-chat`    | Measures C5 (chat replay) from watch pages                                                     |
 | `collector channels apply-reviews` | Re-judges stored evaluations after C6 review decisions (offline)                               |
 | `collector channels report`        | Writes `ChannelEligibility.csv`, `Cohort.csv` and `Summary.md` under `Cohorts/`                |
-| `collector status`                 | Shows Data API units spent and remaining per lane today                                        |
+| `collector channels activate`      | Makes the PASSED channels of a cohort the collected channels (offline)                         |
+| `collector collect discover`       | Registers new uploads of cohort channels from RSS (no quota)                                   |
+| `collector collect backfill`       | Registers past uploads slice by slice, round-robin over channels (lane L2)                     |
+| `collector collect metadata`       | Refreshes video metadata (lanes L1/L2) and reads game cards after streams end                  |
+| `collector collect chat`           | Downloads chat replays of finished game streams with yt-dlp                                    |
+| `collector collect normalize`      | Writes normalized, pseudonymized message Parquet files                                         |
+| `collector attribute`              | Labels videos with game segments (offline; `--all` re-attributes everything)                   |
+| `collector run`                    | Runs discover, metadata, chat, normalize and attribute once                                    |
+| `collector export`                 | Writes a versioned dataset under `Dataset/` (Parquet, DuckDB views, manifest, datasheet)       |
+| `collector query`                  | Filters a dataset by game, comment, channel and time and writes the result                     |
+| `collector status`                 | Shows quota per lane, videos per state, recent failures and unresolved title tokens            |
 
 ## Development
 

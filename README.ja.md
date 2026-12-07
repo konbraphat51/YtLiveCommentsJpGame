@@ -8,11 +8,11 @@
 
 ## ステータス
 
-チャンネル選定まで実装済みです。具体的には、候補の探索、基準 C1〜C6 の測定、Data API のクォータのレーンと優先度ルール、コホートの報告です。最初のリストは [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/) にあります。チャットの収集とゲームの紐づけは、まだ設計段階です。
+チャンネル選定と、アーカイブ収集のパイプライン(Phase 1 の MVP)を実装済みです。具体的には、配信の発見(RSS と過去分の遡り)、メタデータとゲームカード、チャットリプレイの取得、正規化、チャプター・ゲームカード・タイトルによるゲームの紐づけ、版付きのデータセットの書き出し、検索の層です。2026-11-24 の確定コホート(248 チャンネル)は [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/) にあります。画像による区間分け(Phase 2)、ライブ取得(Phase 3)、API 作業の永続キュー(`ApiScheduler`)は、まだありません。
 
 ## セットアップ(初回)
 
-必要なもの: Python 3.12 以上、[uv](https://docs.astral.sh/uv/)、YouTube Data API v3 のキー。
+必要なもの: Python 3.12 以上、[uv](https://docs.astral.sh/uv/)、YouTube Data API v3 のキー、YouTube の視聴ページが読み込めるネットワーク(クラウドの IP アドレスは不可)。
 
 ```bash
 git clone https://github.com/konbraphat51/YtLiveCommentsJpGame.git
@@ -26,7 +26,7 @@ cd YtLiveCommentsJpGame
 uv sync
 ```
 
-`.env.example` を `.env` にコピーし、`YOUTUBE_API_KEY` を設定します(`YT_API` という名前でも読み込めます)。
+`.env.example` を `.env` にコピーします。`YOUTUBE_API_KEY`(`YT_API` という名前でも読み込めます)と `AUTHOR_HASH_SECRET` を設定してください。`AUTHOR_HASH_SECRET` はコメント投稿者を仮名化するための長いランダムな文字列で、同じデータセットの途中では変えないでください。
 
 ## 実行(2回目以降)
 
@@ -50,16 +50,50 @@ uv run collector channels report --reference-date 2026-11-24
 
 `check-chat` は視聴ページを読むので、YouTube が視聴ページを返すネットワークで実行してください。クラウドのIPアドレスでは、ボット確認の画面になります。2026-11-24 のコホートを別のマシンで続けるときは、先に `Cohorts/Policy1.0.0_20261124/Catalog.sqlite`(カタログのスナップショット)を `Data/Catalog.sqlite` にコピーしてください。そうすれば、クォータを使い直さずに済みます。C6 の判定を `Config/ChannelTypeReviews.csv` に記録したら、`apply-reviews` を実行してから、もう一度 `report` を実行します。
 
+### チャットの収集
+
+コホートの PASSED のチャンネルを収集対象にしてから、パイプラインを実行します。`collector run` は、発見・メタデータ・チャット・正規化・紐づけを 1 回ずつ実行します。定期実行に登録できます(例: Windows のタスク スケジューラで 30 分ごと)。
+
+```bash
+uv run collector channels activate --reference-date 2026-11-24
+```
+
+```bash
+uv run collector run
+```
+
+過去の配信を加えるとき(レーン L2)は、`collect backfill` を実行してから `collect metadata` を実行します。データセットを作って検索するには、次のようにします。
+
+```bash
+uv run collector export
+```
+
+```bash
+uv run collector query --dataset Dataset/v20261207 --game マイクラ --keyword 草 --out Out/kusa.parquet
+```
+
+同じフィルタは、Python からも `GameChatCollector.Query.DatasetQuery` で使えます。
+
 ## 主なCLI
 
-| コマンド                           | 用途                                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- |
-| `collector channels discover`      | `Config/ChannelCandidates.csv` と `search.list` による探索の枠から候補を追加する(レーン L4) |
-| `collector channels evaluate`      | 候補の C1〜C4 と C6 を測定する(レーン L3)                                                   |
-| `collector channels check-chat`    | 視聴ページから C5(チャットリプレイ)を測定する                                               |
-| `collector channels apply-reviews` | C6 の人手判定を記録した後、保存済みの評価を判定し直す(通信なし)                             |
-| `collector channels report`        | `Cohorts/` の下に `ChannelEligibility.csv`、`Cohort.csv`、`Summary.md` を書き出す           |
-| `collector status`                 | 当日のレーンごとの Data API 消費量と残りを表示する                                          |
+| コマンド                           | 用途                                                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `collector channels discover`      | `Config/ChannelCandidates.csv` と `search.list` による探索の枠から候補を追加する(レーン L4)           |
+| `collector channels evaluate`      | 候補の C1〜C4 と C6 を測定する(レーン L3)                                                             |
+| `collector channels check-chat`    | 視聴ページから C5(チャットリプレイ)を測定する                                                         |
+| `collector channels apply-reviews` | C6 の人手判定を記録した後、保存済みの評価を判定し直す(通信なし)                                       |
+| `collector channels report`        | `Cohorts/` の下に `ChannelEligibility.csv`、`Cohort.csv`、`Summary.md` を書き出す                     |
+| `collector channels activate`      | コホートの PASSED のチャンネルを収集対象にする(通信なし)                                              |
+| `collector collect discover`       | コホートのチャンネルの新しいアップロードを RSS から登録する(クォータ不要)                             |
+| `collector collect backfill`       | 過去のアップロードを、期間ごとにチャンネルを順番に回って登録する(レーン L2)                           |
+| `collector collect metadata`       | 動画のメタデータを更新し(レーン L1/L2)、配信終了後にゲームカードを読む                                |
+| `collector collect chat`           | 終了したゲーム配信のチャットリプレイを yt-dlp で取得する                                              |
+| `collector collect normalize`      | 正規化・仮名化したメッセージを Parquet に書き出す                                                     |
+| `collector attribute`              | 動画にゲームの区間を付ける(通信なし。`--all` で全件をやり直す)                                        |
+| `collector run`                    | discover、metadata、chat、normalize、attribute を 1 回ずつ実行する                                    |
+| `collector export`                 | `Dataset/` の下に版付きのデータセットを書き出す(Parquet、DuckDB のビュー、マニフェスト、データシート) |
+| `collector query`                  | データセットをゲーム・コメント・チャンネル・時間で絞り込み、結果を書き出す                            |
+| `collector status`                 | レーンごとのクォータ、状態ごとの動画数、最近の失敗、未解決のタイトルの語を表示する                    |
 
 ## 開発
 
