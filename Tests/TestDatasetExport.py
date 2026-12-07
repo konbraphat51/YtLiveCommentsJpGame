@@ -90,6 +90,9 @@ def test_query_filters_combine_across_axes(dataset: Path, tmp_path: Path) -> Non
     output = load_preset(preset, query).write(tmp_path / "Out" / "result.csv")
     assert output.read_text(encoding="utf-8").startswith('"message_id","text"')
     assert json.loads((tmp_path / "Out" / "result.csv.query.json").read_text(encoding="utf-8"))["rows"] == 3
+    # list columns such as tokens are space-joined in CSV
+    full_csv = query.comments(tokens=["建築"]).write(tmp_path / "Out" / "full.csv").read_text(encoding="utf-8")
+    assert "建築" in full_csv.splitlines()[1]
 
 
 def test_stats_views_aggregate_by_game(dataset: Path) -> None:

@@ -7,15 +7,25 @@ import json
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import duckdb
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.csv as pacsv
 import pyarrow.parquet as pq
 import yaml
 
 from GameChatCollector.Query.QueryFilters import ChannelFilter, CommentFilter, GameFilter, QueryFilter, SqlFragment, TimeFilter
+
+
+def flatten_list_columns(table: pa.Table) -> pa.Table:
+    """Joins list-of-string columns with spaces, because CSV cannot hold lists."""
+    for index, column in enumerate(table.schema):
+        if pa.types.is_list(column.type) or pa.types.is_large_list(column.type):
+            joined = cast("pa.ChunkedArray[Any]", pc.binary_join(table.column(index).cast(pa.list_(pa.string())), " "))
+            table = table.set_column(index, column.name, joined)
+    return table
 
 
 @dataclass(frozen=True)
@@ -101,7 +111,7 @@ class DatasetQuery:
         target.parent.mkdir(parents=True, exist_ok=True)
         table = self.to_arrow()
         if target.suffix.lower() == ".csv":
-            pacsv.write_csv(table, target)
+            pacsv.write_csv(flatten_list_columns(table), target)
         else:
             pq.write_table(table, target, compression="zstd")
         target.with_name(target.name + ".query.json").write_text(json.dumps(self.describe() | {"rows": table.num_rows}, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
