@@ -76,7 +76,7 @@
 
 値が定義できない場合は不合格です。ライブ配信が 1 本もなければ、C1 と C3 は不合格になります。
 
-**C5 の標本。** ゲーム配信のうち `sha256(video_id + hash_salt)` が小さい順に `k = min(5, ゲーム配信の本数)` 本を選びます。最新の配信ではなく、再現可能な疑似乱数の標本です。チャットリプレイの有無は視聴ページで判定します。`ytInitialData.contents.twoColumnWatchNextResults.conversationBar.liveChatRenderer` があればリプレイありです。同じページから `game_card_share` も取りますが、これは参考値として記録するだけです。
+**C5 の標本。** ゲーム配信のうち `sha256(video_id + hash_salt)` が小さい順に `k = min(5, ゲーム配信の本数)` 本を選びます。最新の配信ではなく、再現可能な疑似乱数の標本です。チャットリプレイの有無は視聴ページで判定します。`ytInitialData.contents.twoColumnWatchNextResults.conversationBar.liveChatRenderer` があればリプレイありです。同じページから `game_card_share` も取りますが、これは参考値として記録するだけです。ゲームカードは、概要欄の `videoAttributesSectionViewModel` のうち、フッターのアイコンが `GAMING_LOGO` のものから読みます(2026-12-07 に実際のページで確認)。見つからなければ、古い形式のボックスアート `richMetadataRenderer` を探します。
 
 **C6 の自動フラグ。** 判定に使うのはチャンネル名とハンドルだけです。概要欄には「切り抜き」や「official」が頻繁に現れるため使いません。
 

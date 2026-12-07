@@ -69,7 +69,7 @@ A channel is in the cohort only if all six criteria are `PASS`.
 
 Undefined values fail. If there are no live streams, C1 and C3 fail.
 
-**C5 sample.** These are the `k = min(5, game streams)` game streams with the smallest `sha256(video_id + hash_salt)`. That makes a reproducible pseudo-random sample, not the newest streams. Availability is read from the watch page: the archive has chat replay if `ytInitialData.contents.twoColumnWatchNextResults.conversationBar.liveChatRenderer` exists. The same pages give `game_card_share`, which is recorded as a metric only.
+**C5 sample.** These are the `k = min(5, game streams)` game streams with the smallest `sha256(video_id + hash_salt)`. That makes a reproducible pseudo-random sample, not the newest streams. Availability is read from the watch page: the archive has chat replay if `ytInitialData.contents.twoColumnWatchNextResults.conversationBar.liveChatRenderer` exists. The same pages give `game_card_share`, which is recorded as a metric only. The game card is read from the description's `videoAttributesSectionViewModel` whose footer icon is `GAMING_LOGO` (layout checked on 2026-12-07), with the older box-art `richMetadataRenderer` as a fallback.
 
 **C6 automatic flags.** The checks look at the channel title and handle only, because descriptions mention "切り抜き" and "official" too often:
 
