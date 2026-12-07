@@ -1,6 +1,6 @@
-# CLAUDE.md v1.3.2
+# CLAUDE.md v1.4.0
 
-Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/11/24). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/07). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
 
 ## User Requests
 
@@ -52,7 +52,6 @@ def transcribe(
 ```
 
 - Prepare English and Japanese versions for all documents for humans to read.
-
   - Make English version as the primary version, and Japanese version as the secondary version.
     - ex: `README.md` (English) and `README.ja.md` (Japanese)
   - Documents only for AI agents does not require Japanese version.
@@ -66,6 +65,7 @@ def transcribe(
   - Set Angular Conventional commit message prefixes.
     - For update in `/ResearchNotes/`, set prefix as `resn:`
   - You are allowed to run `git commit` without user's permission. But do not `git push` without user's permission.
+    - But if you are in cloud environment (ex: Claude Code Cloud), you are always allowed to push. In this case, you must also create a PR in the GitHub repository.
 - If you use Python
   - Use `uv` for package management
   - Enable strict typing
@@ -89,7 +89,6 @@ export default {
 
 - Write documents to understand the code architecture. Such as: class diagram, sequence diagram...
 - In `/README.md`, write:
-
   - System Name as H1
   - Easy description of what system does
   - How to setup from `git clone`
@@ -97,7 +96,6 @@ export default {
   - Important CLIs
 
 - If API keys or other enviroment variables, read from `.env`
-
   - git ignore `.env`
   - create `.env.example`
 
@@ -110,6 +108,9 @@ export default {
       - indent: 2 spaces
     - Black for Python
     - Csharpier for C#
+
+- To memorize repository-shared memory for every contributors, use the area of the bottom of this `CLAUDE.md` file
+  - To memorize local-or-user-specific memory, write in `CLAUDE.local.md` file and gitignore it.
 
 ### Naming Conventions
 
