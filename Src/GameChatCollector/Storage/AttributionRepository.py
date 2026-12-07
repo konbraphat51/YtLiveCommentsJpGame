@@ -83,9 +83,15 @@ class AttributionRepository:
         with self._connection:
             self._connection.executemany("INSERT OR IGNORE INTO game_aliases (alias_normalized, game_id, origin) VALUES (?, ?, ?)", [(a, g, origin) for a, g in aliases.items()])
 
+    def replace_curated_aliases(self, aliases: dict[str, str]) -> None:
+        """Replaces the aliases that came from Config/GameAliases.csv; they override learned ones."""
+        with self._connection:
+            self._connection.execute("DELETE FROM game_aliases WHERE origin = 'curated'")
+            self._connection.executemany("INSERT OR REPLACE INTO game_aliases (alias_normalized, game_id, origin) VALUES (?, ?, 'curated')", list(aliases.items()))
+
     def load_learned_aliases(self) -> dict[str, str]:
-        """Returns every stored alias."""
-        return {row["alias_normalized"]: row["game_id"] for row in self._connection.execute("SELECT alias_normalized, game_id FROM game_aliases")}
+        """Returns the aliases learned from game cards."""
+        return {row["alias_normalized"]: row["game_id"] for row in self._connection.execute("SELECT alias_normalized, game_id FROM game_aliases WHERE origin != 'curated'")}
 
     def save_segments(self, video_id: str, segments: list[GameSegment]) -> None:
         """Replaces the segments of a video."""

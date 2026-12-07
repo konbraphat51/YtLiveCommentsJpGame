@@ -51,8 +51,10 @@ class AttributionStage:
         cards = self._collection.list_game_cards()
         self._attribution.upsert_games(Game(f"yt:{channel_id}", title, yt_topic_channel_id=channel_id) for channel_id, title in cards)
         self._attribution.save_learned_aliases({normalize_alias(title): f"yt:{channel_id}" for channel_id, title in cards if normalize_alias(title)}, "game_card")
-        resolver = GameResolver(self._attribution.list_games(), self._attribution.load_learned_aliases(), load_alias_file(self._config_dir / "GameAliases.csv"))
+        curated = load_alias_file(self._config_dir / "GameAliases.csv")
+        resolver = GameResolver(self._attribution.list_games(), self._attribution.load_learned_aliases(), curated)
         self._attribution.upsert_games(g for g in resolver.games if not g.game_id.startswith("yt:"))
+        self._attribution.replace_curated_aliases({key: game_id for e in curated if (key := normalize_alias(e.alias)) and (game_id := resolver.aliases.get(key))})
         return resolver
 
     def attribute(self, is_all: bool, max_videos: int | None = None) -> AttributionReport:
