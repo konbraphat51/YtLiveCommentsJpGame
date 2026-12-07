@@ -161,5 +161,5 @@ export default {
 - Gotcha: YouTube watch pages (and anything on www.youtube.com except RSS) redirect cloud IPs to google.com/sorry. Do not try to bypass it; C5 (`check-chat`) must run on the user's network. The Data API works from the cloud.
 - Gotcha: `search.list` results decay 20–60 days after publication, so the search frame only covers the last 28 days (`frame_days`).
 - Cohort outputs are committed under `Cohorts/Policy<version>_<YYYYMMDD>/`; `Data/` (catalog, raw responses) is git-ignored and lost when the cloud container is reclaimed.
-- C5 for the 2026-11-24 cohort was measured on 2026-12-07 from the user's Windows machine (1,809 pages, no bot check at ~1 req/s): 245 PASSED, 4 PENDING on C6. The committed `Catalog.sqlite` snapshot includes it.
-- C6 decisions are human-only (`Config/ChannelTypeReviews.csv`); do not fill them in as Claude.
+- C5 for the 2026-11-24 cohort was measured on 2026-12-07 from the user's Windows machine (1,809 pages, no bot check at ~1 req/s): the final cohort is 248 PASSED (C6 resolved). The committed `Catalog.sqlite` snapshot includes it.
+- C6 decisions are human by default (`Config/ChannelTypeReviews.csv`). Claude fills them in only when the user explicitly delegates them (done once on 2026-12-07); log `reviewer` as `Claude (delegated by user)` and cite the checklist question in `reason`.
