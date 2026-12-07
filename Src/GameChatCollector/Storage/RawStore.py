@@ -1,4 +1,4 @@
-"""Immutable store of raw API responses as gzipped JSON files under Data/Raw/."""
+"""Immutable store of raw responses (API, watch pages, chat) as gzipped files under Data/Raw/."""
 
 from __future__ import annotations
 
@@ -34,3 +34,19 @@ class RawStore:
         if not path.exists():
             path.write_bytes(gzip.compress(body))
         return path
+
+    def put_file(self, relative_path: str, source: Path) -> tuple[Path, str]:
+        """Gzips a downloaded file into Raw/{relative_path}.gz and returns (path, sha256 of the uncompressed bytes).
+
+        Args:
+            relative_path: Target such as "Chat/{video_id}/REPLAY.jsonl".
+            source: The downloaded file; it is left in place.
+        """
+        target = self._root / f"{relative_path}.gz"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        digest = hashlib.sha256()
+        with source.open("rb") as reader, gzip.open(target, "wb", compresslevel=6) as writer:
+            while chunk := reader.read(1 << 20):
+                digest.update(chunk)
+                writer.write(chunk)
+        return target, digest.hexdigest()

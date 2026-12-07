@@ -1,0 +1,52 @@
+"""Tests of the chat stage with a fake chat source."""
+
+from __future__ import annotations
+
+import gzip
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from GameChatCollector.Domain.Video import CaptureMode, Video, VideoState
+from GameChatCollector.Sources.ChatSources import ChatUnavailableError
+from GameChatCollector.Stages.ChatCollector import ChatCollector
+from GameChatCollector.Storage.CollectionRepository import CollectionRepository
+from GameChatCollector.Storage.RawStore import RawStore
+
+NOW = datetime(2026, 12, 7, 3, tzinfo=UTC)
+
+
+class FakeChatSource:
+    """Writes one line of chat, or fails for video IDs starting with 'bad'."""
+
+    def download(self, video_id: str, work_dir: Path) -> Path:
+        if video_id.startswith("bad"):
+            raise ChatUnavailableError("members only")
+        path = work_dir / f"{video_id}.live_chat.json"
+        path.write_text('{"replayChatItemAction": {}}\n', encoding="utf-8")
+        return path
+
+
+def add_ended(collection: CollectionRepository, video_id: str, has_replay: bool, hours: int = 2) -> None:
+    video = Video(video_id, "UCa", VideoState.ENDED, NOW, actual_start=NOW - timedelta(hours=hours + 3), actual_end=NOW - timedelta(hours=3), final_metadata_at=NOW, is_chat_replay_available=has_replay)
+    collection.save_video(video)
+
+
+def test_chat_is_archived_and_failures_are_given_up_after_the_limit(tmp_path: Path) -> None:
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    add_ended(collection, "good", True)
+    add_ended(collection, "noreplay", False)
+    add_ended(collection, "bad1", True, hours=5)
+    collector = ChatCollector(collection, FakeChatSource(), RawStore(tmp_path / "Raw"), max_failures=2, clock=lambda: NOW)
+
+    first = collector.collect(max_videos=10)
+    assert (first.fetched, first.unavailable, first.failed) == (1, 1, 1)
+    good = collection.get_video("good")
+    assert good is not None and good.state is VideoState.CHAT_FETCHED and good.capture_mode is CaptureMode.REPLAY
+    artifact = collection.find_artifact("good", "chat_replay")
+    assert artifact is not None and gzip.decompress(Path(artifact).read_bytes()).startswith(b'{"replayChatItemAction"')
+    assert Path(artifact) == tmp_path / "Raw" / "Chat" / "good" / "REPLAY.jsonl.gz"
+
+    second = collector.collect(max_videos=10)
+    assert second.unavailable == 1
+    bad = collection.get_video("bad1")
+    assert bad is not None and bad.state is VideoState.UNAVAILABLE

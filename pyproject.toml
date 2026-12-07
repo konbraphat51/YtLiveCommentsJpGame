@@ -46,6 +46,11 @@ mypy_path = "Src"
 packages = ["GameChatCollector"]
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+# yt-dlp ships no type information
+module = ["yt_dlp", "yt_dlp.*"]
+ignore_missing_imports = true
+
 [tool.black]
 line-length = 1000
 
