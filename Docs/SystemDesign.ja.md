@@ -2,7 +2,7 @@
 
 この文書は、日本のゲーム配信者のYouTube Liveチャットを収集し、各コメントをその時点でプレイ中のゲームに紐づける仕組みを説明します。
 
-- ステータス: チャンネル選定(4.2節)と Data API のレーン(4.3節)は実装済み。それ以外のステージは設計段階
+- ステータス: チャンネル選定(4.2節)、Data API のレーン(4.3節)、Phase 1 のアーカイブ収集パイプラインは実装済み(17節)。画像判定(5.4節)、ライブ収集、`ApiScheduler` は設計段階
 - 英語版(正): [SystemDesign.md](SystemDesign.md)。ER図・クラス図・シーケンス図は英語版にあります。
 
 ## 1. 目的
@@ -449,3 +449,34 @@ Docs/
 5. **アノテーション工数。** 検証用のアノテーションに、どれだけの人手の時間を割けるか。
 6. **チャンネルの属性。** グループ・VTuberかどうか・規模のほかに、分析に必要な属性はあるか(例: 性別表現、デビュー年)。属性ごとに `Config/Channels.csv` で整備する必要がある。
 7. **画像判定の予算。** OpenAIの月額の上限をいくらにするか。これで `VISION_RUN_POLICY` の既定値と、1ビンあたりの静止画の枚数を増やせるかが決まる。
+
+## 17. 実装メモ(Phase 1)
+
+Phase 1(アーカイブ収集の MVP)は実装済みです。この節では、設計と実際のコードの対応と、上の設計と異なる点をまとめます。Phase 0 の結果は [ResearchNotes/20261207_Phase0Spike.md](../ResearchNotes/20261207_Phase0Spike.md) にあります。
+
+| ステージ                           | モジュール                                                                                                             | CLI                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 1 コホート → 収集対象のチャンネル  | `Selection/CohortActivator.py`                                                                                         | `channels activate`            |
+| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`、`Sources/RssClient.py`                                                                   | `collect discover`、`backfill` |
+| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`、`Sources/WatchPageScraper.py`                                                           | `collect metadata`             |
+| 4 `ChatCollector`                  | `Stages/ChatCollector.py`、`Sources/ChatSources.py`(`ReplayChatSource`)                                                | `collect chat`                 |
+| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`、`Text/ChatMessageParser.py`、`Text/TextFeatureExtractor.py`、`Text/AuthorPseudonymizer.py` | `collect normalize`            |
+| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`、`Attribution/*.py`                                                                       | `attribute`                    |
+| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                       |
+| 検索の層                           | `Query/DatasetQuery.py`、`Query/QueryFilters.py`                                                                       | `query`                        |
+
+**まだないもの:** ステージ 6〜7(静止画と画像判定)、`LiveChatSource`(Phase 3)、`api_work_items` を使う `ApiScheduler`、`CostTracker`、`collector daemon`、`CollabSnowballCandidateSource`。
+
+**設計との違い:**
+
+- **リポジトリ。** SQL は領域ごとに、`CatalogRepository`(選定とクォータ)、`CollectionRepository`(チャンネル、動画、実行記録、生データ)、`AttributionRepository`(ゲーム、別名、区間、未解決の語)に分けました。どれも同じ SQLite ファイルを使います。各クラスが、その領域の SQL をすべて持ちます。後から追加した列は、古いカタログを開いたときに追加されます。
+- **`ApiScheduler` はまだありません。** 各ステージは `YouTubeApiClient` を直接呼びます。それでも、すべての呼び出しは送信前に `QuotaBudget` でレーンに計上されます。レーン内の順序は既存の `PriorityRule` で決めます(メタデータは `OperationalPriorityRule`、過去分は `BackfillPriorityRule`)。順序は実行をまたいで保存しませんが、毎回カタログから計算し直します。
+- **`ChatSource`。** yt-dlp がファイルを書き出すので、インターフェースは `stream_messages` ではなく `download(video_id, work_dir) -> Path` です。生データは gzip にして `Raw/Chat/{video_id}/REPLAY.jsonl.gz` に置きます。
+- **視聴ページ**は `RawStore` が `Raw/WatchPage/{日付}/…` に保存し、`raw_artifacts` が動画とファイルを対応づけます。
+- **ゲーム配信。** `game_category_ids` 以外のカテゴリで終了したライブ配信は `SKIPPED` にします。方針のゲーム配信の定義に合わせています。
+- **猶予時間。** メタデータの最終取得と視聴ページの読み込み(ゲームカード、リプレイの有無)は、`grace_hours` の後にまとめて行います。チャットはその後に取得します。
+- **過去分の遡り**は、期間ごとにアップロード再生リストを最新から読み直します。チャンネルごとに `playlistItems.list` が数ページ余分にかかりますが、ページのトークンを保存せずに済みます。
+- **チャプター**(Phase 2 の一部)は、すでに紐づけに使っています。画像判定のビンはまだです。
+- **ゲーム ID。** ゲームカードで見つかったゲームは `game_id = "yt:<トピックチャンネル ID>"` です。カードのない、人が整備したゲームは `game_id = "g:<識別名>"` です(`Config/GameAliases.csv`)。
+- **プライバシー。** ギフトの通知文には贈った人のハンドルが入るので、`GIFT` メッセージの `@ハンドル` は `@user` に置き換えます。通常のメッセージで利用者が書いたハンドルは、内容として残します。
+- **書き出し。** 次元表では、カタログの時刻を ISO 8601 の文字列のまま持ちます。`Dataset.duckdb` のビューはデータセットのフォルダからの相対パスを使うので、`DatasetQuery.open`(`file_search_path` を設定する)で開くか、そのフォルダの中から開いてください。メッセージと区間を結合するため、事実表に `segment_start_ms` を加えています。

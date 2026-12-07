@@ -2,7 +2,7 @@
 
 This document describes how the system collects YouTube Live chat from Japanese game streamers and links every comment to the game being played at that moment.
 
-- Status: Channel selection (section 4.2) and Data API lanes (section 4.3) are implemented. The other stages are still at the design stage.
+- Status: Channel selection (section 4.2), Data API lanes (section 4.3) and the Phase 1 archive pipeline are implemented (section 17). Vision (section 5.4), live capture and `ApiScheduler` are still at the design stage.
 - Japanese version: [SystemDesign.ja.md](SystemDesign.ja.md)
 
 ## 1. Goal
@@ -922,3 +922,34 @@ Docs/
 5. **Annotation budget.** How many hours of manual segment annotation are available for validation?
 6. **Channel attributes.** Which channel attributes do analyses need, beyond group, VTuber flag and size (for example, gender presentation or debut year)? Each one must be curated in `Config/Channels.csv`.
 7. **Vision budget.** What is the monthly OpenAI spending limit? This decides the default `VISION_RUN_POLICY` and whether the frames-per-bin count can be raised.
+
+## 17. Implementation Notes (Phase 1)
+
+Phase 1 (the archive MVP) is implemented. This section maps the design to the code and lists where the code differs from the design above. Phase 0 findings are in [ResearchNotes/20261207_Phase0Spike.md](../ResearchNotes/20261207_Phase0Spike.md) (Japanese).
+
+| Stage                              | Module                                                                                                                 | CLI                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 1 Cohort → collected channels      | `Selection/CohortActivator.py`                                                                                         | `channels activate`            |
+| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`, `Sources/RssClient.py`                                                                   | `collect discover`, `backfill` |
+| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`, `Sources/WatchPageScraper.py`                                                           | `collect metadata`             |
+| 4 `ChatCollector`                  | `Stages/ChatCollector.py`, `Sources/ChatSources.py` (`ReplayChatSource`)                                               | `collect chat`                 |
+| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`, `Text/ChatMessageParser.py`, `Text/TextFeatureExtractor.py`, `Text/AuthorPseudonymizer.py` | `collect normalize`            |
+| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`, `Attribution/*.py`                                                                       | `attribute`                    |
+| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                       |
+| Query layer                        | `Query/DatasetQuery.py`, `Query/QueryFilters.py`                                                                       | `query`                        |
+
+**Not built yet:** stages 6–7 (frames and vision), `LiveChatSource` (Phase 3), `ApiScheduler` with `api_work_items`, `CostTracker`, `collector daemon`, and `CollabSnowballCandidateSource`.
+
+**Differences from the design:**
+
+- **Repositories.** SQL is split by area into `CatalogRepository` (selection and quota), `CollectionRepository` (channels, videos, runs, raw artifacts) and `AttributionRepository` (games, aliases, segments, unresolved tokens). They share one SQLite file. Each class still holds all SQL of its area. Columns added later are applied to older catalogs on open.
+- **No `ApiScheduler` yet.** Stages call `YouTubeApiClient` directly. Every call is still charged to its lane by `QuotaBudget` before it is sent, and work inside a lane is ordered by the existing `PriorityRule`s (`OperationalPriorityRule` for metadata, `BackfillPriorityRule` for backfill). The order is not persisted between runs, but each run recomputes it from the catalog.
+- **`ChatSource`.** The interface is `download(video_id, work_dir) -> Path` instead of `stream_messages`, because yt-dlp writes a file. The raw file is gzipped to `Raw/Chat/{video_id}/REPLAY.jsonl.gz`.
+- **Watch pages** are archived by `RawStore` under `Raw/WatchPage/{date}/…`, and `raw_artifacts` maps each video to its file.
+- **Game streams.** A finished live stream outside `game_category_ids` becomes `SKIPPED`, matching the policy's definition of a game stream.
+- **Grace period.** The final metadata refetch and the watch-page read (game card, replay flag) happen together, after `grace_hours`. Chat is fetched only after that.
+- **Backfill** rereads the uploads playlist from the newest item for each slice. This costs a few extra `playlistItems.list` pages per channel, but needs no stored page tokens.
+- **Chapters** (part of Phase 2) are already used for attribution. Vision bins are not.
+- **Game IDs.** A game seen on a game card has `game_id = "yt:<topic channel ID>"`. A curated game without a card has `game_id = "g:<slug>"` (from `Config/GameAliases.csv`).
+- **Privacy.** Gift notices contain the gifter's handle, so `@handles` in `GIFT` messages are replaced by `@user`. Handles typed by users in ordinary messages are kept as content.
+- **Export.** Dimension tables keep catalog timestamps as ISO 8601 strings. `Dataset.duckdb` views use paths relative to the dataset folder, so open it through `DatasetQuery.open` (which sets `file_search_path`) or from inside that folder. `segment_start_ms` is added to the fact table to join a message to its segment.
