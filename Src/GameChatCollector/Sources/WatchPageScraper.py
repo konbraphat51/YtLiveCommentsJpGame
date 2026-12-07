@@ -1,4 +1,4 @@
-"""Reads chat-replay availability and the game card from a video's watch page (ytInitialData); parser to be verified in the Phase 0 spike."""
+"""Reads chat-replay availability and the game card from a video's watch page (ytInitialData); checked against live pages on 2026-12-07."""
 
 from __future__ import annotations
 
@@ -41,6 +41,30 @@ def iterate_dicts(node: Any) -> Iterator[dict[str, Any]]:
             yield from iterate_dicts(value)
 
 
+def find_attribute_game_card(engagement_panels: Any) -> tuple[str | None, str | None]:
+    """Returns (title, browse_id) of the game in the description's attribute section (layout seen 2026-12), or (None, None)."""
+    for node in iterate_dicts(engagement_panels):
+        section = node.get("videoAttributesSectionViewModel")
+        # the gaming section is told apart from music and others by its language-independent footer icon
+        if not isinstance(section, dict) or section.get("footerButton", {}).get("buttonViewModel", {}).get("iconName") != "GAMING_LOGO":
+            continue
+        for item in section.get("videoAttributeViewModels", []):
+            attribute = item.get("videoAttributeViewModel", {})
+            if attribute.get("title"):
+                return attribute["title"], attribute.get("onTap", {}).get("innertubeCommand", {}).get("browseEndpoint", {}).get("browseId")
+    return None, None
+
+
+def find_legacy_game_card(results: Any) -> tuple[str | None, str | None]:
+    """Returns (title, browse_id) of the older box-art richMetadataRenderer, or (None, None)."""
+    for node in iterate_dicts(results):
+        renderer = node.get("richMetadataRenderer")
+        if isinstance(renderer, dict) and renderer.get("style") == "RICH_METADATA_RENDERER_STYLE_BOX_ART":
+            title = renderer.get("title", {}).get("simpleText") or "".join(run.get("text", "") for run in renderer.get("title", {}).get("runs", []))
+            return title or None, renderer.get("endpoint", {}).get("browseEndpoint", {}).get("browseId")
+    return None, None
+
+
 def parse_watch_facts(video_id: str, initial_data: dict[str, Any]) -> WatchPageFacts:
     """Extracts chat replay availability and the game card from ytInitialData.
 
@@ -51,15 +75,10 @@ def parse_watch_facts(video_id: str, initial_data: dict[str, Any]) -> WatchPageF
     results = initial_data.get("contents", {}).get("twoColumnWatchNextResults", {})
     # an archive with chat replay carries a liveChatRenderer; a disabled replay shows a conversationBarRenderer message
     is_available = "liveChatRenderer" in results.get("conversationBar", {})
-    title: str | None = None
-    browse_id: str | None = None
-    for node in iterate_dicts(results):
-        renderer = node.get("richMetadataRenderer")
-        if isinstance(renderer, dict) and renderer.get("style") == "RICH_METADATA_RENDERER_STYLE_BOX_ART":
-            title = renderer.get("title", {}).get("simpleText") or "".join(run.get("text", "") for run in renderer.get("title", {}).get("runs", []))
-            browse_id = renderer.get("endpoint", {}).get("browseEndpoint", {}).get("browseId")
-            break
-    return WatchPageFacts(video_id, is_available, title or None, browse_id)
+    title, browse_id = find_attribute_game_card(initial_data.get("engagementPanels", []))
+    if title is None:
+        title, browse_id = find_legacy_game_card(results)
+    return WatchPageFacts(video_id, is_available, title, browse_id)
 
 
 class WatchPageScraper:
