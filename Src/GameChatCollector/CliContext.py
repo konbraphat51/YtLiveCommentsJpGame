@@ -1,0 +1,44 @@
+"""Shared wiring of settings, configuration and services for CLI commands."""
+
+from __future__ import annotations
+
+from GameChatCollector.Operations.QuotaBudget import QuotaBudget
+from GameChatCollector.Operations.QuotaSettings import QuotaSettings
+from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
+from GameChatCollector.Selection.ChannelTypeScreener import ChannelTypeReviewBook, ChannelTypeScreener
+from GameChatCollector.Selection.EligibilityCriteria import build_default_criteria
+from GameChatCollector.Selection.EligibilityRejudger import EligibilityRejudger
+from GameChatCollector.Settings import Settings
+from GameChatCollector.Sources.YouTubeApiClient import YouTubeApiClient
+from GameChatCollector.Storage.AttributionRepository import AttributionRepository
+from GameChatCollector.Storage.CatalogRepository import CatalogRepository
+from GameChatCollector.Storage.CollectionRepository import CollectionRepository
+from GameChatCollector.Storage.RawStore import RawStore
+
+
+class Context:
+    """Wires settings, configuration and services for one command."""
+
+    def __init__(self, profile: str | None = None) -> None:
+        """Loads settings and configuration files."""
+        self.settings = Settings()
+        config = self.settings.config_dir
+        self.policy = ChannelPolicy.load(config / "ChannelPolicy.yaml")
+        self.quota = QuotaSettings.load(config / "ApiQuota.yaml")
+        self.repository = CatalogRepository(self.settings.catalog_path)
+        self.budget = QuotaBudget(self.quota, self.repository, profile)
+        self.collection = CollectionRepository(self.settings.catalog_path)
+        self.attribution = AttributionRepository(self.settings.catalog_path)
+        self.raw_store = RawStore(self.settings.raw_dir)
+
+    def build_screener(self) -> ChannelTypeScreener:
+        """Creates the C6 screener with the current review log."""
+        return ChannelTypeScreener(self.policy, ChannelTypeReviewBook.load(self.settings.config_dir / "ChannelTypeReviews.csv"))
+
+    def build_rejudger(self) -> EligibilityRejudger:
+        """Creates the offline rejudger."""
+        return EligibilityRejudger(self.policy, self.repository, build_default_criteria(), self.build_screener())
+
+    def build_client(self) -> YouTubeApiClient:
+        """Creates the Data API client (requires the API key)."""
+        return YouTubeApiClient(self.settings.require_api_key(), self.budget, self.quota, self.raw_store)
