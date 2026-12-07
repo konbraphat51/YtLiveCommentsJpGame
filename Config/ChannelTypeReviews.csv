@@ -1,1 +1,5 @@
 channel_id,decision,reason,reviewer,reviewed_at
+UCDn8Lqf-x0zD8hmFUg08f6w,PASS,"Q3: the comedian's own channel; he streams games himself (公式 means self-run, not a company)",Claude (delegated by user),2026-12-07
+UC48jH1ul-6HOrcSSfoR02fQ,PASS,"Q3: personal channel of a Nijisanji (ANYCOLOR) talent, not the agency's group channel",Claude (delegated by user),2026-12-07
+UCo5pHsgk0RaUek1ORd0PyXA,FAIL,"Q2: publisher channel of IdentityV (NetEase), run to promote the game",Claude (delegated by user),2026-12-07
+UChpRPsAeSZn5DistGacR3iA,PASS,"Q3: shared channel of a three-member VTuber unit (mekPark); the members stream their own solo and collab streams here",Claude (delegated by user),2026-12-07
