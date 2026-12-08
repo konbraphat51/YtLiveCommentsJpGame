@@ -1,0 +1,13 @@
+# OpenAI prices in USD per 1M tokens (as of 2026-12-08) and the token estimates used to check budgets before submitting.
+prices_usd_per_million_tokens:
+  gpt-5.4-mini:
+    input: 0.75
+    output: 4.50
+  gpt-5.4-nano:
+    input: 0.20
+    output: 1.25
+# The Batch API costs this share of the normal price.
+batch_price_share: 0.5
+# Measured in the Phase 0 spike: about 750 input tokens and under 40 output tokens per frame (low detail, 768 px).
+estimated_input_tokens_per_frame: 800
+estimated_output_tokens_per_frame: 40

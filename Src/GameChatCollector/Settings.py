@@ -7,6 +7,8 @@ from pathlib import Path
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from GameChatCollector.Domain.Vision import RunPolicy
+
 
 class Settings(BaseSettings):
     """Paths and credentials; secrets come only from the environment or .env."""
@@ -18,6 +20,14 @@ class Settings(BaseSettings):
     config_dir: Path = Field(default=Path("Config"), validation_alias=AliasChoices("CONFIG_DIR"))
     dataset_dir: Path = Field(default=Path("Dataset"), validation_alias=AliasChoices("DATASET_DIR"))
     author_hash_secret: SecretStr | None = Field(default=None, validation_alias=AliasChoices("AUTHOR_HASH_SECRET"))
+
+    openai_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("OPENAI_API_KEY"))
+    openai_vision_model: str = Field(default="gpt-5.4-mini", validation_alias=AliasChoices("OPENAI_VISION_MODEL"))
+    vision_bin_ms: int = Field(default=30 * 60_000, gt=0, validation_alias=AliasChoices("VISION_BIN_MS"))
+    vision_frames_per_bin: int = Field(default=3, gt=0, validation_alias=AliasChoices("VISION_FRAMES_PER_BIN"))
+    vision_run_policy: RunPolicy = Field(default=RunPolicy.ALWAYS, validation_alias=AliasChoices("VISION_RUN_POLICY"))
+    vision_daily_budget_usd: float = Field(default=1.0, ge=0, validation_alias=AliasChoices("VISION_DAILY_BUDGET_USD"))
+    vision_total_budget_usd: float = Field(default=9.0, ge=0, validation_alias=AliasChoices("VISION_TOTAL_BUDGET_USD"))
 
     @property
     def catalog_path(self) -> Path:
@@ -33,6 +43,17 @@ class Settings(BaseSettings):
     def normalized_messages_dir(self) -> Path:
         """Root of the normalized message Parquet files."""
         return self.data_dir / "Normalized" / "Messages"
+
+    @property
+    def frames_dir(self) -> Path:
+        """Root of the stored frame JPEGs (Frames/{video_id}/{offset_s}.jpg)."""
+        return self.data_dir / "Frames"
+
+    def require_openai_key(self) -> str:
+        """Returns the OpenAI API key or raises if it is not configured."""
+        if self.openai_api_key is None:
+            raise RuntimeError("Set OPENAI_API_KEY in the environment or .env to use the vision stages")
+        return self.openai_api_key.get_secret_value()
 
     def require_author_secret(self) -> str:
         """Returns the author-hash secret or raises if it is not configured."""
