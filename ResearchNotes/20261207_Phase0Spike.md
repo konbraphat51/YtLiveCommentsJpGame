@@ -39,6 +39,7 @@
 - `yt-dlp -f "bv*[height<=480]" -g` で動画だけのストリームの URL を取り(約 5 秒)、`ffmpeg -ss <秒> -i <URL> -frames:v 1` で 1 枚取れた。3 時間の配信の 5 分・90 分・150 分の位置で、1 枚あたり約 5 秒、1 枚 40〜60 KB(768 px 幅の JPEG)。
 - シークは先頭から読まずに済んでおり、設計どおり使える。
 - 注意: yt-dlp が「n challenge の解決に失敗した」と警告した。JavaScript の実行環境と、GitHub から取得する解決用スクリプト(`--remote-components ejs:github`)を入れることが推奨されている。外部のスクリプトを取得して実行することになるので、入れるかどうかは利用者が判断する。今回は入れずに取得できたが、将来は取得できなくなるおそれがある。
+- **2026-12-08 対応(#4):** `yt-dlp[default]`(解決用スクリプトを同梱した `yt-dlp-ejs`)と `deno` を Python の依存に加えた。スクリプトはパッケージのバージョンで固定され、GitHub からの取得(`--remote-components`)は不要。`uv sync` だけで入り、`-v` の出力で「Solving JS challenges using deno」(source: python package)を確認した。
 
 ## 4. チャプターの利用率
 
