@@ -171,3 +171,4 @@ export default {
 - Gotcha (2026-12-08): ffmpeg gets 403 on direct googlevideo URLs. Take frames from a short clip downloaded by yt-dlp (`download_ranges`); deno + `yt-dlp-ejs` (Python deps) solve the JS challenge without `--remote-components`.
 - Human tasks are tracked as Japanese GitHub issues (posted and closed with `gh`, on the owner's account).
 - Vision spending goes only through `CostTracker` (`VISION_DAILY_BUDGET_USD`, `VISION_TOTAL_BUDGET_USD`). The current OpenAI key is capped at USD 10 and expires about 2027-01-07 (about USD 0.27 used by 2026-12-08). Never call the real API from tests.
+- Gotcha (2026-12-08): even the user's home network got `google.com/sorry` after ~150 yt-dlp clip downloads plus daemon watch-page reads in one morning. Never run frame sampling, `check-chat` and the daemon at the same time; when blocked, wait hours (the daemon backs off) and never try to bypass it.
