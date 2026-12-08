@@ -1,4 +1,9 @@
-# Broadcast period the pipeline collects (Japan dates, both ends inclusive); work runs newest first, backwards from end_date.
-# Remove a key to leave that side open. Docs/SystemDesign.md section 4.
+# Broadcast period the pipeline collects (Japan dates, both ends inclusive). Docs/SystemDesign.md section 17.
+# Remove a date to leave that side open.
 start_date: 2025-12-01
 end_date: 2026-12-01
+# RANDOM: a fixed pseudo-random permutation of the window's videos, so any prefix is a uniform sample (backfill then reads each channel back to start_date at once).
+# NEWEST_FIRST: newest broadcast first, backwards from end_date.
+order: RANDOM
+# Keep the seed fixed within a dataset version; changing it reshuffles the order.
+seed: "2026-12-09"

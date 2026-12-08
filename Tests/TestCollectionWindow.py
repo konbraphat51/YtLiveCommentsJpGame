@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from GameChatCollector.Domain.Video import Video, VideoState
-from GameChatCollector.Operations.CollectionWindow import CollectionWindow, CollectionWindowSettings
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow, CollectionWindowSettings, ProcessingOrder
 
 
 def make_video(video_id: str, published: datetime | None, actual_start: datetime | None = None) -> Video:
@@ -45,3 +45,13 @@ def test_new_uploads_are_accepted_only_until_the_window_ends() -> None:
     assert window.accepts_new_uploads(datetime(2026, 11, 30, tzinfo=UTC))
     assert not window.accepts_new_uploads(datetime(2026, 12, 9, tzinfo=UTC))
     assert CollectionWindow.unbounded().accepts_new_uploads(datetime(2030, 1, 1, tzinfo=UTC))
+
+
+def test_random_order_is_a_stable_permutation_of_the_window() -> None:
+    window = CollectionWindow(datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 12, 1, tzinfo=UTC), ProcessingOrder.RANDOM, "s")
+    videos = [make_video(f"v{i:02d}", datetime(2026, 1 + i % 11, 1, tzinfo=UTC)) for i in range(30)]
+    first = [v.video_id for v in window.select(videos)]
+    assert first == [v.video_id for v in window.select(list(reversed(videos)))]
+    assert first != [v.video_id for v in CollectionWindow(window.start, window.end).select(videos)]
+    assert sorted(first) == sorted(v.video_id for v in videos)
+    assert window.needs_whole_window_discovery

@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from GameChatCollector.Domain.Video import CohortChannel, VideoState
-from GameChatCollector.Operations.CollectionWindow import CollectionWindow
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow, ProcessingOrder
 from GameChatCollector.Operations.PriorityRules import BackfillPriorityRule
 from GameChatCollector.Operations.QuotaBudget import QuotaBudget
 from GameChatCollector.Operations.QuotaSettings import QuotaSettings
@@ -93,3 +93,16 @@ def test_backfill_runs_backwards_from_the_window_end_and_stops_at_its_start(tmp_
     assert {v.video_id for v in collection.list_videos([VideoState.DISCOVERED])} == {"UUaaaa-20", "UUbbbb-20"}
     # slice 0 already reaches back past the window start, so both channels are complete
     assert collection.load_backfill_slices() == {"UCaaaa": 6, "UCbbbb": 6}
+
+
+def test_random_order_backfill_reads_each_channel_back_to_the_window_start_at_once(tmp_path: Path) -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        playlist = request.url.params["playlistId"]
+        items = [{"contentDetails": {"videoId": f"{playlist}-{d}", "videoPublishedAt": iso(NOW - timedelta(days=d))}} for d in (1, 100, 300, 400)]
+        return httpx.Response(200, json={"items": items, "nextPageToken": "next"})
+
+    window = CollectionWindow(NOW - timedelta(days=365), NOW, ProcessingOrder.RANDOM)
+    discoverer, collection = build_discoverer(tmp_path, handle, window)
+    discoverer.backfill(max_channels=10, max_slices=10_000)
+    assert {v.video_id for v in collection.list_videos([VideoState.DISCOVERED])} == {f"UU{c}-{d}" for c in ("aaaa", "bbbb") for d in (1, 100, 300)}
+    assert set(collection.load_backfill_slices().values()) == {10_000}

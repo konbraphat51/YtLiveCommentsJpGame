@@ -17,6 +17,9 @@ from GameChatCollector.Sources.RssClient import RssClient
 from GameChatCollector.Sources.YouTubeApiClient import YouTubeApiClient
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
 
+# Page limit when one backfill call reads a channel back to the window start (50 items per page)
+WHOLE_WINDOW_MAX_PAGES = 100
+
 
 @dataclass(frozen=True)
 class DiscoveryReport:
@@ -97,8 +100,11 @@ class StreamDiscoverer:
         anchor = min(now, self._window.end) if self._window.end else now
         for state in self._backfill_rule.order(states, now)[:max_channels]:
             since = anchor - timedelta(days=self._slice_days * (state.next_slice_index + 1))
+            max_pages = 20
+            if self._window.needs_whole_window_discovery and self._window.start is not None:
+                since, max_pages = self._window.start, WHOLE_WINDOW_MAX_PAGES
             try:
-                result = self._client.read_playlist_since("UU" + state.channel_id[2:], since, max_pages=20, lane=Lane.L2_BACKFILL)
+                result = self._client.read_playlist_since("UU" + state.channel_id[2:], since, max_pages=max_pages, lane=Lane.L2_BACKFILL)
             except QuotaExhaustedError:
                 return DiscoveryReport(checked, new, is_budget_exhausted=True)
             pairs = []
