@@ -144,3 +144,10 @@ def test_a_failing_observer_never_stops_collection() -> None:
 
     loop = DaemonLoop([DaemonStage("chat", lambda: StageOutcome("ok"))], 0, lambda seconds: True, observer=explode, clock=lambda: START)
     assert loop.run() == 1
+
+
+def test_waiting_work_shortens_the_pause_between_cycles() -> None:
+    time = FakeTime(stop_after_waits=2)
+    stage = CountingStage(StageOutcome("busy", has_more_work=True), StageOutcome("idle"))
+    DaemonLoop([DaemonStage("chat", stage.run)], 600, time.wait, clock=time.clock, busy_interval_seconds=10).run()
+    assert time.now == START + timedelta(seconds=10 + 600)

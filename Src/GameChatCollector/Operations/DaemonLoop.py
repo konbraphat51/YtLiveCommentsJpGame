@@ -22,6 +22,8 @@ class StageOutcome:
     is_budget_exhausted: bool = False
     # the source refused us (bot check); the stage backs off for a while
     is_blocked: bool = False
+    # work is still waiting, so the loop starts the next cycle after a short pause instead of the idle sleep
+    has_more_work: bool = False
 
 
 class DaemonPhase(StrEnum):
@@ -64,6 +66,7 @@ class DaemonLoop:
         blocked_backoff: timedelta = timedelta(hours=1),
         clock: Callable[[], datetime] | None = None,
         observer: Callable[[DaemonStatus], None] | None = None,
+        busy_interval_seconds: float = 10,
     ) -> None:
         """Creates a loop.
 
@@ -75,6 +78,7 @@ class DaemonLoop:
             blocked_backoff: How long a blocked stage is skipped.
             clock: Optional clock (for tests).
             observer: Called with a DaemonStatus whenever the phase or stage changes.
+            busy_interval_seconds: Pause between cycles when a stage reported more waiting work.
         """
         self._stages = stages
         self._interval_seconds = interval_seconds
@@ -83,6 +87,8 @@ class DaemonLoop:
         self._blocked_backoff = blocked_backoff
         self._clock = clock or (lambda: datetime.now(UTC))
         self._observer = observer
+        self._busy_interval_seconds = busy_interval_seconds
+        self._has_more_work = False
         self._suspended_until: dict[str, datetime] = {}
         self._blocked_stages: set[str] = set()
         self._is_stop_requested = False
@@ -99,6 +105,7 @@ class DaemonLoop:
         while not self._is_over(deadline):
             self._cycle += 1
             LOGGER.info("cycle %d started", self._cycle)
+            self._has_more_work = False
             for stage in self._stages:
                 if self._is_over(deadline):
                     break
@@ -106,7 +113,7 @@ class DaemonLoop:
             if self._is_over(deadline):
                 break
             self._notify(DaemonPhase.WAITING)
-            if self._wait(self._interval_seconds):
+            if self._wait(self._busy_interval_seconds if self._has_more_work else self._interval_seconds):
                 self._is_stop_requested = True
         LOGGER.info("daemon stopped after %d cycles", self._cycle)
         self._notify(DaemonPhase.STOPPED)
@@ -141,6 +148,7 @@ class DaemonLoop:
             LOGGER.exception("%s: failed, continuing with the next stage", stage.name)
             return
         LOGGER.info("%s: %s", stage.name, outcome.summary)
+        self._has_more_work = self._has_more_work or outcome.has_more_work
         if outcome.is_budget_exhausted:
             self._suspended_until[stage.name] = find_next_reset(now)
         elif outcome.is_blocked:

@@ -65,8 +65,8 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     quota = context.quota
     discoverer = build_discoverer(context, needs_api=True)
     rule = OperationalPriorityRule(quota.priority, context.policy.hash_salt)
-    metadata = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, quota.priority.grace_hours, context.policy.classification.game_category_ids, window=context.window)
-    chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window)
+    metadata = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, quota.priority.grace_hours, context.policy.classification.game_category_ids, window=context.window, youtube_budget=context.youtube_budget)
+    chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window, youtube_budget=context.youtube_budget)
     normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor(), raw_store=context.raw_store)
     attribution = context.build_attribution_stage()
 
@@ -81,15 +81,18 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
         return StageOutcome(f"channels={report.channels_checked} new_videos={report.new_videos}", report.is_budget_exhausted)
 
     def collect_metadata() -> StageOutcome:
-        report = metadata.collect(500)
-        return StageOutcome(f"api_videos={report.api_videos} watch_pages={report.watch_pages} states={report.states}", report.is_budget_exhausted, report.is_blocked)
+        # read watch pages only until two chat batches are ready
+        report = metadata.collect(500, ready_target=2 * chat_videos)
+        return StageOutcome(f"api_videos={report.api_videos} watch_pages={report.watch_pages} throttled={report.is_throttled} states={report.states}", report.is_budget_exhausted, report.is_blocked)
 
     def collect_chat() -> StageOutcome:
         report = chat.collect(chat_videos, chat_workers, stop_event.is_set)
-        return StageOutcome(f"fetched={report.fetched} unavailable={report.unavailable} failed={report.failed}")
+        has_more = not (report.is_blocked or report.is_throttled) and chat.has_ready_work()
+        summary = f"fetched={report.fetched} unavailable={report.unavailable} failed={report.failed} blocked={report.is_blocked} throttled={report.is_throttled} budget_left={context.youtube_budget.remaining()}"
+        return StageOutcome(summary, is_blocked=report.is_blocked, has_more_work=has_more)
 
     def normalize() -> StageOutcome:
-        report = normalizer.normalize_pending(100)
+        report = normalizer.normalize_pending(max(100, chat_videos))
         return StageOutcome(f"videos={report.videos} messages={report.messages} failed={report.failed}")
 
     def attribute() -> StageOutcome:
@@ -119,7 +122,7 @@ def build_vision_stages(context: Context, stop_event: threading.Event, frame_vid
 
     def collect_frames() -> StageOutcome:
         report = frames.collect(frame_videos, stop_event.is_set)
-        return StageOutcome(f"videos={report.videos} frames={report.frames} failed={report.failed}")
+        return StageOutcome(f"videos={report.videos} frames={report.frames} failed={report.failed} throttled={report.is_throttled}")
 
     def submit_vision() -> StageOutcome:
         report = vision.submit(vision_videos, is_sync=False)
@@ -135,7 +138,7 @@ def build_vision_stages(context: Context, stop_event: threading.Event, frame_vid
 def run_daemon(
     interval_seconds: Annotated[int, typer.Option(help="Sleep between cycles.")] = 300,
     chat_workers: Annotated[int, typer.Option(help="Parallel chat downloads (the catalog is written from the main thread only).")] = 2,
-    chat_videos: Annotated[int, typer.Option(help="Videos whose chat is downloaded per cycle.")] = 20,
+    chat_videos: Annotated[int, typer.Option(help="Videos whose chat is downloaded per cycle (also capped by Config/YouTubeBudget.yaml).")] = 100,
     backfill_channels: Annotated[int, typer.Option(help="Channels backfilled per cycle (lane L2).")] = 50,
     frame_videos: Annotated[int, typer.Option(help="Videos whose frames are extracted per cycle (only with OPENAI_API_KEY).")] = 5,
     vision_videos: Annotated[int, typer.Option(help="Videos submitted to the vision Batch API per cycle (only with OPENAI_API_KEY).")] = 20,
