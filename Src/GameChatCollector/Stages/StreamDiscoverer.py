@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from GameChatCollector.Domain.Channel import parse_api_datetime
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Operations.PriorityRules import BackfillPriorityRule, BackfillState
 from GameChatCollector.Operations.QuotaBudget import QuotaExhaustedError
 from GameChatCollector.Operations.QuotaSettings import Lane
@@ -39,6 +40,7 @@ class StreamDiscoverer:
         slice_days: int,
         game_category_ids: tuple[int, ...],
         clock: Callable[[], datetime] | None = None,
+        window: CollectionWindow | None = None,
     ) -> None:
         """Creates the discoverer.
 
@@ -50,6 +52,7 @@ class StreamDiscoverer:
             slice_days: Length of one backfill slice.
             game_category_ids: Categories counted as game streams when balancing backfill.
             clock: Optional clock (for tests).
+            window: Broadcast period; backfill slices run backwards from its end and stop at its start.
         """
         self._collection = collection
         self._rss = rss
@@ -58,6 +61,7 @@ class StreamDiscoverer:
         self._slice_days = slice_days
         self._game_category_ids = game_category_ids
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._window = window or CollectionWindow.unbounded()
 
     def discover_recent(self, max_channels: int) -> DiscoveryReport:
         """Reads the feeds of up to max_channels active channels, least recently checked first."""
@@ -90,8 +94,9 @@ class StreamDiscoverer:
         hours = self._collection.load_collected_game_hours(self._game_category_ids)
         states = [BackfillState(c, k, hours.get(c, 0.0), k < max_slices) for c, k in slices.items()]
         checked = new = 0
+        anchor = min(now, self._window.end) if self._window.end else now
         for state in self._backfill_rule.order(states, now)[:max_channels]:
-            since = now - timedelta(days=self._slice_days * (state.next_slice_index + 1))
+            since = anchor - timedelta(days=self._slice_days * (state.next_slice_index + 1))
             try:
                 result = self._client.read_playlist_since("UU" + state.channel_id[2:], since, max_pages=20, lane=Lane.L2_BACKFILL)
             except QuotaExhaustedError:
@@ -100,10 +105,11 @@ class StreamDiscoverer:
             for item in result.items:
                 details = item.get("contentDetails", {})
                 published = parse_api_datetime(details.get("videoPublishedAt"))
-                if details.get("videoId") and (published is None or published >= since):
+                if details.get("videoId") and (published is None or (published >= since and self._window.contains(published))):
                     pairs.append((details["videoId"], published))
             new += self._collection.add_discovered_videos(state.channel_id, pairs, now, source="backfill")
-            done = max_slices if not result.has_more else state.next_slice_index + 1
+            is_window_done = self._window.start is not None and since <= self._window.start
+            done = max_slices if not result.has_more or is_window_done else state.next_slice_index + 1
             self._collection.mark_backfill_slice_done(state.channel_id, done)
             checked += 1
         return DiscoveryReport(checked, new)

@@ -25,7 +25,7 @@ def build_selector(context: Context) -> VisionVideoSelector:
             resolver.append(context.build_attribution_stage().learn_games())
         return bool(ChapterEvidenceExtractor(resolver[0]).extract(video))
 
-    return VisionVideoSelector(context.collection, context.settings.vision_run_policy, has_game_chapters)
+    return VisionVideoSelector(context.collection, context.settings.vision_run_policy, has_game_chapters, context.window)
 
 
 def build_frame_collector(context: Context, sampler: FrameSampler | None = None) -> FrameCollector:

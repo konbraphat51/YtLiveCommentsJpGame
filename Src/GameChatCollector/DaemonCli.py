@@ -59,8 +59,8 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     quota = context.quota
     discoverer = build_discoverer(context, needs_api=True)
     rule = OperationalPriorityRule(quota.priority, context.policy.hash_salt)
-    metadata = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, quota.priority.grace_hours, context.policy.classification.game_category_ids)
-    chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store)
+    metadata = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, quota.priority.grace_hours, context.policy.classification.game_category_ids, window=context.window)
+    chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window)
     normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor())
     attribution = context.build_attribution_stage()
 

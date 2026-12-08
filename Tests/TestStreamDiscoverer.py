@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 
 from GameChatCollector.Domain.Video import CohortChannel, VideoState
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Operations.PriorityRules import BackfillPriorityRule
 from GameChatCollector.Operations.QuotaBudget import QuotaBudget
 from GameChatCollector.Operations.QuotaSettings import QuotaSettings
@@ -33,7 +34,7 @@ def iso(moment: datetime) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def build_discoverer(tmp_path: Path, handler: Any) -> tuple[StreamDiscoverer, CollectionRepository]:
+def build_discoverer(tmp_path: Path, handler: Any, window: CollectionWindow | None = None) -> tuple[StreamDiscoverer, CollectionRepository]:
     collection = CollectionRepository(tmp_path / "Catalog.sqlite")
     for channel_id in ("UCaaaa", "UCbbbb"):
         collection.upsert_channel(CohortChannel(channel_id, channel_id, 20000, "1.0.0", "2026-11-24"), NOW)
@@ -41,7 +42,7 @@ def build_discoverer(tmp_path: Path, handler: Any) -> tuple[StreamDiscoverer, Co
     rss = RssClient(RateLimiter(0.0), http=httpx.Client(transport=transport))
     budget = QuotaBudget(QUOTA, CatalogRepository(tmp_path / "Catalog.sqlite"))
     client = YouTubeApiClient("dummy", budget, QUOTA, RawStore(tmp_path / "Raw"), http=httpx.Client(base_url=API_ROOT, transport=transport), clock=lambda: NOW)
-    discoverer = StreamDiscoverer(collection, rss, client, BackfillPriorityRule(QUOTA.priority, "s"), 30, (20,), clock=lambda: NOW)
+    discoverer = StreamDiscoverer(collection, rss, client, BackfillPriorityRule(QUOTA.priority, "s"), 30, (20,), clock=lambda: NOW, window=window)
     return discoverer, collection
 
 
@@ -78,3 +79,17 @@ def test_backfill_reads_one_slice_per_channel_and_detects_the_end(tmp_path: Path
     assert {v.video_id for v in collection.list_videos([VideoState.DISCOVERED])} == {"UUaaaa-1", "UUaaaa-20", "UUbbbb-1", "UUbbbb-20"}
     assert collection.load_backfill_slices() == {"UCaaaa": 1, "UCbbbb": 6}
     assert {v.discovery_source for v in collection.list_videos([VideoState.DISCOVERED])} == {"backfill"}
+
+
+def test_backfill_runs_backwards_from_the_window_end_and_stops_at_its_start(tmp_path: Path) -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        playlist = request.url.params["playlistId"]
+        items = [{"contentDetails": {"videoId": f"{playlist}-{d}", "videoPublishedAt": iso(NOW - timedelta(days=d))}} for d in (1, 20, 45)]
+        return httpx.Response(200, json={"items": items, "nextPageToken": "next"})
+
+    # window [NOW-40d, NOW-10d): slices are anchored at its end, so the 45-day-old upload is outside and the 1-day-old one is too new
+    discoverer, collection = build_discoverer(tmp_path, handle, CollectionWindow(NOW - timedelta(days=40), NOW - timedelta(days=10)))
+    discoverer.backfill(max_channels=10, max_slices=6)
+    assert {v.video_id for v in collection.list_videos([VideoState.DISCOVERED])} == {"UUaaaa-20", "UUbbbb-20"}
+    # slice 0 already reaches back past the window start, so both channels are complete
+    assert collection.load_backfill_slices() == {"UCaaaa": 6, "UCbbbb": 6}

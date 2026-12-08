@@ -10,6 +10,7 @@ from typing import Any
 
 from GameChatCollector.Domain.Channel import parse_api_datetime
 from GameChatCollector.Domain.Video import Video, VideoState
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Operations.PriorityRules import OperationalItem, OperationalKind, OperationalPriorityRule
 from GameChatCollector.Operations.QuotaBudget import QuotaExhaustedError
 from GameChatCollector.Operations.QuotaSettings import Lane
@@ -80,6 +81,7 @@ class MetadataCollector:
         grace_hours: float,
         game_category_ids: tuple[int, ...],
         clock: Callable[[], datetime] | None = None,
+        window: CollectionWindow | None = None,
     ) -> None:
         """Creates the collector.
 
@@ -92,6 +94,7 @@ class MetadataCollector:
             grace_hours: Hours after actualEndTime before the final refetch.
             game_category_ids: Categories counted as game streams.
             clock: Optional clock (for tests).
+            window: Broadcast period; videos outside it are left untouched, the rest go newest first.
         """
         self._collection = collection
         self._client = client
@@ -101,6 +104,7 @@ class MetadataCollector:
         self._grace = timedelta(hours=grace_hours)
         self._game_category_ids = game_category_ids
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._window = window or CollectionWindow.unbounded()
 
     def collect(self, max_videos: int) -> MetadataReport:
         """Refreshes up to max_videos videos through the API, then finishes those whose grace period has passed."""
@@ -112,7 +116,7 @@ class MetadataCollector:
             self._refresh(backfill[: max(0, max_videos - len(operational))], Lane.L2_BACKFILL, now, report)
         except QuotaExhaustedError:
             report.is_budget_exhausted = True
-        for video in self._collection.list_videos([VideoState.ENDED]):
+        for video in self._window.select(self._collection.list_videos([VideoState.ENDED])):
             if video.final_metadata_at is None and video.actual_end is not None and now - video.actual_end >= self._grace and video.metadata_fetched_at is not None and video.metadata_fetched_at >= video.actual_end + self._grace:
                 try:
                     self._finish(video, now)
@@ -124,8 +128,8 @@ class MetadataCollector:
         return report
 
     def _plan(self, now: datetime) -> tuple[list[Video], list[Video]]:
-        """Returns (L1 videos in priority order, L2 backfill videos oldest discovery first)."""
-        videos = {v.video_id: v for v in self._collection.list_videos([VideoState.DISCOVERED, VideoState.UPCOMING, VideoState.LIVE, VideoState.ENDED])}
+        """Returns (L1 videos in priority order, L2 backfill videos newest broadcast first), both inside the window."""
+        videos = {v.video_id: v for v in self._window.select(self._collection.list_videos([VideoState.DISCOVERED, VideoState.UPCOMING, VideoState.LIVE, VideoState.ENDED]))}
         items: list[OperationalItem] = []
         backfill: list[Video] = []
         for video in videos.values():

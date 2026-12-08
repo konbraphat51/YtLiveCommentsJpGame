@@ -31,7 +31,7 @@ def build_discoverer(context: Context, needs_api: bool) -> StreamDiscoverer:
     """Creates the discovery stage."""
     client = context.build_client() if needs_api else None
     rule = BackfillPriorityRule(context.quota.priority, context.policy.hash_salt)
-    return StreamDiscoverer(context.collection, RssClient(RateLimiter()), client, rule, context.quota.priority.backfill_slice_days, context.policy.classification.game_category_ids)
+    return StreamDiscoverer(context.collection, RssClient(RateLimiter()), client, rule, context.quota.priority.backfill_slice_days, context.policy.classification.game_category_ids, window=context.window)
 
 
 @collect_app.command("discover")
@@ -53,16 +53,16 @@ def collect_metadata(max_videos: MaxOption = 500) -> None:
     """Refreshes video metadata (lanes L1/L2) and reads game cards once streams are final."""
     context = Context()
     rule = OperationalPriorityRule(context.quota.priority, context.policy.hash_salt)
-    collector = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, context.quota.priority.grace_hours, context.policy.classification.game_category_ids)
+    collector = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, context.quota.priority.grace_hours, context.policy.classification.game_category_ids, window=context.window)
     report = collector.collect(max_videos)
     typer.echo(f"api_videos={report.api_videos} watch_pages={report.watch_pages} budget_exhausted={report.is_budget_exhausted} blocked={report.is_blocked} states={report.states}")
 
 
 @collect_app.command("chat")
 def collect_chat(max_videos: MaxOption = 20) -> None:
-    """Downloads the chat replay of finished game streams (shortest first)."""
+    """Downloads the chat replay of finished game streams in the collection window (newest first)."""
     context = Context()
-    report = ChatCollector(context.collection, ReplayChatSource(), context.raw_store).collect(max_videos)
+    report = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window).collect(max_videos)
     typer.echo(f"fetched={report.fetched} unavailable={report.unavailable} failed={report.failed}")
 
 

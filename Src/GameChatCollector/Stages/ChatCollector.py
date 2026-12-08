@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from GameChatCollector.Domain.Video import CaptureMode, Video, VideoState
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Sources.ChatSources import ChatSource, ChatUnavailableError
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
 from GameChatCollector.Storage.RawStore import RawStore
@@ -40,7 +41,7 @@ class _Download:
 class ChatCollector:
     """Fetches the replay of ENDED videos whose metadata is final; a video with no replay becomes UNAVAILABLE."""
 
-    def __init__(self, collection: CollectionRepository, source: ChatSource, raw_store: RawStore, max_failures: int = 3, clock: Callable[[], datetime] | None = None) -> None:
+    def __init__(self, collection: CollectionRepository, source: ChatSource, raw_store: RawStore, max_failures: int = 3, clock: Callable[[], datetime] | None = None, window: CollectionWindow | None = None) -> None:
         """Creates the collector.
 
         Args:
@@ -49,17 +50,18 @@ class ChatCollector:
             raw_store: Where raw chat is archived.
             max_failures: Failed attempts after which a video is given up as UNAVAILABLE.
             clock: Optional clock (for tests).
+            window: Broadcast period; videos outside it are not fetched, the rest go newest first.
         """
         self._collection = collection
         self._source = source
         self._raw_store = raw_store
         self._max_failures = max_failures
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._window = window or CollectionWindow.unbounded()
 
     def list_ready(self) -> list[Video]:
-        """Returns ENDED videos whose final metadata (game card, replay flag) has been read, shortest stream first."""
-        ready = [v for v in self._collection.list_videos([VideoState.ENDED]) if v.final_metadata_at is not None]
-        return sorted(ready, key=lambda v: (v.duration_ms or 0, v.video_id))
+        """Returns ENDED videos in the window whose final metadata (game card, replay flag) has been read, newest broadcast first."""
+        return [v for v in self._window.select(self._collection.list_videos([VideoState.ENDED])) if v.final_metadata_at is not None]
 
     def collect(self, max_videos: int, workers: int = 1, should_stop: Callable[[], bool] | None = None) -> ChatReport:
         """Fetches the chat of up to max_videos ready videos.

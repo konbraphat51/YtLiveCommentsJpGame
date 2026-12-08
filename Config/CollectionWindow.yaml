@@ -1,0 +1,4 @@
+# Broadcast period the pipeline collects (Japan dates, both ends inclusive); work runs newest first, backwards from end_date.
+# Remove a key to leave that side open. Docs/SystemDesign.md section 4.
+start_date: 2025-12-01
+end_date: 2026-12-01

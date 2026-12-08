@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from GameChatCollector.Attribution.EvidenceExtractors import VisionEvidenceExtractor
+from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Operations.QuotaBudget import QuotaBudget
 from GameChatCollector.Operations.QuotaSettings import QuotaSettings
 from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
@@ -31,6 +32,7 @@ class Context:
         config = self.settings.config_dir
         self.policy = ChannelPolicy.load(config / "ChannelPolicy.yaml")
         self.quota = QuotaSettings.load(config / "ApiQuota.yaml")
+        self.window = CollectionWindow.load(config / "CollectionWindow.yaml")
         self.repository = CatalogRepository(self.settings.catalog_path)
         self.budget = QuotaBudget(self.quota, self.repository, profile)
         self.collection = CollectionRepository(self.settings.catalog_path)
