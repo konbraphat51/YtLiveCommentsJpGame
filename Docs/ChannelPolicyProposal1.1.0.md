@@ -1,5 +1,7 @@
 # Channel Policy 1.1.0 Proposal
 
+> Accepted on 2026-12-08: every item (P1–P6) was accepted and is in force as policy 1.1.0 ([ChannelPolicy.md](ChannelPolicy.md)).
+
 This is a proposal, not the policy in force. Policy 1.0.0 ([ChannelPolicy.md](ChannelPolicy.md)) stays in force until the project owner accepts these changes. Then `Config/ChannelPolicy.yaml`, `ChannelPolicy.md` and `policy_version` are updated together.
 
 - Japanese version: [ChannelPolicyProposal1.1.0.ja.md](ChannelPolicyProposal1.1.0.ja.md)

@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from GameChatCollector.Selection.CandidateSources import ROSTER_SOURCE_PREFIX
 from GameChatCollector.Selection.ChannelMetrics import ChannelMetrics
 from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy, CriteriaThresholds
+from GameChatCollector.Selection.CoverageEstimator import CoverageEstimator
 from GameChatCollector.Selection.EligibilityCriteria import CriterionOutcome, EligibilityCriterion, build_default_criteria
 from GameChatCollector.Storage.CatalogRepository import CandidateRecord, EligibilityRecord
 
@@ -154,6 +156,8 @@ class CohortReporter:
                 thresholds = base.model_copy(update={field: typed_value})
                 marker = " (policy)" if value == getattr(base, field) else ""
                 lines.append(f"| {field} | {_format_number(value)}{marker} | {self.count_passing(measured, c6_failed, thresholds)} |")
+        if any(source.startswith(ROSTER_SOURCE_PREFIX) for c in candidates for source in c.sources):
+            lines += [""] + CoverageEstimator.format_markdown(CoverageEstimator().estimate(records, candidates))[:-1]
         lines += ["", "## C6 review queue (decide with Docs/ChannelTypeChecklist.md)", "", "| channel_id | Title | Flags |", "| --- | --- | --- |"]
         for record in records:
             if "C6" in record.pending_criteria:

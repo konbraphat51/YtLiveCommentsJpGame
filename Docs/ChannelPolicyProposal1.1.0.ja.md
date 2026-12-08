@@ -1,5 +1,7 @@
 # チャンネル方針 1.1.0 の提案
 
+> 2026-12-08 に承認されました。全項目(P1〜P6)が承認され、方針 1.1.0 として有効です([ChannelPolicy.ja.md](ChannelPolicy.ja.md))。
+
 これは提案であり、現在有効な方針ではありません。プロジェクトの責任者が承認するまでは、方針 1.0.0([ChannelPolicy.ja.md](ChannelPolicy.ja.md))が有効です。承認されたら、`Config/ChannelPolicy.yaml`、`ChannelPolicy.md`、`policy_version` をまとめて更新します。
 
 - 英語版(正): [ChannelPolicyProposal1.1.0.md](ChannelPolicyProposal1.1.0.md)

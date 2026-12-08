@@ -87,7 +87,7 @@ def test_pipeline_discovers_evaluates_and_reports(tmp_path: Path) -> None:
     assert result.evaluated == 3
 
     records = {r.channel_id: r for r in repository.iterate_eligibility(policy.policy_version, REFERENCE.isoformat())}
-    assert records[GOOD].status == "PENDING" and records[GOOD].pending_criteria == ["C5"]
+    assert records[GOOD].status == "PENDING" and records[GOOD].pending_criteria == ["C5", "C6"]
     assert records[SMALL].stage == "SCREENED" and records[SMALL].failed_criteria == ["C4"]
     assert records[FOREIGN].failed_criteria == ["C1"]
 

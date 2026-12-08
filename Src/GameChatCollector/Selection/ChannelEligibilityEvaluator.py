@@ -130,7 +130,7 @@ class ChannelEligibilityEvaluator:
             return self._build_record(snapshot.channel_id, reference_date, EvaluationStage.SCREENED, EligibilityStatus.FAILED, screening_failures, [], [type_result], metrics, asdict(snapshot))
 
         metrics = self._measure(snapshot, window)
-        results = [c.check(metrics, self._policy) for c in self._criteria] + [type_result]
+        results = [c.check(metrics, self._policy) for c in self._criteria] + [self._screener.check(snapshot, metrics)]
         status, failed, pending = summarize_outcomes(results)
         return self._build_record(snapshot.channel_id, reference_date, EvaluationStage.MEASURED, status, failed, pending, results, metrics, asdict(snapshot))
 

@@ -21,6 +21,7 @@ from GameChatCollector.Selection.ChannelEligibilityEvaluator import ChannelEligi
 from GameChatCollector.Selection.ChatReplayChecker import ChatReplayChecker
 from GameChatCollector.Selection.CohortActivator import CohortActivator, load_channel_attributes
 from GameChatCollector.Selection.CohortReporter import CohortReporter
+from GameChatCollector.Selection.CoverageEstimator import CoverageEstimator
 from GameChatCollector.Selection.EligibilityCriteria import build_default_criteria
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
 
@@ -35,12 +36,39 @@ ReferenceOption = Annotated[str, typer.Option(help="Reference date YYYY-MM-DD (e
 ProfileOption = Annotated[str | None, typer.Option(help="Quota lane profile in Config/ApiQuota.yaml (default: active_profile).")]
 
 
+def import_csv_candidates(context: Context, path: Path, now: datetime) -> int:
+    """Records the rows of a candidate CSV with their sources; returns the number of new candidates."""
+    return sum(context.repository.add_discovery(c.channel_id, c.discovery_source, "csv", c.evidence_titles[0] if c.evidence_titles else "", now) for c in CsvCandidateSource(path).discover())
+
+
+@channels_app.command("import-candidates")
+def import_candidates(csv_path: Annotated[Path | None, typer.Option("--csv", help="CSV with channel_id,source[,note] rows, e.g. source roster:hololive (default: Config/ChannelCandidates.csv).")] = None) -> None:
+    """Adds the channels of a roster CSV as candidates, recording its source (offline, no API calls)."""
+    context = Context()
+    path = csv_path or context.settings.config_dir / "ChannelCandidates.csv"
+    typer.echo(f"new candidates={import_csv_candidates(context, path, datetime.now(UTC))}")
+
+
+@channels_app.command("carry-over")
+def carry_over(reference_date: ReferenceOption, from_version: Annotated[str, typer.Option(help="Earlier policy version whose measurements are reused.")]) -> None:
+    """Copies and re-judges the evaluations of an earlier policy version under the current one (offline)."""
+    typer.echo(f"carried over {Context().build_carry_over().carry_over(from_version, reference_date)} evaluations")
+
+
+@channels_app.command("coverage")
+def estimate_coverage(reference_date: ReferenceOption) -> None:
+    """Prints the capture-recapture estimate of the eligible population from the search and roster sources (offline)."""
+    context = Context()
+    records = list(context.repository.iterate_eligibility(context.policy.policy_version, reference_date))
+    typer.echo("\n".join(CoverageEstimator.format_markdown(CoverageEstimator().estimate(records, context.repository.list_candidates()))))
+
+
 @channels_app.command("discover")
 def discover_channels(reference_date: ReferenceOption, points: Annotated[int, typer.Option(help="Size of the search point plan.")] = 64, max_calls: Annotated[int, typer.Option(help="Maximum search.list calls in this run.")] = 10, profile: ProfileOption = None) -> None:
     """Adds candidates from Config/ChannelCandidates.csv and from the search.list frame (lane L4)."""
     context = Context(profile)
     now = datetime.now(UTC)
-    csv_new = sum(context.repository.add_discovery(c.channel_id, c.discovery_source, "csv", c.evidence_titles[0] if c.evidence_titles else "", now) for c in CsvCandidateSource(context.settings.config_dir / "ChannelCandidates.csv").discover())
+    csv_new = import_csv_candidates(context, context.settings.config_dir / "ChannelCandidates.csv", now)
     source = ApiSearchCandidateSource(context.policy, context.build_client(), context.repository, DiscoveryPriorityRule(context.quota.priority, context.policy.hash_salt))
     report = source.discover(date.fromisoformat(reference_date), points, max_calls)
     typer.echo(f"csv new={csv_new}; search points={report.points_searched} videos={report.videos_seen} new={report.new_candidates} budget_exhausted={report.is_budget_exhausted}")
