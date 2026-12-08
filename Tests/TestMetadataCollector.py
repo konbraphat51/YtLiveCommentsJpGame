@@ -93,3 +93,28 @@ def test_collect_refreshes_by_lane_and_reads_the_watch_page_after_the_grace_peri
     usage = catalog.load_usage(to_quota_day(NOW))
     assert usage[Lane.L1_OPERATIONAL] == 1 and usage[Lane.L2_BACKFILL] == 1
     assert collection.find_artifact("old", "watch_page") is not None
+
+
+def test_watch_pages_are_read_only_until_enough_videos_wait_for_chat(tmp_path: Path) -> None:
+    ends = {f"v{i}": NOW - timedelta(days=10 + i) for i in range(3)}
+    items = {video_id: build_item(video_id, end, end - timedelta(hours=2)) for video_id, end in ends.items()}
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "www.youtube.com":
+            return httpx.Response(200, text=f"<script>var ytInitialData = {json.dumps(INITIAL_DATA)};</script>")
+        return httpx.Response(200, json={"items": [items[i] for i in request.url.params["id"].split(",") if i in items]})
+
+    transport = httpx.MockTransport(handle)
+    catalog = CatalogRepository(tmp_path / "Catalog.sqlite")
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    collection.add_discovered_videos("UCa", [(v, None) for v in ends], NOW, source="backfill")
+    client = YouTubeApiClient("dummy", QuotaBudget(QUOTA, catalog), QUOTA, RawStore(tmp_path / "Raw"), http=httpx.Client(base_url=API_ROOT, transport=transport), clock=lambda: NOW)
+    scraper = WatchPageScraper(RateLimiter(0.0), http=httpx.Client(transport=transport))
+    collector = MetadataCollector(collection, client, scraper, RawStore(tmp_path / "Raw"), OperationalPriorityRule(QUOTA.priority, "s"), 2, (20,), clock=lambda: NOW)
+
+    report = collector.collect(max_videos=10, ready_target=2)
+
+    assert report.api_videos == 3 and report.watch_pages == 2
+    # the newest streams are finished first
+    finished = {v for v in ends if (video := collection.get_video(v)) is not None and video.final_metadata_at is not None}
+    assert finished == {"v0", "v1"}

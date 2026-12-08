@@ -14,6 +14,7 @@ from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Operations.PriorityRules import OperationalItem, OperationalKind, OperationalPriorityRule
 from GameChatCollector.Operations.QuotaBudget import QuotaExhaustedError
 from GameChatCollector.Operations.QuotaSettings import Lane
+from GameChatCollector.Operations.YouTubeBudget import YouTubeRequestBudget, YouTubeRequestKind
 from GameChatCollector.Sources.WatchPageScraper import WatchPageBlockedError, WatchPageScraper, parse_watch_facts
 from GameChatCollector.Sources.YouTubeApiClient import YouTubeApiClient
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
@@ -31,6 +32,8 @@ class MetadataReport:
     states: dict[str, int] = field(default_factory=dict)
     is_budget_exhausted: bool = False
     is_blocked: bool = False
+    # the hourly YouTube budget ran out before every due watch page was read
+    is_throttled: bool = False
 
 
 def apply_api_item(video: Video, item: dict[str, Any] | None, game_category_ids: tuple[int, ...], now: datetime) -> None:
@@ -82,6 +85,7 @@ class MetadataCollector:
         game_category_ids: tuple[int, ...],
         clock: Callable[[], datetime] | None = None,
         window: CollectionWindow | None = None,
+        youtube_budget: YouTubeRequestBudget | None = None,
     ) -> None:
         """Creates the collector.
 
@@ -95,6 +99,7 @@ class MetadataCollector:
             game_category_ids: Categories counted as game streams.
             clock: Optional clock (for tests).
             window: Broadcast period; videos outside it are left untouched, the rest go newest first.
+            youtube_budget: Hourly cap on YouTube work shared with the other stages (default: unlimited).
         """
         self._collection = collection
         self._client = client
@@ -105,9 +110,15 @@ class MetadataCollector:
         self._game_category_ids = game_category_ids
         self._clock = clock or (lambda: datetime.now(UTC))
         self._window = window or CollectionWindow.unbounded()
+        self._youtube_budget = youtube_budget or YouTubeRequestBudget(None)
 
-    def collect(self, max_videos: int) -> MetadataReport:
-        """Refreshes up to max_videos videos through the API, then finishes those whose grace period has passed."""
+    def collect(self, max_videos: int, ready_target: int | None = None) -> MetadataReport:
+        """Refreshes up to max_videos videos through the API, then finishes those whose grace period has passed.
+
+        Args:
+            max_videos: Videos refreshed through the Data API.
+            ready_target: Stop reading watch pages once this many finished videos wait for chat (None: read every due page).
+        """
         now = self._clock()
         report = MetadataReport()
         operational, backfill = self._plan(now)
@@ -116,11 +127,20 @@ class MetadataCollector:
             self._refresh(backfill[: max(0, max_videos - len(operational))], Lane.L2_BACKFILL, now, report)
         except QuotaExhaustedError:
             report.is_budget_exhausted = True
-        for video in self._window.select(self._collection.list_videos([VideoState.ENDED])):
+        ended = self._window.select(self._collection.list_videos([VideoState.ENDED]))
+        # watch pages are read only as far ahead of the chat stage as needed, to keep YouTube requests low
+        ready = sum(1 for video in ended if video.final_metadata_at is not None)
+        for video in ended:
+            if ready_target is not None and ready >= ready_target:
+                break
             if video.final_metadata_at is None and video.actual_end is not None and now - video.actual_end >= self._grace and video.metadata_fetched_at is not None and video.metadata_fetched_at >= video.actual_end + self._grace:
+                if not self._youtube_budget.try_spend(YouTubeRequestKind.WATCH_PAGE):
+                    report.is_throttled = True
+                    break
                 try:
                     self._finish(video, now)
                     report.watch_pages += 1
+                    ready += 1
                 except WatchPageBlockedError:
                     report.is_blocked = True
                     break
