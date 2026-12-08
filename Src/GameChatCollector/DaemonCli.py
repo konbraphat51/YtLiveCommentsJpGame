@@ -96,8 +96,11 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
         report = attribution.attribute(False)
         return StageOutcome(f"videos={report.videos} games={report.games}")
 
-    stages = [
-        DaemonStage("discover", discover),
+    # RSS only lists recent uploads, so it is useless once the collection window has ended
+    stages = [DaemonStage("discover", discover)] if context.window.accepts_new_uploads(datetime.now(UTC)) else []
+    if not stages:
+        LOGGER.info("discover disabled: the collection window ended at %s", context.window.end)
+    stages += [
         DaemonStage("backfill", backfill),
         DaemonStage("metadata", collect_metadata),
         DaemonStage("chat", collect_chat),

@@ -65,6 +65,10 @@ class CollectionWindow:
             return True
         return (self.start is None or moment >= self.start) and (self.end is None or moment < self.end)
 
+    def accepts_new_uploads(self, now: datetime) -> bool:
+        """Tells whether uploads made from now on can fall inside the window (its end is open or still ahead)."""
+        return self.end is None or now < self.end
+
     def contains_video(self, video: Video) -> bool:
         """Tells whether a video's broadcast time (actual start, else publication) is inside the window."""
         return self.contains(broadcast_time(video))

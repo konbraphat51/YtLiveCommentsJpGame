@@ -38,3 +38,10 @@ def test_select_keeps_videos_inside_newest_broadcast_first() -> None:
 def test_a_missing_file_means_unbounded(tmp_path: Path) -> None:
     window = CollectionWindow.load(tmp_path / "Missing.yaml")
     assert window.start is None and window.end is None
+
+
+def test_new_uploads_are_accepted_only_until_the_window_ends() -> None:
+    window = CollectionWindow(None, datetime(2026, 12, 1, tzinfo=UTC))
+    assert window.accepts_new_uploads(datetime(2026, 11, 30, tzinfo=UTC))
+    assert not window.accepts_new_uploads(datetime(2026, 12, 9, tzinfo=UTC))
+    assert CollectionWindow.unbounded().accepts_new_uploads(datetime(2030, 1, 1, tzinfo=UTC))
