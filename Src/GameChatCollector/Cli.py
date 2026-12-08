@@ -8,6 +8,7 @@ from typing import Annotated
 
 import typer
 
+from GameChatCollector.AnnotationCli import register_annotation_commands
 from GameChatCollector.CliContext import Context
 from GameChatCollector.CollectionCli import register_collection_commands
 from GameChatCollector.Operations.PriorityRules import DiscoveryPriorityRule, EligibilityPriorityRule
@@ -26,6 +27,7 @@ app = typer.Typer(help="GameChatCollector command-line interface.", no_args_is_h
 channels_app = typer.Typer(help="Channel selection (Docs/ChannelPolicy.md).", no_args_is_help=True)
 app.add_typer(channels_app, name="channels")
 register_collection_commands(app)
+register_annotation_commands(app)
 
 ReferenceOption = Annotated[str, typer.Option(help="Reference date YYYY-MM-DD (end of the observation window).")]
 ProfileOption = Annotated[str | None, typer.Option(help="Quota lane profile in Config/ApiQuota.yaml (default: active_profile).")]

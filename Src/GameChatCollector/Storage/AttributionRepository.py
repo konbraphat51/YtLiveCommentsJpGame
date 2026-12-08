@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
 
+from GameChatCollector.Annotation.AnnotationRecords import SegmentRecord
 from GameChatCollector.Domain.Attribution import AttributionSource, Game, GameSegment, LabelType
 
 SCHEMA = """
@@ -147,3 +148,12 @@ class AttributionRepository:
         """Returns the most frequent unresolved title tokens."""
         rows = self._connection.execute("SELECT token, count FROM unresolved_tokens ORDER BY count DESC, token LIMIT ?", (limit,))
         return [(row["token"], int(row["count"])) for row in rows]
+
+    def list_segment_records(self, is_normalized_only: bool = False) -> list[SegmentRecord]:
+        """Returns every segment joined with its video, channel and game titles, optionally only for videos with normalized chat."""
+        condition = "WHERE v.state IN ('NORMALIZED', 'ATTRIBUTED')" if is_normalized_only else ""
+        rows = self._connection.execute(f"""SELECT s.video_id, s.start_ms, s.end_ms, s.game_id, s.label_type, s.source, g.canonical_title_ja AS game_title,
+            COALESCE(v.title, '') AS video_title, COALESCE(c.title, '') AS channel_title
+            FROM game_segments s JOIN videos v ON v.video_id = s.video_id LEFT JOIN channels c ON c.channel_id = v.channel_id
+            LEFT JOIN games g ON g.game_id = s.game_id {condition} ORDER BY s.video_id, s.start_ms""")
+        return [SegmentRecord(row["video_id"], row["start_ms"], row["end_ms"], LabelType(row["label_type"]), row["game_id"], row["game_title"] or "", row["source"], row["video_title"], row["channel_title"]) for row in rows]
