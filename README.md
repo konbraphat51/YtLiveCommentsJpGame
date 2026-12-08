@@ -68,7 +68,7 @@ To collect continuously (forward plus unbounded backfill, each stage pausing whe
 
 Requests to YouTube itself are capped per hour by `Config/YouTubeBudget.yaml` (raise `hourly_units` in small steps only while no bot check appears).
 
-Only broadcasts inside `Config/CollectionWindow.yaml` (currently 2025-12-01 to 2026-12-01, Japan dates) are collected, newest first. A draft quota-extension request is in [Docs/QuotaIncreaseRequest.md](Docs/QuotaIncreaseRequest.md).
+Only broadcasts inside `Config/CollectionWindow.yaml` (currently 2025-12-01 to 2026-12-01, Japan dates) are collected, in a fixed random order (`order: RANDOM`), so whatever has been collected so far is a uniform sample of the period. A draft quota-extension request is in [Docs/QuotaIncreaseRequest.md](Docs/QuotaIncreaseRequest.md).
 
 ```bash
 uv run collector daemon --chat-workers 2

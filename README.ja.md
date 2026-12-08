@@ -68,7 +68,7 @@ uv run collector run
 
 YouTube 本体へのアクセスは、`Config/YouTubeBudget.yaml` で 1 時間あたりの上限を決めています(`hourly_units` は、ボット確認が出ない間だけ少しずつ上げてください)。
 
-収集するのは `Config/CollectionWindow.yaml` の期間(現在は日本の日付で 2025-12-01〜2026-12-01)の配信だけで、新しいものから順に集めます。クォータの増枠申請の下書きは [Docs/QuotaIncreaseRequest.ja.md](Docs/QuotaIncreaseRequest.ja.md) にあります。
+収集するのは `Config/CollectionWindow.yaml` の期間(現在は日本の日付で 2025-12-01〜2026-12-01)の配信だけで、固定したランダムな順番(`order: RANDOM`)で集めます。そのため、途中までに集めた分は、期間全体からの無作為抽出になります。クォータの増枠申請の下書きは [Docs/QuotaIncreaseRequest.ja.md](Docs/QuotaIncreaseRequest.ja.md) にあります。
 
 ```bash
 uv run collector daemon --chat-workers 2
