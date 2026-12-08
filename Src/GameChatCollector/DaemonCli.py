@@ -21,12 +21,12 @@ from GameChatCollector.Operations.PriorityRules import OperationalPriorityRule
 from GameChatCollector.Operations.QuotaSettings import Lane
 from GameChatCollector.Sources.ChatSources import ReplayChatSource
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
-from GameChatCollector.Stages.AttributionStage import AttributionStage
 from GameChatCollector.Stages.ChatCollector import ChatCollector
 from GameChatCollector.Stages.ChatNormalizer import ChatNormalizer
 from GameChatCollector.Stages.MetadataCollector import MetadataCollector
 from GameChatCollector.Text.AuthorPseudonymizer import AuthorPseudonymizer
 from GameChatCollector.Text.TextFeatureExtractor import TextFeatureExtractor
+from GameChatCollector.VisionWiring import build_frame_collector, build_vision_stage
 
 # History depth that no channel reaches: backfill in daemon mode is bounded only by quota and by YouTube's own history
 UNBOUNDED_SLICES = 10_000
@@ -54,7 +54,7 @@ def configure_logging(log_dir: Path) -> None:
     LOGGER.setLevel(logging.INFO)
 
 
-def build_stages(context: Context, stop_event: threading.Event, chat_workers: int, chat_videos: int, backfill_channels: int) -> list[DaemonStage]:
+def build_stages(context: Context, stop_event: threading.Event, chat_workers: int, chat_videos: int, backfill_channels: int, frame_videos: int = 5, vision_videos: int = 20) -> list[DaemonStage]:
     """Creates the daemon stages in pipeline order, each reusing the one-shot stage classes."""
     quota = context.quota
     discoverer = build_discoverer(context, needs_api=True)
@@ -62,7 +62,7 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     metadata = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, quota.priority.grace_hours, context.policy.classification.game_category_ids)
     chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store)
     normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor())
-    attribution = AttributionStage(context.collection, context.attribution, context.settings.config_dir)
+    attribution = context.build_attribution_stage()
 
     def discover() -> StageOutcome:
         report = discoverer.discover_recent(10_000)
@@ -90,14 +90,37 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
         report = attribution.attribute(False)
         return StageOutcome(f"videos={report.videos} games={report.games}")
 
-    return [
+    stages = [
         DaemonStage("discover", discover),
         DaemonStage("backfill", backfill),
         DaemonStage("metadata", collect_metadata),
         DaemonStage("chat", collect_chat),
         DaemonStage("normalize", normalize),
-        DaemonStage("attribute", attribute),
     ]
+    # the vision stages spend money, so they run only when the OpenAI key is configured
+    if context.settings.openai_api_key is not None:
+        stages += build_vision_stages(context, stop_event, frame_videos, vision_videos)
+    return [*stages, DaemonStage("attribute", attribute)]
+
+
+def build_vision_stages(context: Context, stop_event: threading.Event, frame_videos: int, vision_videos: int) -> list[DaemonStage]:
+    """Creates the frame stage and the batch submit and poll stages (the budgets of CostTracker apply)."""
+    frames = build_frame_collector(context)
+    vision = build_vision_stage(context)
+
+    def collect_frames() -> StageOutcome:
+        report = frames.collect(frame_videos, stop_event.is_set)
+        return StageOutcome(f"videos={report.videos} frames={report.frames} failed={report.failed}")
+
+    def submit_vision() -> StageOutcome:
+        report = vision.submit(vision_videos, is_sync=False)
+        return StageOutcome(f"videos={report.videos} frames={report.frames} estimated_usd={report.estimated_usd:.4f} batches={report.batches}", report.is_budget_exhausted)
+
+    def poll_vision() -> StageOutcome:
+        report = vision.poll()
+        return StageOutcome(f"imported_batches={report.imported_batches} judgments={report.judgments} running={report.running_batches} failed={report.failed_batches}")
+
+    return [DaemonStage("frames", collect_frames), DaemonStage("vision_submit", submit_vision), DaemonStage("vision_poll", poll_vision)]
 
 
 def run_daemon(
@@ -105,13 +128,15 @@ def run_daemon(
     chat_workers: Annotated[int, typer.Option(help="Parallel chat downloads (the catalog is written from the main thread only).")] = 2,
     chat_videos: Annotated[int, typer.Option(help="Videos whose chat is downloaded per cycle.")] = 20,
     backfill_channels: Annotated[int, typer.Option(help="Channels backfilled per cycle (lane L2).")] = 50,
+    frame_videos: Annotated[int, typer.Option(help="Videos whose frames are extracted per cycle (only with OPENAI_API_KEY).")] = 5,
+    vision_videos: Annotated[int, typer.Option(help="Videos submitted to the vision Batch API per cycle (only with OPENAI_API_KEY).")] = 20,
     max_hours: Annotated[float | None, typer.Option(help="Stop after this many hours (default: run until Ctrl+C).")] = None,
 ) -> None:
-    """Runs discover, backfill, metadata, chat, normalize and attribute in cycles until Ctrl+C or --max-hours."""
+    """Runs discover, backfill, metadata, chat, normalize, (frames and vision if OPENAI_API_KEY is set) and attribute in cycles until Ctrl+C or --max-hours."""
     context = Context()
     configure_logging(context.settings.data_dir / "Logs")
     stop_event = threading.Event()
-    loop = DaemonLoop(build_stages(context, stop_event, chat_workers, chat_videos, backfill_channels), interval_seconds, lambda seconds: wait_for_stop(stop_event, seconds), max_hours)
+    loop = DaemonLoop(build_stages(context, stop_event, chat_workers, chat_videos, backfill_channels, frame_videos, vision_videos), interval_seconds, lambda seconds: wait_for_stop(stop_event, seconds), max_hours)
 
     def request_stop(signal_number: int, frame: FrameType | None) -> None:
         """Finishes the current stage, then exits; a second Ctrl+C aborts immediately."""
