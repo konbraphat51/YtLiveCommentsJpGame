@@ -8,6 +8,7 @@ from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
 from GameChatCollector.Selection.ChannelTypeScreener import ChannelTypeReviewBook, ChannelTypeScreener
 from GameChatCollector.Selection.EligibilityCriteria import build_default_criteria
 from GameChatCollector.Selection.EligibilityRejudger import EligibilityRejudger
+from GameChatCollector.Selection.PolicyCarryOver import PolicyCarryOver
 from GameChatCollector.Settings import Settings
 from GameChatCollector.Sources.YouTubeApiClient import YouTubeApiClient
 from GameChatCollector.Storage.AttributionRepository import AttributionRepository
@@ -38,6 +39,10 @@ class Context:
     def build_rejudger(self) -> EligibilityRejudger:
         """Creates the offline rejudger."""
         return EligibilityRejudger(self.policy, self.repository, build_default_criteria(), self.build_screener())
+
+    def build_carry_over(self) -> PolicyCarryOver:
+        """Creates the carry-over of earlier measurements."""
+        return PolicyCarryOver(self.policy, self.repository, self.build_rejudger())
 
     def build_client(self) -> YouTubeApiClient:
         """Creates the Data API client (requires the API key)."""
