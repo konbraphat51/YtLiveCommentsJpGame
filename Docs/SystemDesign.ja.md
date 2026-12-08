@@ -440,32 +440,45 @@ Docs/
 | 3. ライブ収集   | `LiveChatSource` のワーカー、リプレイとの重複排除                                                                                                                                                                                                                                                                               |
 | 4. 拡充         | IGDB・Wikidataとの連携。ゲームが切り替わったビンの中だけ静止画を細かく取り直し、境界を精密にする                                                                                                                                                                                                                                |
 
-## 16. 未決事項
+## 16. 未決事項への決定
 
-1. **チャンネル選定方針。** policy 1.0.0 は値を確定し、実測も済んでいます(ChannelPolicy.ja.md 8節)。残っている論点は次の4つです。C4 の閾値(コホートを大きく変える唯一の基準)。C6 をコホートの全チャンネルで確認するか。クレーンゲームやパチンコ・パチスロの配信をゲームに含めるか。探索の網羅率を推定できるよう、名簿の CSV を探索元に加えるか。
-2. **収集期間とクォータ。** これから先の配信だけにするか、過去分も遡るか。遡る場合、どこまで遡るか。レーン配分の既定値(30/40/20/5、予備5%)でよいか。Googleにクォータの増枠を申請するか。
-3. **目標規模。** チャンネル数と配信時間をどれくらいにするか。
-4. **公開方針。** データセットを公開するか。公開する場合、どの形式にするか(IDのみか、本文も含めるか)。
-5. **アノテーション工数。** 検証用のアノテーションに、どれだけの人手の時間を割けるか。
-6. **チャンネルの属性。** グループ・VTuberかどうか・規模のほかに、分析に必要な属性はあるか(例: 性別表現、デビュー年)。属性ごとに `Config/Channels.csv` で整備する必要がある。
-7. **画像判定の予算。** OpenAIの月額の上限をいくらにするか。これで `VISION_RUN_POLICY` の既定値と、1ビンあたりの静止画の枚数を増やせるかが決まる。
+2026-12-08 に、プロジェクトの責任者が GitHub の issue #2〜#8 で答えました。大まかな設計判断は Claude に任されています。
+
+1. **チャンネル選定方針(#2)。** 方針 1.1.0 として、[ChannelPolicyProposal1.1.0.ja.md](ChannelPolicyProposal1.1.0.ja.md) の全項目を採用しました。C4 は 1 万人のまま。C6 はコホートの全チャンネルを確認する(委任により Claude が確認)。クレーンゲームやパチンコなど、ビデオゲームでない配信はチェックリストの質問 Q0 で C6 を FAIL にする。名簿 CSV(hololive と にじさんじ の日本のタレント一覧)を探索元に加え、捕獲・再捕獲法で網羅率を推定する。
+2. **収集期間とクォータ(#5)。** 実施している間は、なるべく多く集める。これから先の配信に加え、クォータの許す限り過去分も遡る(`collector daemon`)。レーン配分は既定値のまま。クォータの増枠申請の下書きは [QuotaIncreaseRequest.ja.md](QuotaIncreaseRequest.ja.md) にあり、申請は責任者が行う。
+3. **目標規模(#5)。** 固定の目標は置かない。コホート全体を、クォータと 1 台のマシンが許す限り深く集める。
+4. **公開方針(#6)。** 倫理審査は不要。データセットは GitHub リポジトリのリリースの添付ファイルとして公開する。本文を含め、コメントの投稿者は仮名化し、配信したチャンネルは開示する。データは CC BY-SA 4.0、ソースコードは MIT([DatasetRelease.ja.md](DatasetRelease.ja.md))。
+5. **アノテーション工数(#7)。** 5 人時間。区間 180 件の層別標本で、うち 20 件は 2 人で付けて一致率を測る([AnnotationGuide.ja.md](AnnotationGuide.ja.md))。
+6. **チャンネルの属性(#8)。** Claude が `Config/Channels.csv`(グループ、VTuber かどうか、固定の語彙のタグ。明示されている場合は性別表現も)と `Config/GameAttributes.csv`(ジャンル、機種、発売年、発売元、マルチプレイ)を記入した。
+7. **画像判定の予算(#3)。** 上限 10 ドル、有効期限 30 日の OpenAI のキーを、モデル比較に使える(17 節)。
 
 ## 17. 実装メモ(Phase 1)
 
 Phase 1(アーカイブ収集の MVP)は実装済みです。この節では、設計と実際のコードの対応と、上の設計と異なる点をまとめます。Phase 0 の結果は [ResearchNotes/20261207_Phase0Spike.md](../ResearchNotes/20261207_Phase0Spike.md) にあります。
 
-| ステージ                           | モジュール                                                                                                             | CLI                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1 コホート → 収集対象のチャンネル  | `Selection/CohortActivator.py`                                                                                         | `channels activate`            |
-| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`、`Sources/RssClient.py`                                                                   | `collect discover`、`backfill` |
-| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`、`Sources/WatchPageScraper.py`                                                           | `collect metadata`             |
-| 4 `ChatCollector`                  | `Stages/ChatCollector.py`、`Sources/ChatSources.py`(`ReplayChatSource`)                                                | `collect chat`                 |
-| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`、`Text/ChatMessageParser.py`、`Text/TextFeatureExtractor.py`、`Text/AuthorPseudonymizer.py` | `collect normalize`            |
-| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`、`Attribution/*.py`                                                                       | `attribute`                    |
-| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                       |
-| 検索の層                           | `Query/DatasetQuery.py`、`Query/QueryFilters.py`                                                                       | `query`                        |
+| ステージ                           | モジュール                                                                                                             | CLI                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1 コホート → 収集対象のチャンネル  | `Selection/CohortActivator.py`                                                                                         | `channels activate`                                    |
+| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`、`Sources/RssClient.py`                                                                   | `collect discover`、`backfill`                         |
+| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`、`Sources/WatchPageScraper.py`                                                           | `collect metadata`                                     |
+| 4 `ChatCollector`                  | `Stages/ChatCollector.py`、`Sources/ChatSources.py`(`ReplayChatSource`)                                                | `collect chat`                                         |
+| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`、`Text/ChatMessageParser.py`、`Text/TextFeatureExtractor.py`、`Text/AuthorPseudonymizer.py` | `collect normalize`                                    |
+| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`、`Attribution/*.py`                                                                       | `attribute`                                            |
+| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                                               |
+| 検索の層                           | `Query/DatasetQuery.py`、`Query/QueryFilters.py`                                                                       | `query`                                                |
+| 常時収集                           | `Operations/DaemonLoop.py`、`DaemonCli.py`                                                                             | `daemon`                                               |
+| 紐づけの検証                       | `Annotation/*.py`、`AnnotationCli.py`                                                                                  | `annotate sample`、`evaluate`                          |
+| 方針 1.1.0 の対応                  | `Selection/CoverageEstimator.py`、`Selection/PolicyCarryOver.py`                                                       | `channels coverage`、`carry-over`、`import-candidates` |
 
-**まだないもの:** ステージ 6〜7(静止画と画像判定)、`LiveChatSource`(Phase 3)、`api_work_items` を使う `ApiScheduler`、`CostTracker`、`collector daemon`、`CollabSnowballCandidateSource`。
+**まだないもの:** ステージ 6〜7(静止画と画像判定)、`LiveChatSource`(Phase 3)、`api_work_items` を使う `ApiScheduler`、`CostTracker`、`CollabSnowballCandidateSource`。
+
+**常時収集。** `collector daemon` は、discover(RSS)→ backfill(L2 レーン、深さ無制限、`BackfillPriorityRule` の順)→ metadata → chat → normalize → attribute を繰り返します。`DaemonLoop` はステージの失敗を切り離し、レーンを使い切ったステージは次の太平洋時間のクォータのリセットまで止め、視聴ページがブロックされたら 1 時間待ちます。`--max-hours` と穏やかな停止にも対応します。チャットリプレイは作業スレッドでダウンロードし、カタログへの書き込みは呼び出し元のスレッドだけで行います。カタログは WAL と 30 秒の待ち時間で開く(`Storage/CatalogConnection.py`)ので、デーモンの実行中も CLI を使えます。ログは `Data/Logs/Daemon.log`、Windows での自動起動は `Scripts/RegisterCollectorTask.ps1` です。これは 4.3 節の暫定のスケジューリングで、`ApiScheduler` はまだありません。
+
+**紐づけの検証。** 紐づけの根拠ごとに層を分けた無作為標本(比例配分、各層 20 件以上、乱数の種を固定)を、アノテーション用の CSV に書き出します。`annotate evaluate` は、根拠ごとの正解率(Wilson の 95% 区間)、ラベルの種類の混同表、較正用の項目での Cohen の κ を出します。全体の正解率は標本での値です。データセット全体の推定には、根拠ごとの正解率を区間の割合で重み付けします。
+
+**方針 1.1.0。** `channels carry-over` は 1.0.0 の判定行を写し、オフラインで判定し直します(C1〜C5 が変わらないので有効)。C5 と `game_card_share` はそのまま使えます。名簿の行(`roster:<名前>`)は `channels import-candidates` で取り込み、`channels coverage` が Chapman の捕獲・再捕獲推定を出します。2 つの探索元が独立だと仮定しているので、母集団は過小に推定されやすいです。
+
+**静止画。** googlevideo の URL を ffmpeg に直接渡すと 403 になるようになりました。yt-dlp で短いクリップを取得し(`download_ranges`)、そこから静止画を取ります。JS のチャレンジは deno と `yt-dlp-ejs` で解きます。
 
 **設計との違い:**
 

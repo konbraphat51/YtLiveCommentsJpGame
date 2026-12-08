@@ -913,32 +913,45 @@ Docs/
 | 3. Live capture  | `LiveChatSource` worker for channels that delete their archives; deduplication against the replay                                                                                                                                                                                                                                                             |
 | 4. Enrichment    | IGDB / Wikidata linkage (genre, release year, platform); finer vision boundaries by sampling more densely only inside bins where the game changes                                                                                                                                                                                                             |
 
-## 16. Open Questions
+## 16. Decisions on the Former Open Questions
 
-1. **Channel policy.** Policy 1.0.0 is fixed and measured (ChannelPolicy.md section 8). Still open: the C4 threshold (the only one that changes the cohort much), whether C6 should be reviewed for every cohort channel, whether crane-game and pachinko streams count as games, and whether to add a roster CSV source so frame coverage can be estimated.
-2. **Time window and quota.** Is the dataset forward-looking only (live and recent), or does it include a historical backfill? How far back should backfill go? Are the default lane shares (30/40/20/5, plus a 5% reserve) acceptable, or should a quota increase be requested from Google?
-3. **Target scale.** How many channels and stream-hours? This decides whether SQLite and a single machine are enough.
-4. **Release policy.** Will the dataset be published, and if so, in what form (IDs only or text)?
-5. **Annotation budget.** How many hours of manual segment annotation are available for validation?
-6. **Channel attributes.** Which channel attributes do analyses need, beyond group, VTuber flag and size (for example, gender presentation or debut year)? Each one must be curated in `Config/Channels.csv`.
-7. **Vision budget.** What is the monthly OpenAI spending limit? This decides the default `VISION_RUN_POLICY` and whether the frames-per-bin count can be raised.
+The project owner answered these on 2026-12-08 in GitHub issues #2–#8, delegating broad design decisions to Claude.
+
+1. **Channel policy (#2).** Policy 1.1.0 accepts every item of [ChannelPolicyProposal1.1.0.md](ChannelPolicyProposal1.1.0.md): C4 stays at 10,000; every cohort channel is reviewed for C6 (by Claude, on delegation); crane-game, pachinko and other non-video-game streams fail C6 through checklist question Q0; a roster CSV source (hololive and nijisanji JP talent lists) supports a capture–recapture coverage estimate.
+2. **Time window and quota (#5).** Collect as much as possible while the project runs: forward collection plus backfill as deep as quota allows (`collector daemon`). Default lane shares are kept. A quota-extension request is drafted in [QuotaIncreaseRequest.md](QuotaIncreaseRequest.md); the owner submits it.
+3. **Target scale (#5).** No fixed target: the whole cohort, as deep as quota and one machine allow.
+4. **Release policy (#6).** No ethics review is required. Datasets are published from the GitHub repository as release assets, with message text, pseudonymized commenters and disclosed broadcasting channels. Data: CC BY-SA 4.0; source code: MIT ([DatasetRelease.md](DatasetRelease.md)).
+5. **Annotation budget (#7).** 5 person-hours: a stratified sample of 180 segments including 20 double-annotated calibration items ([AnnotationGuide.md](AnnotationGuide.md)).
+6. **Channel attributes (#8).** Claude filled `Config/Channels.csv` (group, VTuber flag, tags from a fixed vocabulary including explicit gender presentation) and `Config/GameAttributes.csv` (genres, platforms, year, publisher, multiplayer).
+7. **Vision budget (#3).** An OpenAI key capped at USD 10, valid for 30 days, is available for the model comparison (section 17).
 
 ## 17. Implementation Notes (Phase 1)
 
 Phase 1 (the archive MVP) is implemented. This section maps the design to the code and lists where the code differs from the design above. Phase 0 findings are in [ResearchNotes/20261207_Phase0Spike.md](../ResearchNotes/20261207_Phase0Spike.md) (Japanese).
 
-| Stage                              | Module                                                                                                                 | CLI                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1 Cohort → collected channels      | `Selection/CohortActivator.py`                                                                                         | `channels activate`            |
-| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`, `Sources/RssClient.py`                                                                   | `collect discover`, `backfill` |
-| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`, `Sources/WatchPageScraper.py`                                                           | `collect metadata`             |
-| 4 `ChatCollector`                  | `Stages/ChatCollector.py`, `Sources/ChatSources.py` (`ReplayChatSource`)                                               | `collect chat`                 |
-| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`, `Text/ChatMessageParser.py`, `Text/TextFeatureExtractor.py`, `Text/AuthorPseudonymizer.py` | `collect normalize`            |
-| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`, `Attribution/*.py`                                                                       | `attribute`                    |
-| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                       |
-| Query layer                        | `Query/DatasetQuery.py`, `Query/QueryFilters.py`                                                                       | `query`                        |
+| Stage                              | Module                                                                                                                 | CLI                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1 Cohort → collected channels      | `Selection/CohortActivator.py`                                                                                         | `channels activate`                                    |
+| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`, `Sources/RssClient.py`                                                                   | `collect discover`, `backfill`                         |
+| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`, `Sources/WatchPageScraper.py`                                                           | `collect metadata`                                     |
+| 4 `ChatCollector`                  | `Stages/ChatCollector.py`, `Sources/ChatSources.py` (`ReplayChatSource`)                                               | `collect chat`                                         |
+| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`, `Text/ChatMessageParser.py`, `Text/TextFeatureExtractor.py`, `Text/AuthorPseudonymizer.py` | `collect normalize`                                    |
+| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`, `Attribution/*.py`                                                                       | `attribute`                                            |
+| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                                               |
+| Query layer                        | `Query/DatasetQuery.py`, `Query/QueryFilters.py`                                                                       | `query`                                                |
+| Continuous collection              | `Operations/DaemonLoop.py`, `DaemonCli.py`                                                                             | `daemon`                                               |
+| Attribution validation             | `Annotation/*.py`, `AnnotationCli.py`                                                                                  | `annotate sample`, `evaluate`                          |
+| Policy 1.1.0 support               | `Selection/CoverageEstimator.py`, `Selection/PolicyCarryOver.py`                                                       | `channels coverage`, `carry-over`, `import-candidates` |
 
-**Not built yet:** stages 6–7 (frames and vision), `LiveChatSource` (Phase 3), `ApiScheduler` with `api_work_items`, `CostTracker`, `collector daemon`, and `CollabSnowballCandidateSource`.
+**Not built yet:** stages 6–7 (frames and vision), `LiveChatSource` (Phase 3), `ApiScheduler` with `api_work_items`, `CostTracker`, and `CollabSnowballCandidateSource`.
+
+**Continuous collection.** `collector daemon` repeats discover (RSS) → backfill (lane L2, unbounded depth, `BackfillPriorityRule` order) → metadata → chat → normalize → attribute. `DaemonLoop` isolates stage errors, suspends a stage until the next Pacific quota reset when its lane is exhausted, backs off for 1 hour when watch pages are blocked, and supports `--max-hours` and a graceful stop. Chat replays download in worker threads; catalog writes stay on the calling thread. The catalog is opened with WAL and a 30 s busy timeout (`Storage/CatalogConnection.py`) so CLI commands can run while the daemon does. Logs: `Data/Logs/Daemon.log`. Windows autostart: `Scripts/RegisterCollectorTask.ps1`. This is the interim scheduling of section 4.3; `ApiScheduler` is still not built.
+
+**Attribution validation.** A seeded sample stratified by attribution source (proportional, at least 20 per source) is written as a CSV for annotators; `annotate evaluate` reports accuracy per source with Wilson 95% intervals, a label-type confusion table and Cohen's kappa on calibration items. The overall figure is a sample figure; weight per-source accuracy by each source's share of segments for a dataset-level estimate.
+
+**Policy 1.1.0.** `channels carry-over` copies 1.0.0 eligibility rows and re-judges them offline (valid because C1–C5 are unchanged), so C5 and `game_card_share` are reused. Roster rows (`roster:<name>`) enter through `channels import-candidates`; `channels coverage` gives a Chapman capture–recapture estimate, which assumes independent sources and therefore likely underestimates the population.
+
+**Frames.** Direct googlevideo URLs now return 403 to ffmpeg; frames are taken from a short clip downloaded by yt-dlp (`download_ranges`), with deno and `yt-dlp-ejs` solving the JS challenge.
 
 **Differences from the design:**
 
