@@ -45,12 +45,12 @@ Default daily quota: **10,000 units**. Measured on 2026-12-07/08 for the current
 | `search.list` (candidate discovery)      | 100 units per call                             |
 | Lane shares (default)                    | L1 30 %, L2 40 %, L3 20 %, L4 5 %, reserve 5 % |
 
-Estimated need, with the stated assumptions:
+Estimated need (measured on 2026-12-08 where stated; the rest are assumptions). Measured use on 2026-12-07 (PT), including a one-hour daemon run: L1 10, L2 297, L3 1,398 units.
 
 | Work                                                                                                                                                   | Calculation      | Units               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------- |
 | One-off: register ~3,700 RSS videos (`videos.list`)                                                                                                    | 3,700 / 50       | about 74            |
-| Ongoing: new streams per day (assumption: 400), 3 refetches each (live check, end, final)                                                              | 400 x 3 / 50     | about 24 per day    |
+| Ongoing: new uploads per day (measured 2026-12-08: about 300, of which about 135 are ended Gaming streams), 3 refetches each                           | 300 x 3 / 50     | about 18 per day    |
 | One-off backfill, uploads playlists (assumption: 1,500 uploads per channel on average)                                                                 | 248 x 1,500 / 50 | about 7,440         |
 | One-off backfill, metadata of the backfilled videos                                                                                                    | 248 x 1,500 / 50 | about 7,440         |
 | Candidate discovery for new cohorts: 100 `search.list` calls per day                                                                                   | 100 x 100        | 10,000 per day      |
