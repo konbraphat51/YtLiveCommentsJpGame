@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from GameChatCollector.Domain.Video import CaptureMode, CohortChannel, Video, VideoState
+from GameChatCollector.Storage.CatalogConnection import open_catalog
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS channels (
@@ -109,9 +110,7 @@ class CollectionRepository:
 
     def __init__(self, path: Path) -> None:
         """Opens (and creates if needed) the catalog tables of the collection stages."""
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self._connection = sqlite3.connect(path)
-        self._connection.row_factory = sqlite3.Row
+        self._connection = open_catalog(path)
         self._connection.executescript(SCHEMA)
         self._migrate()
 

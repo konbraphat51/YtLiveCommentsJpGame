@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import sqlite3
 from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
 
 from GameChatCollector.Annotation.AnnotationRecords import SegmentRecord
 from GameChatCollector.Domain.Attribution import AttributionSource, Game, GameSegment, LabelType
+from GameChatCollector.Storage.CatalogConnection import open_catalog
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS games (
@@ -55,9 +55,7 @@ class AttributionRepository:
 
     def __init__(self, path: Path) -> None:
         """Opens (and creates if needed) the attribution tables."""
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self._connection = sqlite3.connect(path)
-        self._connection.row_factory = sqlite3.Row
+        self._connection = open_catalog(path)
         self._connection.executescript(SCHEMA)
 
     def close(self) -> None:

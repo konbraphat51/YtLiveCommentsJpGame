@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -11,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from GameChatCollector.Operations.QuotaSettings import Lane
+from GameChatCollector.Storage.CatalogConnection import open_catalog
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS channel_candidates (
@@ -95,9 +95,7 @@ class CatalogRepository:
 
     def __init__(self, path: Path) -> None:
         """Opens (and creates if needed) the catalog."""
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self._connection = sqlite3.connect(path)
-        self._connection.row_factory = sqlite3.Row
+        self._connection = open_catalog(path)
         self._connection.executescript(SCHEMA)
 
     def close(self) -> None:
