@@ -2,13 +2,15 @@
 
 Ground truth: GAME frames come from streams whose game card and title name the same game (sampled at 30-80% of the
 stream); NON_GAME frames come from opening/ending/waiting chapters. Disagreements are adjudicated by looking at frames.
+Arms "low@<width>" shrink each frame to that width (storyboard-sized, JPEG-compressed) and enlarge it back, to test storyboard thumbnails.
 Usage: uv run python Scripts/VisionModelSpike.py sample|classify|score
-Outputs go to Data/Spike/Vision/ (git-ignored); the summary belongs in ResearchNotes.
+Outputs go to <DATA_DIR>/Spike/Vision/ (git-ignored); the summary belongs in ResearchNotes.
 """
 
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import random
@@ -17,20 +19,25 @@ import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
+from PIL import Image
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import download_range_func
 
 from GameChatCollector.Attribution.EvidenceExtractors import ChapterEvidenceExtractor, TitleEvidenceExtractor
 from GameChatCollector.CliContext import Context
 from GameChatCollector.Domain.Video import Video, VideoState
+from GameChatCollector.Settings import Settings
 from GameChatCollector.Stages.AttributionStage import AttributionStage
+from GameChatCollector.Vision.CostTracker import to_spend_day
+from GameChatCollector.VisionWiring import build_cost_tracker
 
-OUT_DIR = Path("Data/Spike/Vision")
+OUT_DIR = Settings().data_dir / "Spike" / "Vision"
 SEED = 20261208
 GAME_FRAMES = 110
 NON_GAME_FRAMES = 40
@@ -40,7 +47,10 @@ LETTERS = "ABCDEFGH"
 # chapter labels that mean "no gameplay on screen"
 NON_GAME_WORDS = ("雑談", "オープニング", "opening", "エンディング", "ending", "待機", "挨拶", "スパチャ", "感想", "フリートーク", "自己紹介")
 # (model, image detail) arms; prices are USD per 1M tokens (input, output) as of 2026-12-08
-ARMS = [("gpt-5.4-nano", "low"), ("gpt-5.4-nano", "high"), ("gpt-5.4-mini", "low"), ("gpt-5.4-mini", "high")]
+ARMS = [("gpt-5.4-nano", "low"), ("gpt-5.4-nano", "high"), ("gpt-5.4-mini", "low"), ("gpt-5.4-mini", "high"), ("gpt-5.4-mini", "low@320"), ("gpt-5.4-mini", "low@160")]
+FRAME_WIDTH = 768
+# JPEG quality of the simulated storyboard thumbnails (YouTube sheets are compressed, too)
+THUMBNAIL_QUALITY = 70
 PRICES = {"gpt-5.4-nano": (0.20, 1.25), "gpt-5.4-mini": (0.75, 4.50)}
 SYSTEM_PROMPT = "You label one frame from a Japanese game live stream. Decide which candidate game is being played on screen. " "Answer NON_GAME if the frame shows no gameplay (only the streamer or avatar talking, a waiting or ending screen, a desktop). " "Answer OTHER_GAME if a game is clearly being played but it is none of the candidates. Use only what is visible."
 
@@ -134,10 +144,15 @@ def classify() -> None:
     done = {(r["model"], r["detail"], r["frame"]) for r in _read_results()} if results_path.exists() else set()
     jobs = [(model, detail, item) for model, detail in ARMS for item in items if (model, detail, _frame_name(item)) not in done]
     print(f"jobs={len(jobs)}", flush=True)
+    spent = 0.0
     with httpx.Client(timeout=120, headers={"Authorization": f"Bearer {key}"}) as client, ThreadPoolExecutor(max_workers=6) as pool, results_path.open("a", encoding="utf-8") as out:
         for record in pool.map(lambda job: _call(client, *job), jobs):
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
             out.flush()
+            spent += record.get("cost_usd", 0.0)
+    # every vision spend goes into the CostTracker ledger, so the daemon's budget sees it
+    build_cost_tracker(Context()).record(spent, to_spend_day(datetime.now(UTC)))
+    print(f"spent=${spent:.4f}")
 
 
 def _frame_name(item: dict[str, Any]) -> str:
@@ -149,7 +164,7 @@ def _call(client: httpx.Client, model: str, detail: str, item: dict[str, Any]) -
     """One Responses API call with a candidate-constrained JSON schema."""
     letters = LETTERS[: len(item["candidates"])]
     listing = "\n".join(f"{letter}: {c['title']}" for letter, c in zip(letters, item["candidates"], strict=True))
-    image = base64.b64encode(OUT_DIR.joinpath("Frames", _frame_name(item)).read_bytes()).decode()
+    image = base64.b64encode(_load_image(item, detail)).decode()
     schema = {
         "type": "object",
         "properties": {"answer": {"type": "string", "enum": [*letters, "NON_GAME", "OTHER_GAME"]}, "scene": {"type": "string", "enum": ["gameplay", "menu_or_loading", "talking_or_waiting", "other"]}, "confidence": {"type": "number"}},
@@ -162,7 +177,7 @@ def _call(client: httpx.Client, model: str, detail: str, item: dict[str, Any]) -
         "max_output_tokens": 200,
         "input": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": [{"type": "input_text", "text": f"Stream title: {item['title']}\nCandidates:\n{listing}"}, {"type": "input_image", "image_url": f"data:image/jpeg;base64,{image}", "detail": detail}]},
+            {"role": "user", "content": [{"type": "input_text", "text": f"Stream title: {item['title']}\nCandidates:\n{listing}"}, {"type": "input_image", "image_url": f"data:image/jpeg;base64,{image}", "detail": detail.split("@")[0]}]},
         ],
         "text": {"format": {"type": "json_schema", "name": "frame_label", "strict": True, "schema": schema}},
     }
@@ -185,6 +200,23 @@ def _call(client: httpx.Client, model: str, detail: str, item: dict[str, Any]) -
     price_in, price_out = PRICES[model]
     cost = usage.get("input_tokens", 0) * price_in / 1e6 + usage.get("output_tokens", 0) * price_out / 1e6
     return record | {"predicted": predicted, "scene": parsed["scene"], "confidence": parsed["confidence"], "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"), "cost_usd": cost}
+
+
+def _load_image(item: dict[str, Any], detail: str) -> bytes:
+    """Returns the frame JPEG; for "low@<width>" arms, shrunk to that width, recompressed and enlarged back to 768 px."""
+    raw = OUT_DIR.joinpath("Frames", _frame_name(item)).read_bytes()
+    if "@" not in detail:
+        return raw
+    width = int(detail.split("@")[1])
+    image = Image.open(io.BytesIO(raw)).convert("RGB")
+    small = image.resize((width, round(image.height * width / image.width)), Image.Resampling.LANCZOS)
+    buffer = io.BytesIO()
+    small.save(buffer, "JPEG", quality=THUMBNAIL_QUALITY)
+    thumbnail = Image.open(io.BytesIO(buffer.getvalue()))
+    enlarged = thumbnail.resize((FRAME_WIDTH, round(thumbnail.height * FRAME_WIDTH / thumbnail.width)), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    enlarged.save(out, "JPEG", quality=90)
+    return out.getvalue()
 
 
 def _read_results() -> list[dict[str, Any]]:
