@@ -116,7 +116,7 @@ class ChatCollector:
                 report.failed += 1
             return
         finished = self._clock()
-        self._collection.record_artifact(str(result.path), video.video_id, ARTIFACT_KIND, result.digest, finished)
+        self._collection.record_artifact(self._raw_store.to_key(result.path), video.video_id, ARTIFACT_KIND, result.digest, finished)
         video.state, video.capture_mode = VideoState.CHAT_FETCHED, CaptureMode.REPLAY
         self._collection.save_video(video)
         self._collection.record_run(video.video_id, STAGE, "OK", result.started, finished)

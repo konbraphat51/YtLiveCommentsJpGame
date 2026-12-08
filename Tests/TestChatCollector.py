@@ -43,8 +43,9 @@ def test_chat_is_archived_and_failures_are_given_up_after_the_limit(tmp_path: Pa
     good = collection.get_video("good")
     assert good is not None and good.state is VideoState.CHAT_FETCHED and good.capture_mode is CaptureMode.REPLAY
     artifact = collection.find_artifact("good", "chat_replay")
-    assert artifact is not None and gzip.decompress(Path(artifact).read_bytes()).startswith(b'{"replayChatItemAction"')
-    assert Path(artifact) == tmp_path / "Raw" / "Chat" / "good" / "REPLAY.jsonl.gz"
+    # the catalog keeps a key relative to the raw root, so Data/ can move
+    assert artifact == "Chat/good/REPLAY.jsonl.gz"
+    assert gzip.decompress((tmp_path / "Raw" / artifact).read_bytes()).startswith(b'{"replayChatItemAction"')
 
     second = collector.collect(max_videos=10)
     assert second.unavailable == 1

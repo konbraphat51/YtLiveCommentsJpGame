@@ -17,6 +17,7 @@ from GameChatCollector.Domain.Video import CaptureMode, Video, VideoState
 from GameChatCollector.Stages.ChatCollector import ARTIFACT_KIND
 from GameChatCollector.Storage.AtomicFile import replace_on_success
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
+from GameChatCollector.Storage.RawStore import RawStore
 from GameChatCollector.Text.AuthorPseudonymizer import AuthorPseudonymizer
 from GameChatCollector.Text.ChatMessageParser import ParsedMessage, parse_replay_line
 from GameChatCollector.Text.TextFeatureExtractor import TextFeatureExtractor
@@ -70,7 +71,7 @@ class NormalizeReport:
 class ChatNormalizer:
     """Writes Normalized/Messages/video_id={id}/part-0.parquet and moves the video to NORMALIZED."""
 
-    def __init__(self, collection: CollectionRepository, output_dir: Path, pseudonymizer: AuthorPseudonymizer, features: TextFeatureExtractor, clock: Callable[[], datetime] | None = None) -> None:
+    def __init__(self, collection: CollectionRepository, output_dir: Path, pseudonymizer: AuthorPseudonymizer, features: TextFeatureExtractor, clock: Callable[[], datetime] | None = None, raw_store: RawStore | None = None) -> None:
         """Creates the normalizer.
 
         Args:
@@ -79,8 +80,10 @@ class ChatNormalizer:
             pseudonymizer: Author ID hasher.
             features: Text feature extractor.
             clock: Optional clock (for tests).
+            raw_store: Resolves catalog keys of raw chat files (without it, keys are used as paths).
         """
         self._collection = collection
+        self._raw_store = raw_store
         self._output_dir = output_dir
         self._pseudonymizer = pseudonymizer
         self._features = features
@@ -115,7 +118,8 @@ class ChatNormalizer:
         capture_mode = (video.capture_mode or CaptureMode.REPLAY).value
         seen: set[str] = set()
         rows: list[dict[str, Any]] = []
-        for message in read_raw_chat(Path(artifact)):
+        raw_path = self._raw_store.resolve(artifact) if self._raw_store else Path(artifact)
+        for message in read_raw_chat(raw_path):
             if message.message_id in seen:
                 continue
             seen.add(message.message_id)

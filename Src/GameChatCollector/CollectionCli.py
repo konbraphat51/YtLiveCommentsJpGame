@@ -70,7 +70,7 @@ def collect_chat(max_videos: MaxOption = 20) -> None:
 def normalize_chat(max_videos: MaxOption = 100) -> None:
     """Writes normalized, pseudonymized message Parquet files."""
     context = Context()
-    normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor())
+    normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor(), raw_store=context.raw_store)
     report = normalizer.normalize_pending(max_videos)
     typer.echo(f"videos={report.videos} messages={report.messages} failed={report.failed}")
 

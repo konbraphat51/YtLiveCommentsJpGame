@@ -19,6 +19,15 @@ class RawStore:
         """Creates a store rooted at Data/Raw."""
         self._root = root
 
+    def to_key(self, path: Path) -> str:
+        """Returns the catalog key of a stored file: its POSIX path relative to the root, so the data folder can move."""
+        return path.relative_to(self._root).as_posix()
+
+    def resolve(self, key: str) -> Path:
+        """Returns the file of a catalog key (an absolute key, as tests use, is returned unchanged)."""
+        path = Path(key)
+        return path if path.is_absolute() else self._root / path
+
     def put_json(self, kind: str, payload: dict[str, Any], request: dict[str, Any], fetched_at: datetime) -> Path:
         """Stores a response together with the request that produced it.
 

@@ -159,7 +159,7 @@ class MetadataCollector:
         """Reads the watch page once the archive is final and stores the game card and replay flag."""
         data = self._scraper.fetch_initial_data(video.video_id)
         path = self._raw_store.put_json("WatchPage", data, {"video_id": video.video_id}, now)
-        self._collection.record_artifact(str(path), video.video_id, "watch_page", hashlib.sha256(path.read_bytes()).hexdigest(), now)
+        self._collection.record_artifact(self._raw_store.to_key(path), video.video_id, "watch_page", hashlib.sha256(path.read_bytes()).hexdigest(), now)
         facts = parse_watch_facts(video.video_id, data)
         video.game_card_title, video.game_card_channel_id = facts.game_card_title, facts.game_card_browse_id
         video.is_chat_replay_available = facts.is_chat_replay_available

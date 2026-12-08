@@ -57,3 +57,13 @@ def test_startup_cleanup_removes_leftovers_but_keeps_data_and_fresh_scratch(tmp_
     assert (report.partial_files, report.clips, report.scratch_dirs) == (2, 1, 1)
     assert kept.exists() and fresh.exists() and not stale.exists()
     assert not any(path.exists() for path in leftovers)
+
+
+def test_raw_keys_are_relative_so_the_data_folder_can_move(tmp_path: Path) -> None:
+    source = tmp_path / "chat.jsonl"
+    source.write_text("{}\n")
+    old, new = RawStore(tmp_path / "C" / "Raw"), RawStore(tmp_path / "D" / "Raw")
+    path, _ = old.put_file("Chat/v1/REPLAY.jsonl", source)
+    key = old.to_key(path)
+    assert key == "Chat/v1/REPLAY.jsonl.gz"
+    assert new.resolve(key) == tmp_path / "D" / "Raw" / "Chat" / "v1" / "REPLAY.jsonl.gz"
