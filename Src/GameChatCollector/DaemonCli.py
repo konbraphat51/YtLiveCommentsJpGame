@@ -20,6 +20,7 @@ from GameChatCollector.CollectionCli import build_discoverer
 from GameChatCollector.Operations.DaemonLoop import LOGGER, DaemonLoop, DaemonStage, StageOutcome
 from GameChatCollector.Operations.PriorityRules import OperationalPriorityRule
 from GameChatCollector.Operations.QuotaSettings import Lane
+from GameChatCollector.Operations.StartupCleaner import StartupCleaner
 from GameChatCollector.Sources.ChatSources import ReplayChatSource
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
 from GameChatCollector.Stages.ChatCollector import ChatCollector
@@ -142,6 +143,9 @@ def run_daemon(
     context = Context()
     log_path = context.settings.data_dir / "Logs" / "Daemon.log"
     configure_logging(log_path)
+    # no stage has started yet, so whatever is unfinished was left by an earlier crash or shutdown
+    cleanup = StartupCleaner(context.settings.data_dir).clean()
+    LOGGER.info("startup cleanup: partial_files=%d clips=%d scratch_dirs=%d", cleanup.partial_files, cleanup.clips, cleanup.scratch_dirs)
     stop_event = threading.Event()
     indicator = start_tray(context, log_path, stop_event) if tray else None
     observer = indicator.update if indicator else None

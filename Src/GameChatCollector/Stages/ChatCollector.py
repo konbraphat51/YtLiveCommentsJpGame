@@ -17,6 +17,8 @@ from GameChatCollector.Storage.RawStore import RawStore
 
 STAGE = "chat"
 ARTIFACT_KIND = "chat_replay"
+# Prefix of the scratch folders in the system temp directory (StartupCleaner removes stale ones)
+SCRATCH_PREFIX = "chat_"
 
 
 @dataclass
@@ -95,7 +97,7 @@ class ChatCollector:
     def _download(self, video: Video) -> _Download:
         """Downloads and archives one video's chat; touches no catalog state, so it is safe in a worker thread."""
         started = self._clock()
-        with tempfile.TemporaryDirectory(prefix="chat_") as scratch:
+        with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX) as scratch:
             try:
                 downloaded = self._source.download(video.video_id, Path(scratch))
                 path, digest = self._raw_store.put_file(f"Chat/{video.video_id}/{CaptureMode.REPLAY.value}.jsonl", downloaded)

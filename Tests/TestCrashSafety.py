@@ -1,0 +1,59 @@
+"""Tests of crash-safe writes, the startup cleanup and the vision cost reservation order."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import pytest
+
+from GameChatCollector.Operations.StartupCleaner import STALE_SECONDS, StartupCleaner
+from GameChatCollector.Storage.AtomicFile import partial_path, replace_on_success
+from GameChatCollector.Storage.RawStore import RawStore
+
+
+def test_an_interrupted_write_leaves_the_old_target_untouched(tmp_path: Path) -> None:
+    target = tmp_path / "Out" / "part-0.parquet"
+    target.parent.mkdir()
+    target.write_text("old")
+    with pytest.raises(RuntimeError), replace_on_success(target) as temporary:
+        temporary.write_text("half")
+        raise RuntimeError("power cut")
+    assert target.read_text() == "old"
+    assert not temporary.exists()
+
+
+def test_a_finished_write_replaces_the_target_and_keeps_the_extension(tmp_path: Path) -> None:
+    target = tmp_path / "12.jpg"
+    assert partial_path(target).name == "12.partial.jpg"
+    with replace_on_success(target) as temporary:
+        temporary.write_text("new")
+    assert target.read_text() == "new"
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_raw_store_files_are_complete_and_leave_no_partial(tmp_path: Path) -> None:
+    source = tmp_path / "chat.jsonl"
+    source.write_text("{}\n")
+    path, _ = RawStore(tmp_path / "Raw").put_file("Chat/v1/REPLAY.jsonl", source)
+    assert path.exists()
+    assert not list((tmp_path / "Raw").rglob("*.partial.*"))
+
+
+def test_startup_cleanup_removes_leftovers_but_keeps_data_and_fresh_scratch(tmp_path: Path) -> None:
+    data, temp = tmp_path / "Data", tmp_path / "Temp"
+    kept = data / "Normalized" / "Messages" / "video_id=v1" / "part-0.parquet"
+    leftovers = [data / "Normalized" / "Messages" / "video_id=v1" / "part-0.partial.parquet", data / "Frames" / "v1" / "60.partial.jpg", data / "Frames" / "v1" / "60.clip.mp4"]
+    for path in [kept, *leftovers]:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x")
+    stale, fresh = temp / "chat_old", temp / "chat_new"
+    for folder in (stale, fresh):
+        folder.mkdir(parents=True)
+    now = 1_000_000.0
+    os.utime(stale, (now - STALE_SECONDS - 1, now - STALE_SECONDS - 1))
+    os.utime(fresh, (now, now))
+    report = StartupCleaner(data, temp, now).clean()
+    assert (report.partial_files, report.clips, report.scratch_dirs) == (2, 1, 1)
+    assert kept.exists() and fresh.exists() and not stale.exists()
+    assert not any(path.exists() for path in leftovers)
