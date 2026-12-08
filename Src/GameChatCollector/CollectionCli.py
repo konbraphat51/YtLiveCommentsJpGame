@@ -14,7 +14,6 @@ from GameChatCollector.Query.DatasetQuery import DatasetQuery, load_preset
 from GameChatCollector.Sources.ChatSources import ReplayChatSource
 from GameChatCollector.Sources.RssClient import RssClient
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
-from GameChatCollector.Stages.AttributionStage import AttributionStage
 from GameChatCollector.Stages.ChatCollector import ChatCollector
 from GameChatCollector.Stages.ChatNormalizer import ChatNormalizer
 from GameChatCollector.Stages.DatasetExporter import DatasetExporter
@@ -79,7 +78,7 @@ def normalize_chat(max_videos: MaxOption = 100) -> None:
 def attribute_videos(is_all: Annotated[bool, typer.Option("--all", help="Also re-attribute videos that are already ATTRIBUTED.")] = False) -> None:
     """Labels normalized videos with game segments (offline, free)."""
     context = Context()
-    report = AttributionStage(context.collection, context.attribution, context.settings.config_dir).attribute(is_all)
+    report = context.build_attribution_stage().attribute(is_all)
     typer.echo(f"videos={report.videos} games={report.games} segments={report.labels} alias_hash={report.dictionary_hash}")
     for token, count in context.attribution.list_unresolved_tokens(10):
         typer.echo(f"  unresolved: {token} ({count})")
@@ -92,7 +91,7 @@ def export_dataset(
 ) -> None:
     """Exports every ATTRIBUTED video as a versioned star-schema dataset."""
     context = Context()
-    alias_hash = AttributionStage(context.collection, context.attribution, context.settings.config_dir).learn_games().dictionary_hash
+    alias_hash = context.build_attribution_stage().learn_games().dictionary_hash
     exporter = DatasetExporter(context.settings.catalog_path, context.settings.normalized_messages_dir, context.settings.dataset_dir, context.settings.config_dir)
     report = exporter.export(version, include_unknown, alias_hash, overwrite)
     typer.echo(f"wrote {report.directory} videos={report.videos} messages={report.messages}")

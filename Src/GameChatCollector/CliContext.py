@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from GameChatCollector.Attribution.EvidenceExtractors import VisionEvidenceExtractor
 from GameChatCollector.Operations.QuotaBudget import QuotaBudget
 from GameChatCollector.Operations.QuotaSettings import QuotaSettings
 from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
@@ -11,10 +12,14 @@ from GameChatCollector.Selection.EligibilityRejudger import EligibilityRejudger
 from GameChatCollector.Selection.PolicyCarryOver import PolicyCarryOver
 from GameChatCollector.Settings import Settings
 from GameChatCollector.Sources.YouTubeApiClient import YouTubeApiClient
+from GameChatCollector.Stages.AttributionStage import AttributionStage
 from GameChatCollector.Storage.AttributionRepository import AttributionRepository
 from GameChatCollector.Storage.CatalogRepository import CatalogRepository
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
 from GameChatCollector.Storage.RawStore import RawStore
+from GameChatCollector.Storage.VisionRepository import VisionRepository
+from GameChatCollector.Vision.BinAggregator import BinAggregator
+from GameChatCollector.Vision.VisionPrompt import PROMPT_VERSION
 
 
 class Context:
@@ -31,6 +36,7 @@ class Context:
         self.collection = CollectionRepository(self.settings.catalog_path)
         self.attribution = AttributionRepository(self.settings.catalog_path)
         self.raw_store = RawStore(self.settings.raw_dir)
+        self.vision = VisionRepository(self.settings.catalog_path)
 
     def build_screener(self) -> ChannelTypeScreener:
         """Creates the C6 screener with the current review log."""
@@ -47,3 +53,9 @@ class Context:
     def build_client(self) -> YouTubeApiClient:
         """Creates the Data API client (requires the API key)."""
         return YouTubeApiClient(self.settings.require_api_key(), self.budget, self.quota, self.raw_store)
+
+    def build_attribution_stage(self) -> AttributionStage:
+        """Creates the attribution stage with the stored vision judgments as evidence (free, offline)."""
+        settings = self.settings
+        extractor = VisionEvidenceExtractor(self.vision, BinAggregator(settings.vision_bin_ms), settings.openai_vision_model, PROMPT_VERSION)
+        return AttributionStage(self.collection, self.attribution, settings.config_dir, vision_extractor=extractor)
