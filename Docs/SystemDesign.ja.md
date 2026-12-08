@@ -445,7 +445,7 @@ Docs/
 2026-12-08 に、プロジェクトの責任者が GitHub の issue #2〜#8 で答えました。大まかな設計判断は Claude に任されています。
 
 1. **チャンネル選定方針(#2)。** 方針 1.1.0 として、[ChannelPolicyProposal1.1.0.ja.md](ChannelPolicyProposal1.1.0.ja.md) の全項目を採用しました。C4 は 1 万人のまま。C6 はコホートの全チャンネルを確認する(委任により Claude が確認)。クレーンゲームやパチンコなど、ビデオゲームでない配信はチェックリストの質問 Q0 で C6 を FAIL にする。名簿 CSV(hololive と にじさんじ の日本のタレント一覧)を探索元に加え、捕獲・再捕獲法で網羅率を推定する。
-2. **収集期間とクォータ(#5)。** 実施している間は、なるべく多く集める。これから先の配信に加え、クォータの許す限り過去分も遡る(`collector daemon`)。レーン配分は既定値のまま。クォータの増枠申請の下書きは [QuotaIncreaseRequest.ja.md](QuotaIncreaseRequest.ja.md) にあり、申請は責任者が行う。
+2. **収集期間とクォータ(#5)。** 実施している間は、なるべく多く集める。これから先の配信に加え、クォータの許す限り過去分も遡る(`collector daemon`)。同日のうちに、責任者は最初の収集期間を 2025-12-01〜2026-12-01(日本の日付)の配信とし、新しいものから集めると決めた(`Config/CollectionWindow.yaml`)。レーン配分は既定値のまま。クォータの増枠申請の下書きは [QuotaIncreaseRequest.ja.md](QuotaIncreaseRequest.ja.md) にあり、申請は責任者が行う。
 3. **目標規模(#5)。** 固定の目標は置かない。コホート全体を、クォータと 1 台のマシンが許す限り深く集める。
 4. **公開方針(#6)。** 倫理審査は不要。データセットは GitHub リポジトリのリリースの添付ファイルとして公開する。本文を含め、コメントの投稿者は仮名化し、配信したチャンネルは開示する。データは CC BY-SA 4.0、ソースコードは MIT([DatasetRelease.ja.md](DatasetRelease.ja.md))。
 5. **アノテーション工数(#7)。** 5 人時間。区間 180 件の層別標本で、うち 20 件は 2 人で付けて一致率を測る([AnnotationGuide.ja.md](AnnotationGuide.ja.md))。
@@ -474,7 +474,11 @@ Phase 1(アーカイブ収集の MVP)は実装済みです。この節では、�
 
 **画像判定(ステージ 6〜7)。** `Vision/`(`BinPlanner`、`BinAggregator`、`CostTracker`、`FrameSampler`、`VideoSelector`、`VisionPrompt`、`OpenAiClient`、`VisionClassifier`、`CandidateBuilder`)、`Stages/FrameCollector.py`、`Stages/VisionClassificationStage.py`、`Storage/VisionRepository.py`。CLI は `collect frames`、`vision submit`、`vision poll` です([Vision.ja.md](Vision.ja.md))。5.4 節との違い: ビンごとではなく静止画ごとに 1 回呼び出す(ビンの多数決は同じ)。ffmpeg が URL の直接指定で 403 になるので、既定の取得方法は yt-dlp で 2 秒のクリップを取る(`download_ranges`)。静止画は `Data/Frames/` に置く。モデルは `gpt-5.4-mini`、画像の detail は `low`、推論は `none`(ResearchNotes/20261207_Phase0Spike.md の 5 節の比較で決定)。1 日の上限に加えて、通算の上限 `VISION_TOTAL_BUDGET_USD` を設け、費用は UTC の日ごとに記録する。判定できないビンは、ゲームカードで埋めずに UNKNOWN のまま残す。`RESOLVER_VERSION` は 1.1.0。
 
-**常時収集。** `collector daemon` は、discover(RSS)→ backfill(L2 レーン、深さ無制限、`BackfillPriorityRule` の順)→ metadata → chat → normalize → attribute を繰り返します。`DaemonLoop` はステージの失敗を切り離し、レーンを使い切ったステージは次の太平洋時間のクォータのリセットまで止め、視聴ページがブロックされたら 1 時間待ちます。`--max-hours` と穏やかな停止にも対応します。チャットリプレイは作業スレッドでダウンロードし、カタログへの書き込みは呼び出し元のスレッドだけで行います。カタログは WAL と 30 秒の待ち時間で開く(`Storage/CatalogConnection.py`)ので、デーモンの実行中も CLI を使えます。ログは `Data/Logs/Daemon.log`、Windows での自動起動は `Scripts/RegisterCollectorTask.ps1` です。これは 4.3 節の暫定のスケジューリングで、`ApiScheduler` はまだありません。
+**常時収集。** `collector daemon` は、discover(RSS)→ backfill(L2 レーン、深さ無制限、`BackfillPriorityRule` の順)→ metadata → chat → normalize → attribute を繰り返します。`DaemonLoop` はステージの失敗を切り離し、レーンを使い切ったステージは次の太平洋時間のクォータのリセットまで止め、視聴ページがブロックされたら 1 時間待ちます。`--max-hours` と穏やかな停止にも対応します。チャットリプレイは作業スレッドでダウンロードし、カタログへの書き込みは呼び出し元のスレッドだけで行います。カタログは WAL と 30 秒の待ち時間で開く(`Storage/CatalogConnection.py`)ので、デーモンの実行中も CLI を使えます。ログは `Data/Logs/Daemon.log`、Windows での自動起動は `Scripts/RegisterCollectorTask.ps1` です(`uvw` で起動するので、コンソール画面は出ません)。タスクトレイのアイコン(`Ui/TrayIndicator.py`。`DaemonLoop` のオブザーバーから状態を受け取る)が、収集中(緑)、待機中(青)、ブロック後の一時停止中(橙)、停止(灰)を示し、メニューからログを開いたりデーモンを穏やかに止めたりできます。`Scripts/StopCollector.ps1` は、`Stop-ScheduledTask` で残る Python のプロセスも終了させます。
+
+**収集期間。** `Operations/CollectionWindow.py` が `Config/CollectionWindow.yaml`(日本の日付で両端を含む。どちらの端も省略可)を読みます。backfill の期間は収集期間の終わりを起点に区切り、収集期間の始まりに届いたチャンネルは完了とします。metadata、chat、画像判定は、配信時刻(実際の開始時刻、なければ公開時刻)が収集期間の外の動画を飛ばし、残りを新しい順に処理します。RSS の discover はそれより新しいアップロードも登録し続けるので、後で収集期間を広げれば拾えます。
+
+これは 4.3 節の暫定のスケジューリングで、`ApiScheduler` はまだありません。
 
 **紐づけの検証。** 紐づけの根拠ごとに層を分けた無作為標本(比例配分、各層 20 件以上、乱数の種を固定)を、アノテーション用の CSV に書き出します。`annotate evaluate` は、根拠ごとの正解率(Wilson の 95% 区間)、ラベルの種類の混同表、較正用の項目での Cohen の κ を出します。全体の正解率は標本での値です。データセット全体の推定には、根拠ごとの正解率を区間の割合で重み付けします。
 
