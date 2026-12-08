@@ -5,6 +5,6 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+& (Join-Path $PSScriptRoot "StopCollector.ps1") -TaskName $TaskName
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
 Write-Host "Removed task '$TaskName'"
