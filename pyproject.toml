@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Collects YouTube Live chat from Japanese game streamers and links each message to the game being played."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
   "defusedxml>=0.7.1",
   "duckdb>=2.0.1",
