@@ -6,6 +6,7 @@ from GameChatCollector.Attribution.EvidenceExtractors import VisionEvidenceExtra
 from GameChatCollector.Operations.CollectionWindow import CollectionWindow
 from GameChatCollector.Operations.QuotaBudget import QuotaBudget
 from GameChatCollector.Operations.QuotaSettings import QuotaSettings
+from GameChatCollector.Operations.YouTubeBudget import YouTubeRequestBudget
 from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
 from GameChatCollector.Selection.ChannelTypeScreener import ChannelTypeReviewBook, ChannelTypeScreener
 from GameChatCollector.Selection.EligibilityCriteria import build_default_criteria
@@ -33,6 +34,8 @@ class Context:
         self.policy = ChannelPolicy.load(config / "ChannelPolicy.yaml")
         self.quota = QuotaSettings.load(config / "ApiQuota.yaml")
         self.window = CollectionWindow.load(config / "CollectionWindow.yaml")
+        # one budget per process, so every stage and worker thread draws from the same hourly cap
+        self.youtube_budget = YouTubeRequestBudget.load(config / "YouTubeBudget.yaml")
         self.repository = CatalogRepository(self.settings.catalog_path)
         self.budget = QuotaBudget(self.quota, self.repository, profile)
         self.collection = CollectionRepository(self.settings.catalog_path)

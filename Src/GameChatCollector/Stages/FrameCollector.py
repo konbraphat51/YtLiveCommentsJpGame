@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from GameChatCollector.Domain.Video import Video
+from GameChatCollector.Operations.YouTubeBudget import YouTubeRequestBudget, YouTubeRequestKind
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
 from GameChatCollector.Storage.VisionRepository import VisionRepository
 from GameChatCollector.Vision.BinPlanner import plan_frame_offsets
@@ -24,13 +25,15 @@ class FrameReport:
     videos: int = 0
     frames: int = 0
     failed: int = 0
+    # the hourly YouTube budget ran out before every due video was sampled
+    is_throttled: bool = False
 
 
 class FrameCollector:
     """Samples frames for videos that still lack some of their planned frames."""
 
-    def __init__(self, collection: CollectionRepository, vision: VisionRepository, selector: VisionVideoSelector, sampler: FrameSampler, frames_dir: Path, bin_ms: int, frames_per_bin: int, clock: Callable[[], datetime] | None = None) -> None:
-        """Creates the stage; bin_ms and frames_per_bin define the frame plan."""
+    def __init__(self, collection: CollectionRepository, vision: VisionRepository, selector: VisionVideoSelector, sampler: FrameSampler, frames_dir: Path, bin_ms: int, frames_per_bin: int, clock: Callable[[], datetime] | None = None, youtube_budget: YouTubeRequestBudget | None = None) -> None:
+        """Creates the stage; bin_ms and frames_per_bin define the frame plan, youtube_budget caps clip downloads (default: unlimited)."""
         self._collection = collection
         self._vision = vision
         self._selector = selector
@@ -38,6 +41,7 @@ class FrameCollector:
         self._frames_dir = frames_dir
         self._bin_ms = bin_ms
         self._frames_per_bin = frames_per_bin
+        self._youtube_budget = youtube_budget or YouTubeRequestBudget(None)
         self._clock = clock or (lambda: datetime.now(UTC))
 
     def collect(self, max_videos: int, should_stop: Callable[[], bool] = lambda: False) -> FrameReport:
@@ -49,6 +53,9 @@ class FrameCollector:
             missing = self._list_missing_offsets(video)
             if not missing:
                 continue
+            if not self._youtube_budget.try_spend(YouTubeRequestKind.FRAME_CLIP, len(missing)):
+                report.is_throttled = True
+                break
             started = self._clock()
             done = self._sampler.sample(video.video_id, missing, self._frames_dir)
             for offset in missing:

@@ -31,7 +31,7 @@ def build_selector(context: Context) -> VisionVideoSelector:
 def build_frame_collector(context: Context, sampler: FrameSampler | None = None) -> FrameCollector:
     """Creates the frame stage (needs ffmpeg and yt-dlp on the machine, no API key)."""
     settings = context.settings
-    return FrameCollector(context.collection, context.vision, build_selector(context), sampler or FfmpegFrameSampler(), settings.frames_dir, settings.vision_bin_ms, settings.vision_frames_per_bin)
+    return FrameCollector(context.collection, context.vision, build_selector(context), sampler or FfmpegFrameSampler(), settings.frames_dir, settings.vision_bin_ms, settings.vision_frames_per_bin, youtube_budget=context.youtube_budget)
 
 
 def build_cost_tracker(context: Context) -> CostTracker:

@@ -1,0 +1,10 @@
+# Hourly cap on work sent to YouTube itself (not the Data API), shared by all daemon stages. Docs/SystemDesign.md section 10.
+# Raise it in small steps only while no bot check (google.com/sorry) appears.
+hourly_units: 1200
+costs:
+  # one watch page
+  WATCH_PAGE: 1
+  # one chat replay download (yt-dlp makes many continuation requests per video)
+  CHAT_VIDEO: 4
+  # one 2-second clip for a frame
+  FRAME_CLIP: 2
