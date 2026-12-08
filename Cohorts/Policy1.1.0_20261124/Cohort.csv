@@ -1,96 +1,239 @@
 ﻿channel_id,title,handle,status,stage,failed_criteria,pending_criteria,subscriber_count,live_stream_count,game_stream_count,kana_title_share,game_share,game_stream_hours,median_game_stream_views,last_game_stream_at,c6_flags,sources
+UCCzUftO8KOVkV4wQG1vkUvg,Marine Ch. 宝鐘マリン hololive3期生,@houshoumarine,PASSED,MEASURED,,,4450000,28,18,1.0,0.643,69.911,634405.0,2026-10-30T12:03:41+00:00,no_game_card,roster:hololive
 UC2GuoutVyegg6PUK88lLpjw,兄者弟者,@norunine,PASSED,MEASURED,,,3160000,186,186,0.968,1.0,514.943,290632.5,2026-11-23T12:00:07+00:00,,search
 UCDn8Lqf-x0zD8hmFUg08f6w,狩野英孝【公式チャンネル】EIKO!GO!!,@eikogo3822,PASSED,MEASURED,,,3070000,61,59,1.0,0.967,119.088,613479,2026-11-23T11:00:07+00:00,official:公式,search
+UC1DCedRgGHBdm81E1llLhOQ,Pekora Ch. 兎田ぺこら,@usadapekora,PASSED,MEASURED,,,2800000,206,205,1.0,0.995,700.75,392555,2026-11-23T10:00:12+00:00,no_game_card,roster:hololive
 UCdn5BQ06XqgXoAxIhbqw5Rg,フブキCh。白上フブキ,@shirakamifubuki,PASSED,MEASURED,,,2690000,167,133,1.0,0.796,386.717,253644,2026-11-23T09:57:20+00:00,,search;roster:hololive
 UC-hM6YJuNYVAmUWxeIr9FeA,Miko Ch. さくらみこ,@sakuramiko,PASSED,MEASURED,,,2460000,147,137,1.0,0.932,429.006,405648,2026-11-23T13:42:29+00:00,,search;roster:hololive
 UChAnqc_AY5_I3Px5dig3X1Q,Korone Ch. 戌神ころね,@inugamikorone,PASSED,MEASURED,,,2290000,79,69,1.0,0.873,277.864,281629,2026-11-18T13:00:44+00:00,,search;roster:hololive
+UCSFCh5NL4qXrAy9u-u2lX3g,Kuzuha Channel,@kuzuha,PASSED,MEASURED,,,2260000,132,131,0.985,0.992,705.67,430868,2026-11-20T00:13:57+00:00,no_game_card,roster:nijisanji
 UCvaTdHTWBGv3MKj3KVqJVCw,Okayu Ch. 猫又おかゆ,@nekomataokayu,PASSED,MEASURED,,,2150000,121,106,0.992,0.876,376.941,220791.5,2026-11-22T11:00:48+00:00,,search;roster:hololive
 UCEIMvzf3R9d3_2A3IAajvHg,赤髪のとものゲーム実況チャンネル!!,@akagaminotomo,PASSED,MEASURED,,,2140000,105,105,1.0,1.0,450.394,124355,2026-11-23T12:06:45+00:00,,search
+UCdyqAaZDKHXg4Ahi7VENThQ,Noel Ch. 白銀ノエル,@shiroganenoel,PASSED,MEASURED,,,2060000,132,88,1.0,0.667,431.571,204510.0,2026-11-23T10:00:15+00:00,no_game_card,roster:hololive
+UCvzGlP9oQwU--Y0r9id_jnA,Subaru Ch. 大空スバル,@oozorasubaru,PASSED,MEASURED,,,2050000,172,124,1.0,0.721,373.195,323333.5,2026-11-22T04:01:54+00:00,no_game_card,roster:hololive
+UCgIfLpQvelloDi8I0Ycbwpg,壱百満天原サロメ / Hyakumantenbara Salome,@hyakumantenbarasalome,PASSED,MEASURED,,,1790000,110,78,1.0,0.709,259.128,94334.5,2026-11-22T13:02:28+00:00,no_game_card,roster:nijisanji
+UCqm3BQLlJfvkTsX_hvm0UmA,Watame Ch. 角巻わため,@tsunomakiwatame,PASSED,MEASURED,,,1730000,118,78,1.0,0.661,354.787,204000.0,2026-11-23T13:02:35+00:00,no_game_card,roster:hololive
 UC5l8bnxxl26Q5PDG_jawcuw,おんりー / ドズル社,@qnlyq,PASSED,MEASURED,,,1720000,63,63,1.0,1.0,206.946,101864,2026-11-23T11:32:16+00:00,,search
+UCspv01oxUFf_MTSipURRhkA,Kanae Channel,@kanae,PASSED,MEASURED,,,1650000,145,135,1.0,0.931,651.089,194121,2026-11-19T08:31:58+00:00,no_game_card,roster:nijisanji
+UC1uv2Oq6kNxgATlCiez59hw,Towa Ch. 常闇トワ,@tokoyamitowa,PASSED,MEASURED,,,1590000,111,101,1.0,0.91,348.047,171487,2026-11-15T07:59:26+00:00,no_game_card,roster:hololive
 UCUKD-uaobj9jiqB-VXt71mA,Botan Ch.獅白ぼたん,@shishirobotan,PASSED,MEASURED,,,1590000,75,64,1.0,0.853,176.557,165541.0,2026-11-22T09:00:41+00:00,,search;roster:hololive
 UCH4yRBPH2pDUjPeqomx8CTQ,てるとくん,@terutokun,PASSED,MEASURED,,,1570000,23,23,1.0,1.0,75.358,65816,2026-11-15T09:46:50+00:00,,search
 UC_LS7mBxC0zL9Ot0gaU26Lw,ぷりっつ,@pretz111,PASSED,MEASURED,,,1420000,31,31,1.0,1.0,171.737,64636,2026-11-10T11:38:07+00:00,,search
 UC6eWCld0KwmyHFbAqK3V-Rw,Koyori ch. 博衣こより - holoX -,@hakuikoyori,PASSED,MEASURED,,,1380000,233,214,1.0,0.918,849.281,139732.5,2026-11-23T22:02:21+00:00,,search;roster:hololive
+UCFKOVgVbGmX65RxO3EtH3iw,Lamy Ch. 雪花ラミィ,@yukihanalamy,PASSED,MEASURED,,,1380000,64,32,1.0,0.5,63.771,129293.5,2026-11-17T13:00:13+00:00,no_game_card,roster:hololive
+UCK9V2B22uJYu3N7eR_BT9QA,Polka Ch. 尾丸ポルカ,@omarupolka,PASSED,MEASURED,,,1380000,76,52,1.0,0.684,163.789,123646.0,2026-11-04T09:05:05+00:00,no_game_card,roster:hololive
+UCp-5t9SrOQwXMU7iIjQfARg,Mio Channel 大神ミオ,@ookamimio,PASSED,MEASURED,,,1360000,102,60,1.0,0.588,180.202,187672.5,2026-11-22T11:06:04+00:00,no_game_card,roster:hololive
+UCp6993wxpyDPHUpavwDFqgg,SoraCh. ときのそらチャンネル,@tokinosora,PASSED,MEASURED,,,1360000,103,63,1.0,0.612,166.012,98056,2026-11-13T13:32:26+00:00,no_game_card,roster:hololive
+UC0TXe_LYZ4scaW2XMyi5_kw,AZKi Channel,@azki,PASSED,MEASURED,,,1350000,90,65,1.0,0.722,208.619,177493,2026-11-19T12:01:31+00:00,no_game_card,roster:hololive
+UCAWSyEs_Io8MtpY3m-zqILA,Nene Ch.桃鈴ねね,@momosuzunene,PASSED,MEASURED,,,1330000,64,39,1.0,0.609,83.939,144347,2026-11-17T09:05:04+00:00,no_game_card,roster:hololive
+UC1iA6_NT4mtAcIII6ygrvCw,Hajime Ch. 轟はじめ ‐ ReGLOSS,@todorokihajime,PASSED,MEASURED,,,1270000,81,65,1.0,0.802,197.046,114830,2026-11-23T12:00:24+00:00,no_game_card,roster:hololive
+UC9V3Y3_uzU5e-usObb6IE1w,星川サラ / Sara Hoshikawa,@hoshikawasara,PASSED,MEASURED,,,1220000,131,129,1.0,0.985,415.978,146986,2026-11-23T10:01:18+00:00,no_game_card,roster:nijisanji
+UC6wvdADTJ88OfIbJYIpAaDA,不破 湊 / Fuwa Minato【にじさんじ】,@fuwaminato,PASSED,MEASURED,,,1210000,111,102,1.0,0.919,415.94,214280.0,2026-11-23T10:00:15+00:00,no_game_card,roster:nijisanji
+UCDqI2jOz0weumE8s7paEk6g,Roboco Ch. - ロボ子,@robocosan,PASSED,MEASURED,,,1200000,99,52,1.0,0.525,102.203,48499.5,2026-11-23T09:57:43+00:00,no_game_card,roster:hololive
+UCa9Y57gfeY0Zro_noHRVrnw,Luna Ch. 姫森ルーナ,@himemoriluna,PASSED,MEASURED,,,1170000,101,73,1.0,0.723,329.3,145224,2026-11-23T08:57:56+00:00,no_game_card,roster:hololive
+UCvInZx9h3jC2JzsIzoOebWg,Flare Ch. 不知火フレア,@shiranuiflare,PASSED,MEASURED,,,1160000,114,105,1.0,0.921,413.297,109271,2026-11-22T13:35:23+00:00,no_game_card,roster:hololive
+UC_vMYWcDjmfdpH6r4TTn1MQ,Iroha ch. 風真いろは - holoX -,@kazamairoha,PASSED,MEASURED,,,1150000,130,91,0.992,0.7,266.986,124181,2026-11-14T11:12:17+00:00,no_game_card,roster:hololive
+UC1suqwovbL1kzsoaZgFZLKg,Choco Ch. 癒月ちょこ,@yuzukichoco,PASSED,MEASURED,,,1130000,79,57,1.0,0.722,201.792,133458,2026-11-23T16:01:25+00:00,no_game_card,roster:hololive
 UCs9_O1tRPMQTHQ-N_L6FU2g,Lui ch. 鷹嶺ルイ - holoX -,@takanelui,PASSED,MEASURED,,,1130000,148,94,1.0,0.635,374.236,116153.0,2026-11-23T09:55:10+00:00,,search;roster:hololive
+UCgmFrRcyH7d1zR9sIVQhFow,ローレン・イロアス / Lauren Iroas【にじさんじ】,@laureniroas,PASSED,MEASURED,,,1060000,110,83,1.0,0.755,419.372,258287,2026-11-23T11:05:42+00:00,no_game_card,roster:nijisanji
+UCHVXbQzkl3rDfsXWo8xi2qw,アンジュ・カトリーナ - Ange Katrina -,@angekatrina,PASSED,MEASURED,,,1050000,68,49,1.0,0.721,158.679,161524,2026-11-23T12:00:36+00:00,no_game_card,roster:nijisanji
+UCFTLzh12_nrtzqBPsTCqenA,アキロゼCh。Vtuber/ホロライブ所属,@akirosenthal,PASSED,MEASURED,,,1040000,112,82,1.0,0.732,264.381,94373.0,2026-11-21T10:03:25+00:00,no_game_card,roster:hololive
+UCXRlIK3Cw_TJIQC5kSJJQMg,戌亥とこ -Inui Toko-,@inuitoko,PASSED,MEASURED,,,1040000,88,48,1.0,0.545,182.836,115352.0,2026-11-21T10:00:10+00:00,no_game_card,roster:nijisanji
 UCsg-YqdqQ-KFF0LNk23BY4A,樋口楓【にじさんじ所属】,@higuchikaede,PASSED,MEASURED,,,1040000,73,66,1.0,0.904,268.815,68459.0,2026-11-19T10:59:57+00:00,,search;roster:nijisanji
+UCZ1xuCK1kNmn5RzPYIZop3w,リゼ・ヘルエスタ -Lize Helesta-,@lizehelesta,PASSED,MEASURED,,,1030000,53,47,1.0,0.887,153.251,225249,2026-11-22T11:00:56+00:00,no_game_card,roster:nijisanji
+UCoztvTULBYd3WmStqYeoHcA,笹木咲 / Sasaki Saku,@sasakisaku,PASSED,MEASURED,,,1000000,89,75,1.0,0.843,326.772,95507,2026-11-22T06:02:50+00:00,no_game_card,roster:nijisanji
+UCmovZ2th3Sqpd00F5RdeigQ,加賀美 ハヤト/Hayato Kagami,@kagamihayato,PASSED,MEASURED,,,970000,110,107,1.0,0.973,395.274,157740,2026-11-22T13:00:51+00:00,no_game_card,roster:nijisanji
 UCeLzT-7b2PBcunJplmWtoDg,Patra Channel / 周防パトラ,@patra_suou,PASSED,MEASURED,,,955000,173,111,1.0,0.642,641.293,155455,2026-11-23T04:00:56+00:00,,search
+UCo7TRj3cS-f_1D9ZDmuTsjw,町田ちま【にじさんじ】,@machitachima,PASSED,MEASURED,,,955000,82,35,1.0,0.427,81.902,54717,2026-11-18T12:02:32+00:00,no_game_card,roster:nijisanji
+UCmZ1Rbthn-6Jm_qOGjYsh5A,イブラヒム【にじさんじ】,@ibrahim,PASSED,MEASURED,,,932000,118,107,0.983,0.907,490.167,142635,2026-11-09T11:35:23+00:00,no_game_card,roster:nijisanji
+UCzNXpqpdvlibmNc1JpM1o4g,ルンルン / Lunlun【にじさんじ】,@lunlun_nijisanji,PASSED,MEASURED,,,930000,70,34,1.0,0.486,84.356,91593.5,2026-11-23T12:08:56+00:00,no_game_card,roster:nijisanji
+UCKMYISTJAQ8xTplUPHiABlA,社築,@yashirokizuku,PASSED,MEASURED,,,927000,101,94,1.0,0.931,332.639,155010.0,2026-11-22T13:03:01+00:00,no_game_card,roster:nijisanji
+UC_4tXjqecqox5Uc05ncxpxg,椎名唯華 / Shiina Yuika,@shiinayuika,PASSED,MEASURED,,,921000,154,135,1.0,0.877,551.243,98452,2026-11-11T10:03:44+00:00,no_game_card,roster:nijisanji
+UCdpUojq0KWZCN9bxXnZwz5w,アルス・アルマル -ars almal- 【にじさんじ】,@arsalmal,PASSED,MEASURED,,,864000,82,81,1.0,0.988,557.753,66434,2026-11-18T14:32:14+00:00,no_game_card,roster:nijisanji
 UCuep1JCrMvSxOGgGhBfJuYw,フレン・E・ルスタリオ,@furenelustario,PASSED,MEASURED,,,841000,89,79,1.0,0.888,299.018,162363,2026-11-21T06:01:53+00:00,,search;roster:nijisanji
+UCkIimWZ9gBJRamKF0rmPU8w,天宮 こころ / Amamya Ch.,@amamiyakokoro,PASSED,MEASURED,,,813000,74,59,1.0,0.797,194.544,47988,2026-11-18T04:06:28+00:00,no_game_card,roster:nijisanji
 UC0cpUGlqr4YlEmRG7543dEg,ぎこちゃん / GIKOCHAN,@gikochan2015,PASSED,MEASURED,,,810000,168,159,1.0,0.946,449.886,10211,2026-11-23T12:33:33+00:00,,search
 UCTW2tw0Mhho72MojB1L48IQ,のばまんゲームス,@のばまんゲームス,PASSED,MEASURED,,,800000,55,50,0.982,0.909,160.379,87110.5,2026-11-23T14:04:55+00:00,,search
+UC0g1AE0DOjBYnLhkgoRWN1w,本間ひまわり - Himawari Honma -,@honmahimawari,PASSED,MEASURED,,,786000,103,93,1.0,0.903,396.812,52752,2026-11-22T04:59:28+00:00,no_game_card,roster:nijisanji
+UC_a1ZYZ8ZTXpjg9xUY9sj8w,鈴原るる【にじさんじ所属】,@lulusuzuhara,PASSED,MEASURED,,,779000,135,134,1.0,0.993,697.083,115450.5,2026-11-23T15:03:24+00:00,no_game_card,roster:nijisanji
 UC5LyYg6cCA4yHEYvtUsir3g,一ノ瀬うるは,@uruhaichinose,PASSED,MEASURED,,,775000,158,157,0.987,0.994,632.776,184537,2026-11-23T09:59:40+00:00,,search
+UCGzTVXqMQHa4AgJVJIVvtDQ,Vivi Ch. 綺々羅々ヴィヴィ - FLOW GLOW,@kikiraravivi,PASSED,MEASURED,,,773000,233,181,1.0,0.777,613.418,141923,2026-11-23T13:00:20+00:00,no_game_card,roster:hololive
+UCjk2nKmHzgH5Xy-C5qYRd5A,Su Ch. 水宮枢 - FLOW GLOW,@mizumiyasu,PASSED,MEASURED,,,766000,194,156,1.0,0.804,463.117,102713.5,2026-11-23T04:06:47+00:00,no_game_card,roster:hololive
+UCtyWhCj3AqKh2dXctLkDtng,Ririka Ch. 一条莉々華 ‐ ReGLOSS,@ichijouririka,PASSED,MEASURED,,,760000,122,88,0.984,0.721,274.616,87970.5,2026-11-22T10:03:21+00:00,no_game_card,roster:hololive
+UCo2N7C-Z91waaR6lF3LL_jw,甲斐田 晴 / Kaida Haru【にじさんじ】,@kaidaharu,PASSED,MEASURED,,,745000,93,70,0.989,0.753,221.151,49185.5,2026-11-23T12:00:35+00:00,no_game_card,roster:nijisanji
+UCNW1Ex0r6HsWRD4LCtPwvoQ,三枝明那 / Saegusa Akina,@saegusaakina,PASSED,MEASURED,,,739000,18,17,0.944,0.944,54.448,101883,2026-11-20T21:31:39+00:00,no_game_card,roster:nijisanji
+UCYKP16oMX9KKPbrNgo_Kgag,える / Elu【にじさんじ】,@elu,PASSED,MEASURED,,,739000,150,129,1.0,0.86,473.068,39803,2026-11-20T03:00:19+00:00,no_game_card,roster:nijisanji
+UCUc8GZfFxtmk7ZwSO7ccQ0g,ニュイ・ソシエール //[Nui Sociere],@nuisociere,PASSED,MEASURED,,,717000,101,88,1.0,0.871,402.472,117460.0,2026-11-23T03:00:45+00:00,no_game_card,roster:nijisanji
+UCkngxfPbmGyGl_RIq4FA3MQ,西園チグサ / Nishizono Chigusa,@nishizonochigusa,PASSED,MEASURED,,,712000,117,95,1.0,0.812,434.347,59539,2026-11-23T09:07:19+00:00,no_game_card,roster:nijisanji
 UCl3YbIGrWGUFoyx50-AFYig,P-Pチャンネル,@p-pchannel,PASSED,MEASURED,,,704000,59,59,1.0,1.0,191.907,125442,2026-11-23T12:00:31+00:00,,search
 UCFQu6Q-9LAS3KoEuRDNkzGA, ニート部,@kun_neet,PASSED,MEASURED,,,702000,61,61,1.0,1.0,164.083,26348,2026-11-21T13:15:48+00:00,,search
 UCc-PPk-lNe34JaWCcJQCL0g,ドコムスチャンネル,@dkomusubi,PASSED,MEASURED,,,684000,154,154,1.0,1.0,285.17,244736.5,2026-11-23T10:00:08+00:00,,search
+UCL_O_HXgLJx3Auteer0n0pA,周央 サンゴ / Suo Sango【にじさんじ】,@suosango,PASSED,MEASURED,,,682000,73,39,1.0,0.534,90.839,39849,2026-11-20T05:49:02+00:00,no_game_card,roster:nijisanji
 UCIjdfjcSaEgdjwbgjxC3ZWg,猫汰つな / Nekota Tsuna,@tsuna_nekota,PASSED,MEASURED,,,672000,149,133,1.0,0.893,607.734,98380,2026-11-18T05:47:09+00:00,,search
+UC4l9gz3q65lTBFfFtW5LLeA,渡会雲雀 / Watarai Hibari,@wataraihibari,PASSED,MEASURED,,,670000,93,80,1.0,0.86,306.975,63423.5,2026-11-23T10:01:14+00:00,no_game_card,roster:nijisanji
+UC8C1LLhBhf_E2IBPLSDJXlQ,健屋花那【にじさんじ】KanaSukoya,@sukoyakana,PASSED,MEASURED,,,667000,106,51,1.0,0.481,127.564,12434,2026-11-23T13:02:58+00:00,no_game_card,roster:nijisanji
 UCjlmCrq4TP1I4xguOtJ-31w,でびでび・でびる,@debidebidebiru,PASSED,MEASURED,,,644000,79,40,1.0,0.506,66.252,18147.0,2026-11-21T09:13:13+00:00,,search;roster:nijisanji
+UCfipDDn7wY-C-SoUChgxCQQ,葉山舞鈴 / Ohayama Ch.,@hayamamarin,PASSED,MEASURED,,,638000,126,126,1.0,1.0,993.026,86160.5,2026-11-20T15:17:53+00:00,no_game_card,roster:nijisanji
+UCKMWFR6lAstLa7Vbf5dH7ig,Chihaya Ch. 輪堂 千速 - FLOW GLOW,@rindochihaya,PASSED,MEASURED,,,634000,168,91,0.988,0.542,281.864,114228,2026-11-23T09:57:40+00:00,no_game_card,roster:hololive
+UCS-XXTgVkotkbkDnGEprXpg,ましろ,@mashiromeme,PASSED,MEASURED,,,628000,78,39,1.0,0.5,104.396,58658,2026-11-21T15:06:04+00:00,no_game_card,roster:nijisanji
+UC1zFJrfEKvCixhsjNSb1toQ,シスター・クレア -SisterClaire-,@sister_claire,PASSED,MEASURED,,,627000,43,17,1.0,0.395,43.837,33259,2026-11-07T09:19:27+00:00,no_game_card,roster:nijisanji
+UCIG9rDtgR45VCZmYnd-4DUw,ラトナ・プティ -Ratna Petit -にじさんじ所属,@ratnapetit,PASSED,MEASURED,,,627000,90,67,1.0,0.744,248.425,40474,2026-10-28T10:12:24+00:00,no_game_card,roster:nijisanji
 UCfVvZGS8d2AFrvoX6zT5mDg,茶々茶(chachacha),@茶々茶です,PASSED,MEASURED,,,612000,140,140,1.0,1.0,467.161,28519.0,2026-11-23T13:00:17+00:00,,search
+UC9EjSJ8pvxtvPdxLOElv73w,魔界ノりりむ,@makainoririmu,PASSED,MEASURED,,,607000,94,79,1.0,0.84,428.594,61028,2026-11-11T13:04:09+00:00,no_game_card,roster:nijisanji
 UCL34fAoFim9oHLbVzMKFavQ,夜見れな/yorumi rena【にじさんじ所属】,@yorumirena,PASSED,MEASURED,,,606000,108,107,1.0,0.991,463.353,54208,2026-11-23T15:00:16+00:00,,search;roster:nijisanji
+UCIytNcoz4pWzXfLda0DoULQ,エクス・アルビオ -Ex Albio-,@exalbio,PASSED,MEASURED,,,595000,184,184,1.0,1.0,1083.249,171940.0,2026-11-23T12:49:04+00:00,no_game_card,roster:nijisanji
 UCPvGypSgfDkVe7JG2KygK7A,竜胆 尊 / Rindou Mikoto,@rindoumikoto,PASSED,MEASURED,,,595000,28,13,1.0,0.464,37.851,23516,2026-11-18T15:45:36+00:00,,search;roster:nijisanji
 UCurEA8YoqFwimJcAuSHU0MQ,英リサ.Hanabusa Lisa,@lisahanabusa,PASSED,MEASURED,,,582000,91,83,1.0,0.912,368.225,171011,2026-11-23T09:13:33+00:00,,search
 UCsFn_ueskBkMCEyzCEqAOvg,花畑チャイカ,@hanabatakechaika,PASSED,MEASURED,,,574000,86,81,1.0,0.942,232.64,79227,2026-11-23T13:11:57+00:00,,search;roster:nijisanji
+UCV5ZZlLjk5MKGg3L0n0vbzw,鷹宮リオン / Rion Takamiya,@takamiyarion,PASSED,MEASURED,,,561000,186,127,1.0,0.683,438.453,36548,2026-11-23T10:02:55+00:00,no_game_card,roster:nijisanji
+UC9LSiN9hXI55svYEBrrK-tw,Riona Ch. 響咲リオナ - FLOW GLOW,@isakiriona,PASSED,MEASURED,,,549000,160,107,1.0,0.669,316.125,110938,2026-11-21T11:00:22+00:00,no_game_card,roster:hololive
 UCF_U2GCKHvDz52jWdizppIA,空澄セナ -Asumi Sena-,@asumi_sena,PASSED,MEASURED,,,530000,120,89,1.0,0.742,348.628,55088,2026-11-22T15:23:59+00:00,,search
+UC-6rZgmxZSIbq786j3RD5ow,レオス・ヴィンセント / Leos.Vincent【にじさんじ】,@leosvincent,PASSED,MEASURED,,,516000,75,71,1.0,0.947,339.557,46215,2026-11-22T11:04:42+00:00,no_game_card,roster:nijisanji
+UC6WFKwYptsxVue56Lx218vg,小柳ロウ / Koyanagi Rou【にじさんじ】,@koyanagirou,PASSED,MEASURED,,,510000,174,171,1.0,0.983,1000.706,114679,2026-11-23T09:58:02+00:00,no_game_card,roster:nijisanji
 UCgZ0pH7j6c9z-pkOG3PYw1Q,星導ショウ / Hoshirube Sho【にじさんじ】,@hoshirubesho,PASSED,MEASURED,,,507000,117,103,1.0,0.88,241.116,100307,2026-11-23T10:03:09+00:00,,search;roster:nijisanji
+UCbc8fwhdUNlqi-J99ISYu4A,ベルモンド・バンデラス,@belmondbanderas,PASSED,MEASURED,,,494000,139,118,1.0,0.849,397.356,20434.5,2026-11-23T14:01:20+00:00,no_game_card,roster:nijisanji
 UC7_MFM9b8hp5kuTSpa8WyOQ,栞葉るり / Shioriha Ruri【にじさんじ】,@shioriharuri,PASSED,MEASURED,,,486000,132,111,1.0,0.841,310.901,90046,2026-11-23T10:01:46+00:00,,search;roster:nijisanji
+UCGYAYLDE7TZiiC8U6teciDQ,葉加瀬 冬雪 / Hakase Fuyuki,@hakasefuyuki,PASSED,MEASURED,,,479000,94,94,1.0,1.0,318.109,25939.5,2026-11-23T15:02:26+00:00,no_game_card,roster:nijisanji
+UCJubINhCcFXlsBwnHp0wl_g,舞元啓介,@maimotokeisuke,PASSED,MEASURED,,,471000,71,64,1.0,0.901,216.456,75424.5,2026-11-22T01:02:24+00:00,no_game_card,roster:nijisanji
+UCRm6lqtdxs_Qo6HeL-SRQ-w,レイン・パターソン／Lain Paterson【にじさんじ】,@lainpaterson,PASSED,MEASURED,,,471000,119,106,1.0,0.891,388.687,18850.0,2026-11-23T03:58:48+00:00,no_game_card,roster:nijisanji
 UCuvk5PilcvDECU7dDZhQiEw,白雪 巴/Shirayuki Tomoe,@shirayukitomoe,PASSED,MEASURED,,,460000,67,54,1.0,0.806,229.853,12811.5,2026-11-16T08:01:01+00:00,,search;roster:nijisanji
+UCC7rRD6P7RQcx0hKv9RQP4w,風楽奏斗 / Fura Kanato ,@furakanato,PASSED,MEASURED,,,450000,127,119,1.0,0.937,452.696,50108,2026-11-23T10:01:23+00:00,no_game_card,roster:nijisanji
+UCtLfA_qUqCJtjXJM2ZR_keg,石神のぞみ / Ishigami Nozomi【にじさんじ】,@ishigaminozomi,PASSED,MEASURED,,,448000,87,83,1.0,0.954,293.769,163500,2026-11-23T10:00:50+00:00,no_game_card,roster:nijisanji
+UC8eitCE9Z6EwUCs-VUi1blg,Mela Ch. 熱千めら‐ アソビ★まわり隊!,@achichimela,PASSED,MEASURED,,,435000,56,30,1.0,0.536,62.465,317524.5,2026-11-23T09:59:05+00:00,no_game_card,roster:hololive
+UCqXxS-9x9Ha_UiH6hG4kh5Q,緋八マナ / Hibachi Mana【にじさんじ】,@hibachimana,PASSED,MEASURED,,,434000,141,93,1.0,0.66,327.837,61189,2026-11-23T09:02:57+00:00,no_game_card,roster:nijisanji
+UC5dJFf4m-mEcoyJRfhBljoA,セラフ・ダズルガーデン / Seraph Dazzlegarden,@seraphdazzlegarden,PASSED,MEASURED,,,432000,91,59,1.0,0.648,191.863,45586,2026-11-23T13:01:23+00:00,no_game_card,roster:nijisanji
+UCz89MGFBrAqwJ5xMr5weSuA,伊波ライ / Inami Rai【にじさんじ】,@inamirai,PASSED,MEASURED,,,429000,152,126,1.0,0.829,522.256,74054.0,2026-11-23T12:20:53+00:00,no_game_card,roster:nijisanji
 UC48jH1ul-6HOrcSSfoR02fQ,Yuhi Riri Official,@yuhiriri,PASSED,MEASURED,,,426000,89,81,1.0,0.91,348.728,23281,2026-11-13T13:32:16+00:00,official:official,search;roster:nijisanji
 UCIu-aUArYq_H84dBpCAokMA,白雪レイドーReid Channelー,@shirayuki_reid,PASSED,MEASURED,,,423000,203,195,1.0,0.961,976.845,56691,2026-11-23T11:20:03+00:00,,search
 UCuk7vapXKckSw6yCGGDspDg,緋月ゆい / Hizuki Yui,@hizuki_yui_,PASSED,MEASURED,,,412000,207,146,1.0,0.705,714.009,35311.5,2026-11-23T14:03:13+00:00,,search
+UCGw7lrT-rVZCWHfdG9Frcgg,弦月 藤士郎 / Genzuki Tojiro【にじさんじ】,@genzukitojiro,PASSED,MEASURED,,,410000,110,84,1.0,0.764,316.581,16453.5,2026-11-23T12:00:44+00:00,no_game_card,roster:nijisanji
+UCHBhnG2G-qN0JrrWmMO2FTA,シェリン・バーガンディ -Shellin Burgundy- 【にじさんじ】,@shellinburgundy,PASSED,MEASURED,,,408000,49,49,1.0,1.0,117.631,21130,2026-11-23T08:00:49+00:00,no_game_card,roster:nijisanji
+UCivwPlOp0ojnMPZj5pNOPPA,ソフィア・ヴァレンタイン / Sophia Valentine【にじさんじ】,@sophia_valentine,PASSED,MEASURED,,,408000,128,92,1.0,0.719,307.455,33530.0,2026-11-21T13:00:30+00:00,no_game_card,roster:nijisanji
 UCeHMI9HfINaDivZWhxodMeA,ピアソン 唯のん,@piasonyn,PASSED,MEASURED,,,406000,84,84,1.0,1.0,349.594,50294.0,2026-11-22T03:00:03+00:00,,search
 UCKsmYSF-GZ16lW3rVVL0uKg,あしあと。,@ashiato,PASSED,MEASURED,,,400000,154,154,1.0,1.0,727.584,3603.5,2026-11-23T11:21:36+00:00,,search
+UC6oDys1BGgBsIC3WhG1BovQ,Shizuka Rin Official,@shizukarin,PASSED,MEASURED,,,398000,167,156,0.886,0.934,1338.109,26099.5,2026-11-23T12:31:13+00:00,official:official;no_game_card,roster:nijisanji
+UCambvP8yxNDot4FzQc9cgiw,宇佐美リト / Usami Rito【にじさんじ】,@usamirito,PASSED,MEASURED,,,397000,111,91,1.0,0.82,336.701,71328,2026-11-23T09:59:42+00:00,no_game_card,roster:nijisanji
 UCFOsYGDAw16cr57cCqdJdVQ,MKRチャンネル,@mkrchannel419,PASSED,MEASURED,,,396000,50,50,1.0,1.0,283.181,60543.5,2026-11-13T11:04:27+00:00,,search
 UCUP8TmlO7NNra88AMqGU_vQ,小清水 透 / Koshimizu Toru【にじさんじ】,@koshimizutoru,PASSED,MEASURED,,,395000,110,106,1.0,0.964,692.645,93833.5,2026-11-23T13:02:30+00:00,,search;roster:nijisanji
+UCy9mgxB8pn2C4aNK_MPthDQ,Tsuzuri Ch. 鈴鳴つづり ‐ アソビ★まわり隊!,@suzunatsuzuri,PASSED,MEASURED,,,393000,49,38,1.0,0.776,105.186,314192.0,2026-11-23T10:01:43+00:00,no_game_card,roster:hololive
 UChdY64fJb14Nfnbs8EGdQig,叢雲カゲツ / Murakumo Kagetsu【にじさんじ】,@murakumokagetsu,PASSED,MEASURED,,,391000,135,113,1.0,0.837,402.61,66431,2026-11-23T13:00:30+00:00,,search;roster:nijisanji
+UCTIE7LM5X15NVugV7Krp9Hw,夢追翔のJUKE BOX,@yumeoikakeru,PASSED,MEASURED,,,389000,88,83,1.0,0.943,453.328,34594,2026-11-13T13:19:04+00:00,no_game_card,roster:nijisanji
 UC0Owc36U9lOyi9Gx9Ic-4qg,因幡はねる / Haneru Channel【ななしいんく】,@inaba_haneru,PASSED,MEASURED,,,378000,114,78,1.0,0.684,175.716,14855.5,2026-11-23T14:01:15+00:00,,search
+UCtnO2N4kPTXmyvedjGWdx3Q,レヴィ・エリファ-Levi Elipha-,@levielipha,PASSED,MEASURED,,,375000,92,79,1.0,0.859,395.081,10953,2026-11-23T03:21:28+00:00,no_game_card,roster:nijisanji
+UCXU7YYxy_iQd3ulXyO-zC2w,伏見ガク【にじさんじ所属】,@fushimigaku,PASSED,MEASURED,,,371000,102,84,1.0,0.824,331.467,29991.0,2026-11-22T13:01:50+00:00,no_game_card,roster:nijisanji
+UCkhViRjLUKgIcVpar9JiNrw,珠乃井ナナ / Tamanoi Nana【にじさんじ】,@tamanoinana,PASSED,MEASURED,,,370000,102,73,1.0,0.716,250.487,52842,2026-11-18T10:01:42+00:00,no_game_card,roster:nijisanji
+UC8SJPcLpIM3x8RdBJFfiluw,魁星 / Kaisei【にじさんじ】,@kaisei_nijisanji,PASSED,MEASURED,,,369000,110,74,1.0,0.673,176.6,34492.5,2026-11-23T13:00:16+00:00,no_game_card,roster:nijisanji
+UC1vawzfbCnRpHT9SJ5pHlHw,赤城ウェン / Akagi Wen【にじさんじ】,@akagiwen,PASSED,MEASURED,,,367000,148,121,1.0,0.818,339.499,50520,2026-11-23T10:06:39+00:00,no_game_card,roster:nijisanji
+UCu-rV2gPtJ-CsGxe71z_BrQ,五十嵐梨花 / Igarashi Rika 【にじさんじ】,@igarashirika,PASSED,MEASURED,,,366000,146,137,1.0,0.938,571.151,55286,2026-11-23T12:25:19+00:00,no_game_card,roster:nijisanji
+UC53UDnhAAYwvNO7j_2Ju1cQ,ドーラ,@dola,PASSED,MEASURED,,,362000,39,30,1.0,0.769,116.882,19126.5,2026-11-18T14:04:42+00:00,no_game_card,roster:nijisanji
 UCL5bx_5ApIAtq-CTGYSI5dw,ガンサーの抹茶,@gunlancehaiizo,PASSED,MEASURED,,,361000,119,118,1.0,0.992,281.519,24328.0,2026-11-23T20:47:13+00:00,,search
+UCyXBNgCulibV9pRm3ZKpmoQ,榊ネス / Sakaki Ness【にじさんじ】,@sakakiness,PASSED,MEASURED,,,361000,77,67,1.0,0.87,215.674,41588,2026-11-22T15:03:38+00:00,no_game_card,roster:nijisanji
 UCwoOrWNuDq3s98cWw-xz3Dg,リモーネ先生,@limone_teacher,PASSED,MEASURED,,,360000,94,94,0.968,1.0,568.472,43140.0,2026-11-23T12:49:50+00:00,,search
+UCqjTqdVlvIipZXIKeCkHKUA,オリバー・エバンス / Oliver Evans 【にじさんじ】,@oliverevans,PASSED,MEASURED,,,358000,87,75,1.0,0.862,289.353,20749,2026-11-23T12:38:48+00:00,no_game_card,roster:nijisanji
+UCWRPqA0ehhWV4Hnp27PJCkQ,獅子堂 あかり / Shishido Akari【にじさんじ】,@shishidoakari,PASSED,MEASURED,,,354000,132,85,1.0,0.644,528.24,58965,2026-11-20T09:17:58+00:00,no_game_card,roster:nijisanji
 UCa6tqURg-QBi5QObeLl-8Mw,GAMEゆうなch,@yuna_game_,PASSED,MEASURED,,,351000,149,149,1.0,1.0,710.831,60082,2026-11-23T07:01:32+00:00,,search
+UCROQtXcp2loQEmvpe5rhJzQ,Sopia Ch. 宙科そぴあ ‐ アソビ★まわり隊!,@sorashinasopia,PASSED,MEASURED,,,350000,44,25,1.0,0.568,57.529,231328,2026-11-21T03:59:27+00:00,no_game_card,roster:hololive
+UC0xry7czPasj1wPxR8L0MZg,早乙女 ベリー / Saotome Berry【にじさんじ】,@saotomeberry,PASSED,MEASURED,,,342000,150,113,1.0,0.753,375.344,40335,2026-11-23T09:59:40+00:00,no_game_card,roster:nijisanji
+UCCHH0nWYXFZmtDS_4tvMxHQ,ヤン・ナリ / Yang Nari 【にじさんじ】,@yangnari,PASSED,MEASURED,,,338000,22,22,1.0,1.0,67.172,49219.5,2026-11-10T11:30:45+00:00,no_game_card,roster:nijisanji
+UCtpB6Bvhs1Um93ziEDACQ8g,Kazaki Ch. ‐ 森中花咲 ‐,@morinakakazaki,PASSED,MEASURED,,,336000,34,21,1.0,0.618,89.507,12070,2026-11-16T12:08:40+00:00,no_game_card,roster:nijisanji
 UCRqBKoKuX30ruKAq05pCeRQ,北小路ヒスイ / Kitakoji Hisui 【にじさんじ】,@kitakojihisui,PASSED,MEASURED,,,332000,69,30,1.0,0.435,103.707,10084.5,2026-11-21T10:58:34+00:00,,search;roster:nijisanji
+UCpjypWF_wNRs9_TrjjWngpQ,渚トラウト / Nagisa Trout【にじさんじ】,@nagisatrout,PASSED,MEASURED,,,332000,115,97,1.0,0.843,321.452,40590,2026-11-17T10:00:12+00:00,no_game_card,roster:nijisanji
+UCryOPk2GZ1meIDt53tL30Tw,鈴木勝 / Suzuki Masaru【にじさんじ】,@suzukimasaru,PASSED,MEASURED,,,332000,65,26,1.0,0.4,72.557,6869.5,2026-11-12T13:03:21+00:00,no_game_card,roster:nijisanji
+UCe22Bcwd_GCpTjLxn83zl7A,先斗寧 / Ponto Nei 【にじさんじ】,@pontonei,PASSED,MEASURED,,,323000,104,99,1.0,0.952,355.037,49615,2026-11-23T13:01:32+00:00,no_game_card,roster:nijisanji
 UCerkculBD7YLc_vOGrF7tKg,魔使マオ -matsukai mao-,@matsukaimao,PASSED,MEASURED,,,316000,49,49,1.0,1.0,158.134,23238,2026-11-23T14:04:53+00:00,,search;roster:nijisanji
+UCFtyinR2ZdvKK_Xgy07qXUg,ミラン・ケストレル / Milan Kestrel 【にじさんじ】,@milankestrel,PASSED,MEASURED,,,315000,126,71,1.0,0.563,287.0,28680,2026-11-20T13:00:12+00:00,no_game_card,roster:nijisanji
+UCiA-trSZfB0i92V_-dyDqBw,倉持めると / Kuramochi Meruto【にじさんじ】,@kuramochimeruto,PASSED,MEASURED,,,314000,108,76,1.0,0.704,268.241,58957.0,2026-11-23T15:44:22+00:00,no_game_card,roster:nijisanji
 UCLbHvwC1MbsnzIn61er7Gnw,showちゃんねる,@showhbk009s,PASSED,MEASURED,,,309000,117,107,1.0,0.915,476.562,1480,2026-11-21T13:05:05+00:00,,search
+UC2OacIzd2UxGHRGhdHl1Rhw,早瀬 走 / Hayase Sou【にじさんじ所属】,@hayasesou,PASSED,MEASURED,,,302000,83,43,1.0,0.518,148.568,13389,2026-11-02T12:00:14+00:00,no_game_card,roster:nijisanji
 UCXUUh47D2VNtpsMjut8OHgQ,麻酔 Masui,@masui99,PASSED,MEASURED,,,302000,211,211,0.995,1.0,454.641,18356,2026-11-23T09:01:37+00:00,,search
 UCKU0SVkIPRqwiZaXJ9rXhdw,シュート。,@syuto_ch,PASSED,MEASURED,,,301000,64,64,1.0,1.0,247.266,129114.0,2026-11-23T01:56:19+00:00,,search
+UCmeyo5pRj_6PXG-CsGUuWWg,黒井しば【にじさんじの犬】,@kuroishiba,PASSED,MEASURED,,,299000,25,12,1.0,0.48,28.909,26935.5,2026-11-05T06:47:07+00:00,no_game_card,roster:nijisanji
+UCcx3crxPFi006DUhb_YU-tw,北見遊征 / Kitami Yusei【にじさんじ】,@kitamiyusei,PASSED,MEASURED,,,298000,85,69,1.0,0.812,170.046,39513,2026-11-23T06:00:38+00:00,no_game_card,roster:nijisanji
+UCkQ8i_cz0prqdo9jj__L93Q,酒寄颯馬 / Sakayori Soma【にじさんじ】,@sakayorisoma,PASSED,MEASURED,,,297000,100,82,1.0,0.82,362.674,67267.0,2026-11-23T09:02:22+00:00,no_game_card,roster:nijisanji
+UCllKI7VjyANuS1RXatizfLQ,山神 カルタ / Karuta Yamagami,@yamagamikaruta,PASSED,MEASURED,,,295000,103,72,1.0,0.699,251.566,27703.5,2026-11-21T06:03:19+00:00,no_game_card,roster:nijisanji
+UCfQVs_KuXeNAlGa3fb8rlnQ,桜凛月,@sakuraritsuki,PASSED,MEASURED,,,281000,228,208,1.0,0.912,724.69,8261.0,2026-11-17T11:00:09+00:00,no_game_card,roster:nijisanji
+UCwrjITPwG4q71HzihV2C7Nw,フミ/にじさんじ,@fumi,PASSED,MEASURED,,,280000,131,110,1.0,0.84,402.239,19023.5,2026-11-23T09:03:57+00:00,no_game_card,roster:nijisanji
 UC-PYFlNwRzLcGfMzT4pSl5Q,コジマ店員のホラーは恐くない,@kojima-tenninn,PASSED,MEASURED,,,279000,113,112,1.0,0.991,354.977,64270.0,2026-11-23T11:00:11+00:00,,search
 UCPPEajIhYrtm8ODSHeKTxxA,ももたろ,@momotaroyoutube,PASSED,MEASURED,,,275000,239,239,0.996,1.0,1484.993,3789,2026-11-23T19:29:21+00:00,,search
+UCtHY-tP0dyykhTRMmnfPs_g,海妹四葉 / Umise Yotsuha 【にじさんじ】,@umiseyotsuha,PASSED,MEASURED,,,273000,64,50,1.0,0.781,235.97,23979.0,2026-11-22T12:01:15+00:00,no_game_card,roster:nijisanji
 UCLBGQmAAJG1MyXvH9duFcJg,シャオメイ【ゲーム実況】,@シャオメイゲーム実況,PASSED,MEASURED,,,272000,79,79,0.987,1.0,211.687,31115,2026-11-19T12:00:52+00:00,,search
+UCwjlRIySBvZ-kLV5bfjya4A,御子神琴音 / Mikogami Kotone【にじさんじ】,@mikogamikotone_y4t4,PASSED,MEASURED,,,269000,82,69,1.0,0.841,369.426,148266,2026-11-22T13:01:57+00:00,no_game_card,roster:nijisanji
+UCWz0CSYCxf4MhRKPDm220AQ,神田笑一 / Kanda Shoichi【 にじさんじ 】,@kandashoichi,PASSED,MEASURED,,,268000,136,60,1.0,0.441,195.27,6810.0,2026-11-23T13:48:19+00:00,no_game_card,roster:nijisanji
+UCzsCWYuvPUky3-DKzphYbEw,司賀りこ / Shiga Riko【にじさんじ】,@shigariko,PASSED,MEASURED,,,262000,89,57,1.0,0.64,160.644,28371,2026-11-21T16:00:12+00:00,no_game_card,roster:nijisanji
+UClrQ7xhRBxS_v_-WuudGKmA,鏑木ろこ / Kaburaki Roco【にじさんじ】,@kaburakiroco,PASSED,MEASURED,,,261000,108,56,1.0,0.519,199.913,45811.5,2026-11-23T17:15:30+00:00,no_game_card,roster:nijisanji
+UCb6ObE-XGCctO3WrjRZC-cw,ルイス・キャミー,@luiscammy,PASSED,MEASURED,,,258000,101,98,1.0,0.97,293.432,11830.5,2026-11-23T02:00:46+00:00,no_game_card,roster:nijisanji
 UCEXXtRvE87Sm45G-O6mOg_g,すずかさんのびよびよマックス,@suzuka_o27o,PASSED,MEASURED,,,254000,318,318,1.0,1.0,274.367,155871.0,2026-11-23T09:39:25+00:00,no_game_card,search
 UCv_jreWfYg70AcUQHrdJwNQ,フルコンチャンネル,@fullcon2525,PASSED,MEASURED,,,241000,87,83,0.954,0.954,321.801,33484,2026-11-22T10:57:33+00:00,,search
+UCeGendL8CO5RkffB6IFwHow,セフィナ / Seffyna【にじさんじ】,@seffyna,PASSED,MEASURED,,,240000,114,87,1.0,0.763,239.971,4281,2026-11-17T04:58:58+00:00,no_game_card,roster:nijisanji
 UCV-wZLpDr4Pn2YG06SeUBwg,にゅるい/ルイ幹雄,@nyulouis,PASSED,MEASURED,,,238000,181,181,0.994,1.0,535.902,8499,2026-11-23T18:01:58+00:00,,search
+UCiJ_Um3KbfF19NzkDYLzZVQ,綺沙良 / Kisara【にじさんじ】,@kisara_nijisanji,PASSED,MEASURED,,,235000,126,73,1.0,0.579,271.785,33926,2026-11-23T06:16:04+00:00,no_game_card,roster:nijisanji
 UCroormrkElT-2mau4GOCA7A,PDSGames,@pdsgames4649,PASSED,MEASURED,,,234000,134,96,0.925,0.716,342.816,4729.0,2026-11-23T13:50:02+00:00,,search
+UCw-kTlPnZYSHhlGMFJ17Znw,雲母たまこ / Kirara Tamako【にじさんじ】,@kiraratamako,PASSED,MEASURED,,,226000,115,91,1.0,0.791,333.822,32819,2026-11-21T08:16:23+00:00,no_game_card,roster:nijisanji
 UCKMHz_mLp9TW55Twmf1NH5g,87かぼちゃンネル,@87kabocha,PASSED,MEASURED,,,224000,24,15,0.958,0.625,23.691,6461,2026-11-05T11:03:14+00:00,,search
 UCZ3NnnQaSV_nya9aL92FTWg,シンのたわむれるチャンネル,@シンのたわむれるチャンネル,PASSED,MEASURED,,,224000,216,216,1.0,1.0,495.442,10461.5,2026-11-23T14:03:52+00:00,,search
 UCD0gkJpb0PBY-Nh_mH48tfQ,Polsポルス,@pols,PASSED,MEASURED,,,221000,107,107,1.0,1.0,348.324,49842,2026-11-22T15:45:22+00:00,,search
+UCHX7YpFG8rVwhsHCx34xt7w,雪城眞尋/Yukishiro Mahiro【にじさんじ所属】,@yukishiromahiro,PASSED,MEASURED,,,213000,90,49,1.0,0.544,170.658,10624,2026-11-23T09:03:44+00:00,no_game_card,roster:nijisanji
+UCebT4Aq-3XWb5je1S1FvR_A,東堂コハク/ Todo Kohaku [にじさんじ],@todokohaku,PASSED,MEASURED,,,210000,24,18,1.0,0.75,38.719,8954.0,2026-11-07T08:48:21+00:00,no_game_card,roster:nijisanji
+UCvzVB-EYuHFXHZrObB8a_Og,矢車りね / Rine Yaguruma【にじさんじ】,@yagurumarine,PASSED,MEASURED,,,210000,31,18,1.0,0.581,49.822,22827.0,2026-11-15T08:31:03+00:00,no_game_card,roster:nijisanji
+UC_82HBGtvwN1hcGeOGHzUBQ,空星きらめ/Sorahoshi Kirame【にじさんじ】,@sorahoshikirame,PASSED,MEASURED,,,208000,93,69,1.0,0.742,270.945,10954,2026-11-23T13:33:34+00:00,no_game_card,roster:nijisanji
+UCtAvQ5U0aXyKwm2i4GqFgJg,春崎エアル,@harusakiair,PASSED,MEASURED,,,203000,72,66,1.0,0.917,266.609,16032.5,2026-11-20T10:02:08+00:00,no_game_card,roster:nijisanji
+UCzHiiP2r1zyTr8A1-6HtQtw,山田龍一郎 / Yamada Ryuichiro【にじさんじ】,@yamadaryuichiro,PASSED,MEASURED,,,195000,85,61,1.0,0.718,229.154,58754,2026-11-21T05:01:25+00:00,no_game_card,roster:nijisanji
+UCmUjjW5zF1MMOhYUwwwQv9Q,宇志海いちご,@ushimiichigo,PASSED,MEASURED,,,190000,17,15,1.0,0.882,73.429,32375,2026-10-25T04:46:07+00:00,no_game_card,roster:nijisanji
+UCUtKkGKef8BYMs3h-3zQm9A,Suha Channel 【NIJISANJI】,@minsuha,PASSED,MEASURED,,,186000,76,53,0.882,0.697,240.402,7616,2026-11-21T15:30:42+00:00,no_game_card,roster:nijisanji
+UC_4QF0dL-9XI9VajsNkMtmQ,Rei7【にじさんじ】,@rei7_y4t4,PASSED,MEASURED,,,186000,171,129,1.0,0.754,696.162,71196,2026-11-21T08:41:03+00:00,no_game_card,roster:nijisanji
+UCnbJ8LTbHrsRgqkxwJXCU8w,立伝都々 / Tachitsute Toto【にじさんじ】,@tachitsutetoto,PASSED,MEASURED,,,186000,106,95,1.0,0.896,376.806,38911,2026-11-22T11:02:43+00:00,no_game_card,roster:nijisanji
 UC1yiqamIlJMiaudrJOTk8Yg,伝説のD,@d_identityv,PASSED,MEASURED,,,183000,195,195,1.0,1.0,534.816,7513,2026-11-23T12:05:30+00:00,,search
 UC_6C9bvzBLtuUBr4Nf3OaGA,shomaru 7,@shomaru7,PASSED,MEASURED,,,177000,189,189,1.0,1.0,1118.726,10480,2026-11-23T10:02:15+00:00,,search
 UCBf78lD7k7GMq9sy1m8DZ_Q,くるみ,@kurumi344,PASSED,MEASURED,,,173000,12,12,1.0,1.0,34.957,1974.0,2026-11-23T13:11:32+00:00,,search
 UCoW8qQy80mKH0RJTKAK-nNA,龍巻ちせ / Tatsumaki Chise,@chise_tatsumaki,PASSED,MEASURED,,,173000,162,149,1.0,0.92,818.371,84155,2026-11-23T06:22:55+00:00,,search
+UCiBBDZ-ndtBgE4xKbswlgXQ,五木左京 / Itsuki Sakyo【にじさんじ】,@itsukisakyo,PASSED,MEASURED,,,167000,115,87,1.0,0.757,278.814,19285,2026-11-21T10:59:57+00:00,no_game_card,roster:nijisanji
 UCR77BYqfZTZG_tusffddpnw,1tappy / わんたっぴー,@1tappytheworld,PASSED,MEASURED,,,166000,194,194,1.0,1.0,1097.623,26595.0,2026-11-23T13:13:14+00:00,,search
 UCjtEttSHpJacfd7a6fc4VXQ,バーチャルゴリラGAMES,@virtualgorilla55,PASSED,MEASURED,,,163000,168,168,1.0,1.0,775.385,6417.5,2026-11-23T10:01:49+00:00,,search
+UCeK9HFcRZoTrvqcUCtccMoQ,渋谷ハジメのはじめ支部,@shibuyahajime,PASSED,MEASURED,,,161000,119,113,1.0,0.95,489.712,3935,2026-11-23T12:25:31+00:00,no_game_card,roster:nijisanji
 UCo6mwsozDGMW0UNGowBJGhg,昏昏アリア / Konkon Aria,@konkonaria,PASSED,MEASURED,,,161000,135,92,1.0,0.681,456.248,26769.0,2026-11-23T06:06:51+00:00,,search
+UCyJOgJhgfoVRpFjsBCUmuvg,梢桃音 / Kozue Mone【にじさんじ】,@kozuemone,PASSED,MEASURED,,,161000,150,90,1.0,0.6,323.444,24162.5,2026-11-22T03:01:34+00:00,no_game_card,roster:nijisanji
+UCaAu0DXNSPXCZPg6iHVwRVw,猫屋敷美紅 / Nekoyashiki Miku【にじさんじ】,@nekoyashikimiku,PASSED,MEASURED,,,158000,285,93,1.0,0.326,322.526,33608,2026-11-19T00:09:55+00:00,no_game_card,roster:nijisanji
+UCGLS7BOgNa6c03r7VYacblw,水面まどか / Minamo Madoka 【にじさんじ】,@minamomadoka,PASSED,MEASURED,,,149000,132,82,1.0,0.621,302.572,29474.5,2026-11-21T11:01:57+00:00,no_game_card,roster:nijisanji
+UCRV9d6YCYIMUszK-83TwxVA,轟京子/kyoko todoroki【にじさんじ】,@todorokikyoko,PASSED,MEASURED,,,148000,59,52,1.0,0.881,173.255,5977.5,2026-11-23T13:01:53+00:00,no_game_card,roster:nijisanji
+UCam_xf14FPFsRshFTj4wkHw,白砂あやね / Shirasa Ayane【にじさんじ】,@shirasaayane,PASSED,MEASURED,,,145000,119,81,1.0,0.681,340.093,31918,2026-11-18T13:00:31+00:00,no_game_card,roster:nijisanji
 UCulpRaJyJGOZc6ieSO5qt0A,Oto Ch. 透乃 おと,@toonooto,PASSED,MEASURED,,,142000,88,60,1.0,0.682,413.208,11765.5,2026-11-19T11:00:37+00:00,,search
+UCIq2HwA2iBOso7ar4VuU-TA,蝸堂みかる / Kadou Mikaru【にじさんじ】,@kadoumikaru,PASSED,MEASURED,,,139000,150,90,1.0,0.6,390.074,38282.0,2026-11-22T04:30:22+00:00,no_game_card,roster:nijisanji
+UCrhhJPNsOqzNIkUfTABoSpg,ハユン / HaYun【にじさんじ】,@hayun,PASSED,MEASURED,,,138000,94,43,1.0,0.457,135.707,2682,2026-08-16T10:05:03+00:00,no_game_card,roster:nijisanji
+UCcswLVd6KGBf5mIdzeO83bA,花籠つばさ / Hanakago Tsubasa 【にじさんじ】,@hanakagotsubasa,PASSED,MEASURED,,,136000,143,125,1.0,0.874,519.525,15858,2026-11-23T10:06:33+00:00,no_game_card,roster:nijisanji
 UC8Ltb0-WwIoEhmCrMzM01ww,花幽カノン Hanayura Kanon,@kanon_hanayura,PASSED,MEASURED,,,133000,65,50,1.0,0.769,127.178,10970.0,2026-11-23T12:00:48+00:00,,search
 UCa4UF7FI-86773JqWLJyGqg,中野あるま / Alma Nakano,@nakanoalma6,PASSED,MEASURED,,,131000,233,232,0.974,0.996,797.344,20910.0,2026-11-23T14:32:38+00:00,,search
 UCFimqykDM5g9a5KxlW_e7ZQ,男虎 / Ono Tora【にじさんじ】,@onotora_y4t4,PASSED,MEASURED,,,130000,126,106,1.0,0.841,548.89,38725.0,2026-11-20T08:59:56+00:00,,search;roster:nijisanji
 UCDAv4ccwfW-PEQJsoGdtyHw,たけぉ,@takeogspn,PASSED,MEASURED,,,129000,222,217,1.0,0.977,771.447,12417,2026-11-22T14:30:49+00:00,,search
 UC0u--alCXjlPkCHxM6d_KWw,Numa,@numa_identity_,PASSED,MEASURED,,,127000,203,203,1.0,1.0,593.091,6984,2026-11-23T14:59:59+00:00,,search
+UC9HYkiQZ1_b3J_F8gc12eaA,塚原大地 / Tsukahara Daichi【にじさんじ】,@tsukaharadaichi_y4t4,PASSED,MEASURED,,,126000,126,110,1.0,0.873,513.817,27739.0,2026-11-23T09:56:15+00:00,no_game_card,roster:nijisanji
+UC5Qv2tPOI38OcnqOdUKkn7Q,千凛あゆむ / Senri Ayumu【にじさんじ】,@senriayumu_y4t4,PASSED,MEASURED,,,125000,228,199,1.0,0.873,892.287,29793,2026-11-23T04:04:27+00:00,no_game_card,roster:nijisanji
 UCiucbGdKwLv902e7Y6yPryg,ぼつちぐ,@obutitug,PASSED,MEASURED,,,123000,63,61,0.968,0.968,167.538,24816,2026-11-23T14:06:01+00:00,,search
+UCClwIqTUn5LDpFucHyaAhHg,イ・ロハ / LeeRoha【にじさんじ】,@leeroha,PASSED,MEASURED,,,122000,83,31,1.0,0.373,100.413,7280,2026-11-15T10:04:44+00:00,no_game_card,roster:nijisanji
 UCom7eFSGTB1Nb_IfQVy1mrg,プリコ（Precor）,@precor_,PASSED,MEASURED,,,120000,92,92,1.0,1.0,413.985,10323.0,2026-11-22T03:00:46+00:00,,search
+UCrRdBPzK4sj-MMvYOhHRvHg,十河ののは / Togawa Nonoha【にじさんじ】,@togawanonoha,PASSED,MEASURED,,,120000,103,63,1.0,0.612,199.014,27643,2026-11-23T12:31:14+00:00,no_game_card,roster:nijisanji
 UC4TDpvLd4us8wLBuQXl50jw,うちだのおうち/内田敦子,@atsuko_uchida,PASSED,MEASURED,,,119000,56,48,1.0,0.857,201.411,43253.5,2026-11-23T12:08:32+00:00,,search
 UCxLpMGUXigDVPzwU8riWJEA,堕罪 來夢【Dazai_Ram ch.】,@dazai_ram,PASSED,MEASURED,,,119000,237,237,1.0,1.0,651.955,9607,2026-11-23T21:19:19+00:00,,search
 UCD6U26kpyrx0Zna6cXjbUaA,よしき@Vtuber,@よしき_vtuber,PASSED,MEASURED,,,116000,204,204,1.0,1.0,588.691,92.0,2026-11-23T13:06:56+00:00,,search
 UCdlbniMFEw3Ci0AtOyNnu4g,とち丸ちゃん【毎日19時配信】,@とち丸ちゃん毎日19時配信,PASSED,MEASURED,,,116000,352,349,0.98,0.991,1820.466,26269,2026-11-23T10:38:00+00:00,,search
+UCo96eJdTpPOrxHFztYajbtg,篠宮ゆの / Shinomiya Yuno 【 にじさんじ 】,@shinomiyayuno,PASSED,MEASURED,,,116000,96,65,1.0,0.677,297.781,12222,2026-11-22T04:06:31+00:00,no_game_card,roster:nijisanji
 UCrExcr389IcscFZ3lL8b97g,しゅりぺチャンネル,@しゅりぺチャンネル,PASSED,MEASURED,,,116000,161,161,1.0,1.0,677.618,3666,2026-11-23T11:09:24+00:00,,search
+UCIxiVz8JLYTMXexmLh92S6A,ぷりん・らら・もーど / Purin･Lala･Mode【にじさんじ】,@purinlalamode,PASSED,MEASURED,,,115000,95,75,1.0,0.789,258.111,17284,2026-11-21T08:17:54+00:00,no_game_card,roster:nijisanji
 UCVbcZO1njpH5fsmGQnC-L2g,都みゆり-Miyako Miyuri,@miyakomiyuri,PASSED,MEASURED,,,115000,76,25,1.0,0.329,71.588,11875,2026-11-10T12:30:36+00:00,,search
 UCPjqX0S97TTddejEXZMSNSw,でっぷ,@depp0923,PASSED,MEASURED,,,112000,148,148,0.993,1.0,1165.717,27904.5,2026-11-20T09:44:52+00:00,,search
 UCuk8ABJTVWiApYlEojW_QrA,さかいさんだー,@sakai_thunder,PASSED,MEASURED,,,112000,138,133,1.0,0.964,356.721,8956,2026-11-20T13:04:55+00:00,,search
 UCGwVCczrBPLnxmIJWm3uBEw,イモナレフ,@imonareff,PASSED,MEASURED,,,111000,52,50,1.0,0.962,169.847,5082.5,2026-11-22T10:59:14+00:00,,search
 UCc_r_D9M7BGFpwXZnFaxEww,成海ミャオ / Myao Channel【ミクスト】,@myao_mixstgirls,PASSED,MEASURED,,,111000,59,28,1.0,0.475,77.985,5353.0,2026-11-22T04:00:54+00:00,,search
 UCQ_0sMp_4A0yNJndX3yiEVA,ハチミツ【HC32】,@hc32_h,PASSED,MEASURED,,,110000,134,134,1.0,1.0,282.652,6758.0,2026-11-23T06:00:35+00:00,,search
+UCsxs_R8xnsQN4t-F_3qQ8PQ,レヨン【にじさんじ】,@rayon_y4t4,PASSED,MEASURED,,,108000,93,81,1.0,0.871,330.812,21307,2026-11-23T09:57:26+00:00,no_game_card,roster:nijisanji
 UCDclEY1cvwgHA7isrf7C3Ag,ナツ,@natu5505,PASSED,MEASURED,,,103000,58,58,1.0,1.0,94.999,2077.5,2026-11-23T14:00:51+00:00,,search
 UCTZyqEU7dSXbc4b-NBolgMg,氷夏至 -HINAGESHI- / 罪十罰 from 少女革命計画,@hinageshi_grp,PASSED,MEASURED,,,103000,28,11,1.0,0.393,33.886,4432,2026-11-12T10:55:59+00:00,,search
 UCPHSQd6m2NsJxFFiWl6_bEA,魔心サリー_SallyMagokoro,@魔心サリー,PASSED,MEASURED,,,101000,111,100,1.0,0.901,557.524,11641.0,2026-11-22T03:56:32+00:00,,search
 UCwBmSNUOWnowsju5YG7dT6g,領国つかさ / Tsukasa Ryogoku,@tsukasa_ryogoku,PASSED,MEASURED,,,100000,129,94,1.0,0.729,328.019,14130.0,2026-11-23T12:00:09+00:00,,search
 UC6-g66WHWYWVKDzKgR249Lg,うどん高機動型,@udonr-1a,PASSED,MEASURED,,,99300,378,378,1.0,1.0,868.706,17807.5,2026-11-23T14:55:43+00:00,,search
 UC-c4R0v92XQXwdvBvDTqRuA,WinRed / ウィンレッド,@winredking,PASSED,MEASURED,,,98800,98,98,1.0,1.0,614.853,16507.5,2026-11-23T12:07:46+00:00,,search
+UCBjcx01rZwPDuUPzWLTsZVA,夜牛詩乃 / Yagyu Shino【にじさんじ】,@yagyushino,PASSED,MEASURED,,,98000,134,88,1.0,0.657,401.211,29409.0,2026-11-22T09:15:27+00:00,no_game_card,roster:nijisanji
+UCGGIGlgxXoVu1ZzbQ2XBxqQ,小々波いるか / Kokonami Iruka【にじさんじ】,@kokonamiiruka_y4t4,PASSED,MEASURED,,,96200,142,104,1.0,0.732,593.177,26382.5,2026-11-21T09:01:38+00:00,no_game_card,roster:nijisanji
+UCa1HO5wU6csVDePt9EPYqmA,ぽめろ・ぱんち / Pomelo Punch 【にじさんじ】,@pomelopunch,PASSED,MEASURED,,,95700,97,81,1.0,0.835,315.901,28994,2026-11-20T09:03:14+00:00,no_game_card,roster:nijisanji
 UCyi_kgNm8JQ3pAXrPmlK6_A,obuyanTV,@obuyantv,PASSED,MEASURED,,,95500,241,231,0.992,0.959,1004.691,9607,2026-11-23T10:06:58+00:00,,search
 UCQ9u_gVecm0LX13G3EsXXdw,channel fujita,@fujitachannel,PASSED,MEASURED,,,94300,173,173,1.0,1.0,1316.49,18556,2026-11-23T08:55:23+00:00,,search
 UCPhkNiPNJ97as9vpP9sEsSw,タタタ / tatata,@tatata,PASSED,MEASURED,,,91300,85,85,1.0,1.0,207.041,2169,2026-11-22T09:02:09+00:00,,search
@@ -99,6 +242,7 @@ UC6JV241w3jY5s0478MYtJDQ,シプル / SHIPUL,@shipul,PASSED,MEASURED,,,89100,148,
 UCQKP8wRcQ4tNP__Ikv3X2UA,-朔夜トバリ-Virtual BAR-lumen lunae-,@sakuyatobari,PASSED,MEASURED,,,87500,114,62,1.0,0.544,208.477,9609.0,2026-11-22T04:05:21+00:00,,search
 UCGPSbXH61y4l85L9XTUl2mA,ベルモット・ベルーナ / Vermouth Belluna【APP LAND】,@vermouthbelluna,PASSED,MEASURED,,,81700,143,99,1.0,0.692,275.877,2693,2026-11-21T02:00:57+00:00,,search
 UCTkCA2c43oyr3R6Slwqlbqw,ヴァッシュTV,@vashpeer,PASSED,MEASURED,,,79300,162,162,1.0,1.0,369.413,5933.5,2026-11-23T13:25:05+00:00,,search
+UCzcuYIyP-1YcXC96t9J5yWQ,九里詠太 / Kuri Eita【にじさんじ】,@kurieita_y4t4,PASSED,MEASURED,,,78900,127,114,1.0,0.898,615.358,15240.5,2026-11-22T14:02:33+00:00,no_game_card,roster:nijisanji
 UCSpaguDcAEfDzpL7vf7QTEQ,ACQUA,@acqua316,PASSED,MEASURED,,,78200,151,151,0.993,1.0,572.611,13871,2026-11-23T01:47:58+00:00,,search
 UChpRPsAeSZn5DistGacR3iA,ACHRORA - mekPark,@achrora_official,PASSED,MEASURED,,,75600,303,151,1.0,0.498,583.137,27871,2026-11-23T07:00:16+00:00,official:official,search
 UCwi6eIUXQWODveI1EsUn0MA,りんしゃんつかい,@rinshan,PASSED,MEASURED,,,74000,76,76,1.0,1.0,351.866,17653.0,2026-11-23T09:59:51+00:00,,search
@@ -130,6 +274,7 @@ UCURF_5QNzf8d8MlXRc3bjcQ,カプラ・リブラス,@rc_capla.libras,PASSED,MEASUR
 UC-UNBklcRSoqb08ti4CxYww,さけ,@さけ,PASSED,MEASURED,,,47800,37,37,1.0,1.0,79.728,2678,2026-11-17T13:12:13+00:00,,search
 UCxM9OJy4o6mqZaaT2kpfwKA,帰ってきたら兄の部屋でゲームをしてる妹ちゃんねる,@imohan,PASSED,MEASURED,,,47400,91,85,1.0,0.934,160.562,2142,2026-11-21T15:28:58+00:00,,search
 UCW7htl9_IlxgjrXkn4Vu33w,夜魅ちゃんねる,@yomi_vtuber,PASSED,MEASURED,,,45700,314,291,0.997,0.927,906.318,7186,2026-11-23T11:55:31+00:00,,search
+UClS6k3w1sPwlVFqK3-yID5A,ハリ / Ryu Hari 【にじさんじ】,@ryuhari,PASSED,MEASURED,,,45200,75,55,0.907,0.733,118.968,1435,2026-11-15T14:01:12+00:00,no_game_card,roster:nijisanji
 UCsSdHXBN7Lb52jprCzefLcA,ギガンティックともこ,@ggt_tomoko,PASSED,MEASURED,,,45100,158,158,0.994,1.0,299.052,93775.5,2026-11-23T08:06:12+00:00,,search
 UCQmqLPlP16wmLUJoxtZ0WeA,わいじぇい,@わいじぇいch,PASSED,MEASURED,,,44700,74,74,1.0,1.0,167.394,3679.5,2026-11-22T12:32:31+00:00,,search
 UCvuiAYQ8tCcVn2OqMA4WduQ,たつそり,@tatsusoli,PASSED,MEASURED,,,41600,300,265,1.0,0.883,770.249,6540,2026-11-23T10:15:00+00:00,,search
@@ -236,148 +381,3 @@ UC_eJQUQxRYUaiKHbYyLZWpw,近藤 パウシア【パウシアの家】,@paupausia,
 UCYgkqifdQ7qPBmP-N1mY6qg,うるけいゲームチャンネル,@urukei,PASSED,MEASURED,,,10200,384,384,1.0,1.0,1101.006,2084.5,2026-11-23T15:06:32+00:00,,search
 UCi0-M5AY22Y2-EL5-L6DO_Q,しょこらぁ。-chocolaa.ch-,@しょこらぁ_chocolaa,PASSED,MEASURED,,,10100,103,103,1.0,1.0,193.437,7516,2026-11-22T06:30:11+00:00,no_game_card,search
 UC8cxGALH9eij5_VnZEoz6hQ,ガハハチャンネル,@gahahach,PASSED,MEASURED,,,10000,35,35,1.0,1.0,75.384,806,2026-11-10T10:57:40+00:00,no_game_card,search
-UCCzUftO8KOVkV4wQG1vkUvg,Marine Ch. 宝鐘マリン hololive3期生,@houshoumarine,PENDING,MEASURED,,C5;C6,4450000,28,18,1.0,0.643,69.911,634405.0,2026-10-30T12:03:41+00:00,,roster:hololive
-UC1DCedRgGHBdm81E1llLhOQ,Pekora Ch. 兎田ぺこら,@usadapekora,PENDING,MEASURED,,C5;C6,2800000,206,205,1.0,0.995,700.75,392555,2026-11-23T10:00:12+00:00,,roster:hololive
-UCSFCh5NL4qXrAy9u-u2lX3g,Kuzuha Channel,@kuzuha,PENDING,MEASURED,,C5;C6,2260000,132,131,0.985,0.992,705.67,430868,2026-11-20T00:13:57+00:00,,roster:nijisanji
-UCdyqAaZDKHXg4Ahi7VENThQ,Noel Ch. 白銀ノエル,@shiroganenoel,PENDING,MEASURED,,C5;C6,2060000,132,88,1.0,0.667,431.571,204510.0,2026-11-23T10:00:15+00:00,,roster:hololive
-UCvzGlP9oQwU--Y0r9id_jnA,Subaru Ch. 大空スバル,@oozorasubaru,PENDING,MEASURED,,C5;C6,2050000,172,124,1.0,0.721,373.195,323333.5,2026-11-22T04:01:54+00:00,,roster:hololive
-UCgIfLpQvelloDi8I0Ycbwpg,壱百満天原サロメ / Hyakumantenbara Salome,@hyakumantenbarasalome,PENDING,MEASURED,,C5;C6,1790000,110,78,1.0,0.709,259.128,94334.5,2026-11-22T13:02:28+00:00,,roster:nijisanji
-UCqm3BQLlJfvkTsX_hvm0UmA,Watame Ch. 角巻わため,@tsunomakiwatame,PENDING,MEASURED,,C5;C6,1730000,118,78,1.0,0.661,354.787,204000.0,2026-11-23T13:02:35+00:00,,roster:hololive
-UCspv01oxUFf_MTSipURRhkA,Kanae Channel,@kanae,PENDING,MEASURED,,C5;C6,1650000,145,135,1.0,0.931,651.089,194121,2026-11-19T08:31:58+00:00,,roster:nijisanji
-UC1uv2Oq6kNxgATlCiez59hw,Towa Ch. 常闇トワ,@tokoyamitowa,PENDING,MEASURED,,C5;C6,1590000,111,101,1.0,0.91,348.047,171487,2026-11-15T07:59:26+00:00,,roster:hololive
-UCFKOVgVbGmX65RxO3EtH3iw,Lamy Ch. 雪花ラミィ,@yukihanalamy,PENDING,MEASURED,,C5;C6,1380000,64,32,1.0,0.5,63.771,129293.5,2026-11-17T13:00:13+00:00,,roster:hololive
-UCK9V2B22uJYu3N7eR_BT9QA,Polka Ch. 尾丸ポルカ,@omarupolka,PENDING,MEASURED,,C5;C6,1380000,76,52,1.0,0.684,163.789,123646.0,2026-11-04T09:05:05+00:00,,roster:hololive
-UCp-5t9SrOQwXMU7iIjQfARg,Mio Channel 大神ミオ,@ookamimio,PENDING,MEASURED,,C5;C6,1360000,102,60,1.0,0.588,180.202,187672.5,2026-11-22T11:06:04+00:00,,roster:hololive
-UCp6993wxpyDPHUpavwDFqgg,SoraCh. ときのそらチャンネル,@tokinosora,PENDING,MEASURED,,C5;C6,1360000,103,63,1.0,0.612,166.012,98056,2026-11-13T13:32:26+00:00,,roster:hololive
-UC0TXe_LYZ4scaW2XMyi5_kw,AZKi Channel,@azki,PENDING,MEASURED,,C5;C6,1350000,90,65,1.0,0.722,208.619,177493,2026-11-19T12:01:31+00:00,,roster:hololive
-UCAWSyEs_Io8MtpY3m-zqILA,Nene Ch.桃鈴ねね,@momosuzunene,PENDING,MEASURED,,C5;C6,1330000,64,39,1.0,0.609,83.939,144347,2026-11-17T09:05:04+00:00,,roster:hololive
-UC1iA6_NT4mtAcIII6ygrvCw,Hajime Ch. 轟はじめ ‐ ReGLOSS,@todorokihajime,PENDING,MEASURED,,C5;C6,1270000,81,65,1.0,0.802,197.046,114830,2026-11-23T12:00:24+00:00,,roster:hololive
-UC9V3Y3_uzU5e-usObb6IE1w,星川サラ / Sara Hoshikawa,@hoshikawasara,PENDING,MEASURED,,C5;C6,1220000,131,129,1.0,0.985,415.978,146986,2026-11-23T10:01:18+00:00,,roster:nijisanji
-UC6wvdADTJ88OfIbJYIpAaDA,不破 湊 / Fuwa Minato【にじさんじ】,@fuwaminato,PENDING,MEASURED,,C5;C6,1210000,111,102,1.0,0.919,415.94,214280.0,2026-11-23T10:00:15+00:00,,roster:nijisanji
-UCDqI2jOz0weumE8s7paEk6g,Roboco Ch. - ロボ子,@robocosan,PENDING,MEASURED,,C5;C6,1200000,99,52,1.0,0.525,102.203,48499.5,2026-11-23T09:57:43+00:00,,roster:hololive
-UCa9Y57gfeY0Zro_noHRVrnw,Luna Ch. 姫森ルーナ,@himemoriluna,PENDING,MEASURED,,C5;C6,1170000,101,73,1.0,0.723,329.3,145224,2026-11-23T08:57:56+00:00,,roster:hololive
-UCvInZx9h3jC2JzsIzoOebWg,Flare Ch. 不知火フレア,@shiranuiflare,PENDING,MEASURED,,C5;C6,1160000,114,105,1.0,0.921,413.297,109271,2026-11-22T13:35:23+00:00,,roster:hololive
-UC_vMYWcDjmfdpH6r4TTn1MQ,Iroha ch. 風真いろは - holoX -,@kazamairoha,PENDING,MEASURED,,C5;C6,1150000,130,91,0.992,0.7,266.986,124181,2026-11-14T11:12:17+00:00,,roster:hololive
-UC1suqwovbL1kzsoaZgFZLKg,Choco Ch. 癒月ちょこ,@yuzukichoco,PENDING,MEASURED,,C5;C6,1130000,79,57,1.0,0.722,201.792,133458,2026-11-23T16:01:25+00:00,,roster:hololive
-UCgmFrRcyH7d1zR9sIVQhFow,ローレン・イロアス / Lauren Iroas【にじさんじ】,@laureniroas,PENDING,MEASURED,,C5;C6,1060000,110,83,1.0,0.755,419.372,258287,2026-11-23T11:05:42+00:00,,roster:nijisanji
-UCHVXbQzkl3rDfsXWo8xi2qw,アンジュ・カトリーナ - Ange Katrina -,@angekatrina,PENDING,MEASURED,,C5;C6,1050000,68,49,1.0,0.721,158.679,161524,2026-11-23T12:00:36+00:00,,roster:nijisanji
-UCFTLzh12_nrtzqBPsTCqenA,アキロゼCh。Vtuber/ホロライブ所属,@akirosenthal,PENDING,MEASURED,,C5;C6,1040000,112,82,1.0,0.732,264.381,94373.0,2026-11-21T10:03:25+00:00,,roster:hololive
-UCXRlIK3Cw_TJIQC5kSJJQMg,戌亥とこ -Inui Toko-,@inuitoko,PENDING,MEASURED,,C5;C6,1040000,88,48,1.0,0.545,182.836,115352.0,2026-11-21T10:00:10+00:00,,roster:nijisanji
-UCZ1xuCK1kNmn5RzPYIZop3w,リゼ・ヘルエスタ -Lize Helesta-,@lizehelesta,PENDING,MEASURED,,C5;C6,1030000,53,47,1.0,0.887,153.251,225249,2026-11-22T11:00:56+00:00,,roster:nijisanji
-UCoztvTULBYd3WmStqYeoHcA,笹木咲 / Sasaki Saku,@sasakisaku,PENDING,MEASURED,,C5;C6,1000000,89,75,1.0,0.843,326.772,95507,2026-11-22T06:02:50+00:00,,roster:nijisanji
-UCmovZ2th3Sqpd00F5RdeigQ,加賀美 ハヤト/Hayato Kagami,@kagamihayato,PENDING,MEASURED,,C5;C6,970000,110,107,1.0,0.973,395.274,157740,2026-11-22T13:00:51+00:00,,roster:nijisanji
-UCo7TRj3cS-f_1D9ZDmuTsjw,町田ちま【にじさんじ】,@machitachima,PENDING,MEASURED,,C5;C6,955000,82,35,1.0,0.427,81.902,54717,2026-11-18T12:02:32+00:00,,roster:nijisanji
-UCmZ1Rbthn-6Jm_qOGjYsh5A,イブラヒム【にじさんじ】,@ibrahim,PENDING,MEASURED,,C5;C6,932000,118,107,0.983,0.907,490.167,142635,2026-11-09T11:35:23+00:00,,roster:nijisanji
-UCzNXpqpdvlibmNc1JpM1o4g,ルンルン / Lunlun【にじさんじ】,@lunlun_nijisanji,PENDING,MEASURED,,C5;C6,930000,70,34,1.0,0.486,84.356,91593.5,2026-11-23T12:08:56+00:00,,roster:nijisanji
-UCKMYISTJAQ8xTplUPHiABlA,社築,@yashirokizuku,PENDING,MEASURED,,C5;C6,927000,101,94,1.0,0.931,332.639,155010.0,2026-11-22T13:03:01+00:00,,roster:nijisanji
-UC_4tXjqecqox5Uc05ncxpxg,椎名唯華 / Shiina Yuika,@shiinayuika,PENDING,MEASURED,,C5;C6,921000,154,135,1.0,0.877,551.243,98452,2026-11-11T10:03:44+00:00,,roster:nijisanji
-UCdpUojq0KWZCN9bxXnZwz5w,アルス・アルマル -ars almal- 【にじさんじ】,@arsalmal,PENDING,MEASURED,,C5;C6,864000,82,81,1.0,0.988,557.753,66434,2026-11-18T14:32:14+00:00,,roster:nijisanji
-UCkIimWZ9gBJRamKF0rmPU8w,天宮 こころ / Amamya Ch.,@amamiyakokoro,PENDING,MEASURED,,C5;C6,813000,74,59,1.0,0.797,194.544,47988,2026-11-18T04:06:28+00:00,,roster:nijisanji
-UC0g1AE0DOjBYnLhkgoRWN1w,本間ひまわり - Himawari Honma -,@honmahimawari,PENDING,MEASURED,,C5;C6,786000,103,93,1.0,0.903,396.812,52752,2026-11-22T04:59:28+00:00,,roster:nijisanji
-UC_a1ZYZ8ZTXpjg9xUY9sj8w,鈴原るる【にじさんじ所属】,@lulusuzuhara,PENDING,MEASURED,,C5;C6,779000,135,134,1.0,0.993,697.083,115450.5,2026-11-23T15:03:24+00:00,,roster:nijisanji
-UCGzTVXqMQHa4AgJVJIVvtDQ,Vivi Ch. 綺々羅々ヴィヴィ - FLOW GLOW,@kikiraravivi,PENDING,MEASURED,,C5;C6,773000,233,181,1.0,0.777,613.418,141923,2026-11-23T13:00:20+00:00,,roster:hololive
-UCjk2nKmHzgH5Xy-C5qYRd5A,Su Ch. 水宮枢 - FLOW GLOW,@mizumiyasu,PENDING,MEASURED,,C5;C6,766000,194,156,1.0,0.804,463.117,102713.5,2026-11-23T04:06:47+00:00,,roster:hololive
-UCtyWhCj3AqKh2dXctLkDtng,Ririka Ch. 一条莉々華 ‐ ReGLOSS,@ichijouririka,PENDING,MEASURED,,C5;C6,760000,122,88,0.984,0.721,274.616,87970.5,2026-11-22T10:03:21+00:00,,roster:hololive
-UCo2N7C-Z91waaR6lF3LL_jw,甲斐田 晴 / Kaida Haru【にじさんじ】,@kaidaharu,PENDING,MEASURED,,C5;C6,745000,93,70,0.989,0.753,221.151,49185.5,2026-11-23T12:00:35+00:00,,roster:nijisanji
-UCNW1Ex0r6HsWRD4LCtPwvoQ,三枝明那 / Saegusa Akina,@saegusaakina,PENDING,MEASURED,,C5;C6,739000,18,17,0.944,0.944,54.448,101883,2026-11-20T21:31:39+00:00,,roster:nijisanji
-UCYKP16oMX9KKPbrNgo_Kgag,える / Elu【にじさんじ】,@elu,PENDING,MEASURED,,C5;C6,739000,150,129,1.0,0.86,473.068,39803,2026-11-20T03:00:19+00:00,,roster:nijisanji
-UCUc8GZfFxtmk7ZwSO7ccQ0g,ニュイ・ソシエール //[Nui Sociere],@nuisociere,PENDING,MEASURED,,C5;C6,717000,101,88,1.0,0.871,402.472,117460.0,2026-11-23T03:00:45+00:00,,roster:nijisanji
-UCkngxfPbmGyGl_RIq4FA3MQ,西園チグサ / Nishizono Chigusa,@nishizonochigusa,PENDING,MEASURED,,C5;C6,712000,117,95,1.0,0.812,434.347,59539,2026-11-23T09:07:19+00:00,,roster:nijisanji
-UCL_O_HXgLJx3Auteer0n0pA,周央 サンゴ / Suo Sango【にじさんじ】,@suosango,PENDING,MEASURED,,C5;C6,682000,73,39,1.0,0.534,90.839,39849,2026-11-20T05:49:02+00:00,,roster:nijisanji
-UC4l9gz3q65lTBFfFtW5LLeA,渡会雲雀 / Watarai Hibari,@wataraihibari,PENDING,MEASURED,,C5;C6,670000,93,80,1.0,0.86,306.975,63423.5,2026-11-23T10:01:14+00:00,,roster:nijisanji
-UC8C1LLhBhf_E2IBPLSDJXlQ,健屋花那【にじさんじ】KanaSukoya,@sukoyakana,PENDING,MEASURED,,C5;C6,667000,106,51,1.0,0.481,127.564,12434,2026-11-23T13:02:58+00:00,,roster:nijisanji
-UCfipDDn7wY-C-SoUChgxCQQ,葉山舞鈴 / Ohayama Ch.,@hayamamarin,PENDING,MEASURED,,C5;C6,638000,126,126,1.0,1.0,993.026,86160.5,2026-11-20T15:17:53+00:00,,roster:nijisanji
-UCKMWFR6lAstLa7Vbf5dH7ig,Chihaya Ch. 輪堂 千速 - FLOW GLOW,@rindochihaya,PENDING,MEASURED,,C5;C6,634000,168,91,0.988,0.542,281.864,114228,2026-11-23T09:57:40+00:00,,roster:hololive
-UCS-XXTgVkotkbkDnGEprXpg,ましろ,@mashiromeme,PENDING,MEASURED,,C5;C6,628000,78,39,1.0,0.5,104.396,58658,2026-11-21T15:06:04+00:00,,roster:nijisanji
-UC1zFJrfEKvCixhsjNSb1toQ,シスター・クレア -SisterClaire-,@sister_claire,PENDING,MEASURED,,C5;C6,627000,43,17,1.0,0.395,43.837,33259,2026-11-07T09:19:27+00:00,,roster:nijisanji
-UCIG9rDtgR45VCZmYnd-4DUw,ラトナ・プティ -Ratna Petit -にじさんじ所属,@ratnapetit,PENDING,MEASURED,,C5;C6,627000,90,67,1.0,0.744,248.425,40474,2026-10-28T10:12:24+00:00,,roster:nijisanji
-UC9EjSJ8pvxtvPdxLOElv73w,魔界ノりりむ,@makainoririmu,PENDING,MEASURED,,C5;C6,607000,94,79,1.0,0.84,428.594,61028,2026-11-11T13:04:09+00:00,,roster:nijisanji
-UCIytNcoz4pWzXfLda0DoULQ,エクス・アルビオ -Ex Albio-,@exalbio,PENDING,MEASURED,,C5;C6,595000,184,184,1.0,1.0,1083.249,171940.0,2026-11-23T12:49:04+00:00,,roster:nijisanji
-UCV5ZZlLjk5MKGg3L0n0vbzw,鷹宮リオン / Rion Takamiya,@takamiyarion,PENDING,MEASURED,,C5;C6,561000,186,127,1.0,0.683,438.453,36548,2026-11-23T10:02:55+00:00,,roster:nijisanji
-UC9LSiN9hXI55svYEBrrK-tw,Riona Ch. 響咲リオナ - FLOW GLOW,@isakiriona,PENDING,MEASURED,,C5;C6,549000,160,107,1.0,0.669,316.125,110938,2026-11-21T11:00:22+00:00,,roster:hololive
-UC-6rZgmxZSIbq786j3RD5ow,レオス・ヴィンセント / Leos.Vincent【にじさんじ】,@leosvincent,PENDING,MEASURED,,C5;C6,516000,75,71,1.0,0.947,339.557,46215,2026-11-22T11:04:42+00:00,,roster:nijisanji
-UC6WFKwYptsxVue56Lx218vg,小柳ロウ / Koyanagi Rou【にじさんじ】,@koyanagirou,PENDING,MEASURED,,C5;C6,510000,174,171,1.0,0.983,1000.706,114679,2026-11-23T09:58:02+00:00,,roster:nijisanji
-UCbc8fwhdUNlqi-J99ISYu4A,ベルモンド・バンデラス,@belmondbanderas,PENDING,MEASURED,,C5;C6,494000,139,118,1.0,0.849,397.356,20434.5,2026-11-23T14:01:20+00:00,,roster:nijisanji
-UCGYAYLDE7TZiiC8U6teciDQ,葉加瀬 冬雪 / Hakase Fuyuki,@hakasefuyuki,PENDING,MEASURED,,C5;C6,479000,94,94,1.0,1.0,318.109,25939.5,2026-11-23T15:02:26+00:00,,roster:nijisanji
-UCJubINhCcFXlsBwnHp0wl_g,舞元啓介,@maimotokeisuke,PENDING,MEASURED,,C5;C6,471000,71,64,1.0,0.901,216.456,75424.5,2026-11-22T01:02:24+00:00,,roster:nijisanji
-UCRm6lqtdxs_Qo6HeL-SRQ-w,レイン・パターソン／Lain Paterson【にじさんじ】,@lainpaterson,PENDING,MEASURED,,C5;C6,471000,119,106,1.0,0.891,388.687,18850.0,2026-11-23T03:58:48+00:00,,roster:nijisanji
-UCC7rRD6P7RQcx0hKv9RQP4w,風楽奏斗 / Fura Kanato ,@furakanato,PENDING,MEASURED,,C5;C6,450000,127,119,1.0,0.937,452.696,50108,2026-11-23T10:01:23+00:00,,roster:nijisanji
-UCtLfA_qUqCJtjXJM2ZR_keg,石神のぞみ / Ishigami Nozomi【にじさんじ】,@ishigaminozomi,PENDING,MEASURED,,C5;C6,448000,87,83,1.0,0.954,293.769,163500,2026-11-23T10:00:50+00:00,,roster:nijisanji
-UC8eitCE9Z6EwUCs-VUi1blg,Mela Ch. 熱千めら‐ アソビ★まわり隊!,@achichimela,PENDING,MEASURED,,C5;C6,435000,56,30,1.0,0.536,62.465,317524.5,2026-11-23T09:59:05+00:00,,roster:hololive
-UCqXxS-9x9Ha_UiH6hG4kh5Q,緋八マナ / Hibachi Mana【にじさんじ】,@hibachimana,PENDING,MEASURED,,C5;C6,434000,141,93,1.0,0.66,327.837,61189,2026-11-23T09:02:57+00:00,,roster:nijisanji
-UC5dJFf4m-mEcoyJRfhBljoA,セラフ・ダズルガーデン / Seraph Dazzlegarden,@seraphdazzlegarden,PENDING,MEASURED,,C5;C6,432000,91,59,1.0,0.648,191.863,45586,2026-11-23T13:01:23+00:00,,roster:nijisanji
-UCz89MGFBrAqwJ5xMr5weSuA,伊波ライ / Inami Rai【にじさんじ】,@inamirai,PENDING,MEASURED,,C5;C6,429000,152,126,1.0,0.829,522.256,74054.0,2026-11-23T12:20:53+00:00,,roster:nijisanji
-UCGw7lrT-rVZCWHfdG9Frcgg,弦月 藤士郎 / Genzuki Tojiro【にじさんじ】,@genzukitojiro,PENDING,MEASURED,,C5;C6,410000,110,84,1.0,0.764,316.581,16453.5,2026-11-23T12:00:44+00:00,,roster:nijisanji
-UCHBhnG2G-qN0JrrWmMO2FTA,シェリン・バーガンディ -Shellin Burgundy- 【にじさんじ】,@shellinburgundy,PENDING,MEASURED,,C5;C6,408000,49,49,1.0,1.0,117.631,21130,2026-11-23T08:00:49+00:00,,roster:nijisanji
-UCivwPlOp0ojnMPZj5pNOPPA,ソフィア・ヴァレンタイン / Sophia Valentine【にじさんじ】,@sophia_valentine,PENDING,MEASURED,,C5;C6,408000,128,92,1.0,0.719,307.455,33530.0,2026-11-21T13:00:30+00:00,,roster:nijisanji
-UC6oDys1BGgBsIC3WhG1BovQ,Shizuka Rin Official,@shizukarin,PENDING,MEASURED,,C5;C6,398000,167,156,0.886,0.934,1338.109,26099.5,2026-11-23T12:31:13+00:00,official:official,roster:nijisanji
-UCambvP8yxNDot4FzQc9cgiw,宇佐美リト / Usami Rito【にじさんじ】,@usamirito,PENDING,MEASURED,,C5;C6,397000,111,91,1.0,0.82,336.701,71328,2026-11-23T09:59:42+00:00,,roster:nijisanji
-UCy9mgxB8pn2C4aNK_MPthDQ,Tsuzuri Ch. 鈴鳴つづり ‐ アソビ★まわり隊!,@suzunatsuzuri,PENDING,MEASURED,,C5;C6,393000,49,38,1.0,0.776,105.186,314192.0,2026-11-23T10:01:43+00:00,,roster:hololive
-UCTIE7LM5X15NVugV7Krp9Hw,夢追翔のJUKE BOX,@yumeoikakeru,PENDING,MEASURED,,C5;C6,389000,88,83,1.0,0.943,453.328,34594,2026-11-13T13:19:04+00:00,,roster:nijisanji
-UCtnO2N4kPTXmyvedjGWdx3Q,レヴィ・エリファ-Levi Elipha-,@levielipha,PENDING,MEASURED,,C5;C6,375000,92,79,1.0,0.859,395.081,10953,2026-11-23T03:21:28+00:00,,roster:nijisanji
-UCXU7YYxy_iQd3ulXyO-zC2w,伏見ガク【にじさんじ所属】,@fushimigaku,PENDING,MEASURED,,C5;C6,371000,102,84,1.0,0.824,331.467,29991.0,2026-11-22T13:01:50+00:00,,roster:nijisanji
-UCkhViRjLUKgIcVpar9JiNrw,珠乃井ナナ / Tamanoi Nana【にじさんじ】,@tamanoinana,PENDING,MEASURED,,C5;C6,370000,102,73,1.0,0.716,250.487,52842,2026-11-18T10:01:42+00:00,,roster:nijisanji
-UC8SJPcLpIM3x8RdBJFfiluw,魁星 / Kaisei【にじさんじ】,@kaisei_nijisanji,PENDING,MEASURED,,C5;C6,369000,110,74,1.0,0.673,176.6,34492.5,2026-11-23T13:00:16+00:00,,roster:nijisanji
-UC1vawzfbCnRpHT9SJ5pHlHw,赤城ウェン / Akagi Wen【にじさんじ】,@akagiwen,PENDING,MEASURED,,C5;C6,367000,148,121,1.0,0.818,339.499,50520,2026-11-23T10:06:39+00:00,,roster:nijisanji
-UCu-rV2gPtJ-CsGxe71z_BrQ,五十嵐梨花 / Igarashi Rika 【にじさんじ】,@igarashirika,PENDING,MEASURED,,C5;C6,366000,146,137,1.0,0.938,571.151,55286,2026-11-23T12:25:19+00:00,,roster:nijisanji
-UC53UDnhAAYwvNO7j_2Ju1cQ,ドーラ,@dola,PENDING,MEASURED,,C5;C6,362000,39,30,1.0,0.769,116.882,19126.5,2026-11-18T14:04:42+00:00,,roster:nijisanji
-UCyXBNgCulibV9pRm3ZKpmoQ,榊ネス / Sakaki Ness【にじさんじ】,@sakakiness,PENDING,MEASURED,,C5;C6,361000,77,67,1.0,0.87,215.674,41588,2026-11-22T15:03:38+00:00,,roster:nijisanji
-UCqjTqdVlvIipZXIKeCkHKUA,オリバー・エバンス / Oliver Evans 【にじさんじ】,@oliverevans,PENDING,MEASURED,,C5;C6,358000,87,75,1.0,0.862,289.353,20749,2026-11-23T12:38:48+00:00,,roster:nijisanji
-UCWRPqA0ehhWV4Hnp27PJCkQ,獅子堂 あかり / Shishido Akari【にじさんじ】,@shishidoakari,PENDING,MEASURED,,C5;C6,354000,132,85,1.0,0.644,528.24,58965,2026-11-20T09:17:58+00:00,,roster:nijisanji
-UCROQtXcp2loQEmvpe5rhJzQ,Sopia Ch. 宙科そぴあ ‐ アソビ★まわり隊!,@sorashinasopia,PENDING,MEASURED,,C5;C6,350000,44,25,1.0,0.568,57.529,231328,2026-11-21T03:59:27+00:00,,roster:hololive
-UC0xry7czPasj1wPxR8L0MZg,早乙女 ベリー / Saotome Berry【にじさんじ】,@saotomeberry,PENDING,MEASURED,,C5;C6,342000,150,113,1.0,0.753,375.344,40335,2026-11-23T09:59:40+00:00,,roster:nijisanji
-UCCHH0nWYXFZmtDS_4tvMxHQ,ヤン・ナリ / Yang Nari 【にじさんじ】,@yangnari,PENDING,MEASURED,,C5;C6,338000,22,22,1.0,1.0,67.172,49219.5,2026-11-10T11:30:45+00:00,,roster:nijisanji
-UCtpB6Bvhs1Um93ziEDACQ8g,Kazaki Ch. ‐ 森中花咲 ‐,@morinakakazaki,PENDING,MEASURED,,C5;C6,336000,34,21,1.0,0.618,89.507,12070,2026-11-16T12:08:40+00:00,,roster:nijisanji
-UCpjypWF_wNRs9_TrjjWngpQ,渚トラウト / Nagisa Trout【にじさんじ】,@nagisatrout,PENDING,MEASURED,,C5;C6,332000,115,97,1.0,0.843,321.452,40590,2026-11-17T10:00:12+00:00,,roster:nijisanji
-UCryOPk2GZ1meIDt53tL30Tw,鈴木勝 / Suzuki Masaru【にじさんじ】,@suzukimasaru,PENDING,MEASURED,,C5;C6,332000,65,26,1.0,0.4,72.557,6869.5,2026-11-12T13:03:21+00:00,,roster:nijisanji
-UCe22Bcwd_GCpTjLxn83zl7A,先斗寧 / Ponto Nei 【にじさんじ】,@pontonei,PENDING,MEASURED,,C5;C6,323000,104,99,1.0,0.952,355.037,49615,2026-11-23T13:01:32+00:00,,roster:nijisanji
-UCFtyinR2ZdvKK_Xgy07qXUg,ミラン・ケストレル / Milan Kestrel 【にじさんじ】,@milankestrel,PENDING,MEASURED,,C5;C6,315000,126,71,1.0,0.563,287.0,28680,2026-11-20T13:00:12+00:00,,roster:nijisanji
-UCiA-trSZfB0i92V_-dyDqBw,倉持めると / Kuramochi Meruto【にじさんじ】,@kuramochimeruto,PENDING,MEASURED,,C5;C6,314000,108,76,1.0,0.704,268.241,58957.0,2026-11-23T15:44:22+00:00,,roster:nijisanji
-UC2OacIzd2UxGHRGhdHl1Rhw,早瀬 走 / Hayase Sou【にじさんじ所属】,@hayasesou,PENDING,MEASURED,,C5;C6,302000,83,43,1.0,0.518,148.568,13389,2026-11-02T12:00:14+00:00,,roster:nijisanji
-UCmeyo5pRj_6PXG-CsGUuWWg,黒井しば【にじさんじの犬】,@kuroishiba,PENDING,MEASURED,,C5;C6,299000,25,12,1.0,0.48,28.909,26935.5,2026-11-05T06:47:07+00:00,,roster:nijisanji
-UCcx3crxPFi006DUhb_YU-tw,北見遊征 / Kitami Yusei【にじさんじ】,@kitamiyusei,PENDING,MEASURED,,C5;C6,298000,85,69,1.0,0.812,170.046,39513,2026-11-23T06:00:38+00:00,,roster:nijisanji
-UCkQ8i_cz0prqdo9jj__L93Q,酒寄颯馬 / Sakayori Soma【にじさんじ】,@sakayorisoma,PENDING,MEASURED,,C5;C6,297000,100,82,1.0,0.82,362.674,67267.0,2026-11-23T09:02:22+00:00,,roster:nijisanji
-UCllKI7VjyANuS1RXatizfLQ,山神 カルタ / Karuta Yamagami,@yamagamikaruta,PENDING,MEASURED,,C5;C6,295000,103,72,1.0,0.699,251.566,27703.5,2026-11-21T06:03:19+00:00,,roster:nijisanji
-UCfQVs_KuXeNAlGa3fb8rlnQ,桜凛月,@sakuraritsuki,PENDING,MEASURED,,C5;C6,281000,228,208,1.0,0.912,724.69,8261.0,2026-11-17T11:00:09+00:00,,roster:nijisanji
-UCwrjITPwG4q71HzihV2C7Nw,フミ/にじさんじ,@fumi,PENDING,MEASURED,,C5;C6,280000,131,110,1.0,0.84,402.239,19023.5,2026-11-23T09:03:57+00:00,,roster:nijisanji
-UCtHY-tP0dyykhTRMmnfPs_g,海妹四葉 / Umise Yotsuha 【にじさんじ】,@umiseyotsuha,PENDING,MEASURED,,C5;C6,273000,64,50,1.0,0.781,235.97,23979.0,2026-11-22T12:01:15+00:00,,roster:nijisanji
-UCwjlRIySBvZ-kLV5bfjya4A,御子神琴音 / Mikogami Kotone【にじさんじ】,@mikogamikotone_y4t4,PENDING,MEASURED,,C5;C6,269000,82,69,1.0,0.841,369.426,148266,2026-11-22T13:01:57+00:00,,roster:nijisanji
-UCWz0CSYCxf4MhRKPDm220AQ,神田笑一 / Kanda Shoichi【 にじさんじ 】,@kandashoichi,PENDING,MEASURED,,C5;C6,268000,136,60,1.0,0.441,195.27,6810.0,2026-11-23T13:48:19+00:00,,roster:nijisanji
-UCzsCWYuvPUky3-DKzphYbEw,司賀りこ / Shiga Riko【にじさんじ】,@shigariko,PENDING,MEASURED,,C5;C6,262000,89,57,1.0,0.64,160.644,28371,2026-11-21T16:00:12+00:00,,roster:nijisanji
-UClrQ7xhRBxS_v_-WuudGKmA,鏑木ろこ / Kaburaki Roco【にじさんじ】,@kaburakiroco,PENDING,MEASURED,,C5;C6,261000,108,56,1.0,0.519,199.913,45811.5,2026-11-23T17:15:30+00:00,,roster:nijisanji
-UCb6ObE-XGCctO3WrjRZC-cw,ルイス・キャミー,@luiscammy,PENDING,MEASURED,,C5;C6,258000,101,98,1.0,0.97,293.432,11830.5,2026-11-23T02:00:46+00:00,,roster:nijisanji
-UCeGendL8CO5RkffB6IFwHow,セフィナ / Seffyna【にじさんじ】,@seffyna,PENDING,MEASURED,,C5;C6,240000,114,87,1.0,0.763,239.971,4281,2026-11-17T04:58:58+00:00,,roster:nijisanji
-UCiJ_Um3KbfF19NzkDYLzZVQ,綺沙良 / Kisara【にじさんじ】,@kisara_nijisanji,PENDING,MEASURED,,C5;C6,235000,126,73,1.0,0.579,271.785,33926,2026-11-23T06:16:04+00:00,,roster:nijisanji
-UCw-kTlPnZYSHhlGMFJ17Znw,雲母たまこ / Kirara Tamako【にじさんじ】,@kiraratamako,PENDING,MEASURED,,C5;C6,226000,115,91,1.0,0.791,333.822,32819,2026-11-21T08:16:23+00:00,,roster:nijisanji
-UCHX7YpFG8rVwhsHCx34xt7w,雪城眞尋/Yukishiro Mahiro【にじさんじ所属】,@yukishiromahiro,PENDING,MEASURED,,C5;C6,213000,90,49,1.0,0.544,170.658,10624,2026-11-23T09:03:44+00:00,,roster:nijisanji
-UCebT4Aq-3XWb5je1S1FvR_A,東堂コハク/ Todo Kohaku [にじさんじ],@todokohaku,PENDING,MEASURED,,C5;C6,210000,24,18,1.0,0.75,38.719,8954.0,2026-11-07T08:48:21+00:00,,roster:nijisanji
-UCvzVB-EYuHFXHZrObB8a_Og,矢車りね / Rine Yaguruma【にじさんじ】,@yagurumarine,PENDING,MEASURED,,C5;C6,210000,31,18,1.0,0.581,49.822,22827.0,2026-11-15T08:31:03+00:00,,roster:nijisanji
-UC_82HBGtvwN1hcGeOGHzUBQ,空星きらめ/Sorahoshi Kirame【にじさんじ】,@sorahoshikirame,PENDING,MEASURED,,C5;C6,208000,93,69,1.0,0.742,270.945,10954,2026-11-23T13:33:34+00:00,,roster:nijisanji
-UCtAvQ5U0aXyKwm2i4GqFgJg,春崎エアル,@harusakiair,PENDING,MEASURED,,C5;C6,203000,72,66,1.0,0.917,266.609,16032.5,2026-11-20T10:02:08+00:00,,roster:nijisanji
-UCzHiiP2r1zyTr8A1-6HtQtw,山田龍一郎 / Yamada Ryuichiro【にじさんじ】,@yamadaryuichiro,PENDING,MEASURED,,C5;C6,195000,85,61,1.0,0.718,229.154,58754,2026-11-21T05:01:25+00:00,,roster:nijisanji
-UCmUjjW5zF1MMOhYUwwwQv9Q,宇志海いちご,@ushimiichigo,PENDING,MEASURED,,C5;C6,190000,17,15,1.0,0.882,73.429,32375,2026-10-25T04:46:07+00:00,,roster:nijisanji
-UCUtKkGKef8BYMs3h-3zQm9A,Suha Channel 【NIJISANJI】,@minsuha,PENDING,MEASURED,,C5;C6,186000,76,53,0.882,0.697,240.402,7616,2026-11-21T15:30:42+00:00,,roster:nijisanji
-UC_4QF0dL-9XI9VajsNkMtmQ,Rei7【にじさんじ】,@rei7_y4t4,PENDING,MEASURED,,C5;C6,186000,171,129,1.0,0.754,696.162,71196,2026-11-21T08:41:03+00:00,,roster:nijisanji
-UCnbJ8LTbHrsRgqkxwJXCU8w,立伝都々 / Tachitsute Toto【にじさんじ】,@tachitsutetoto,PENDING,MEASURED,,C5;C6,186000,106,95,1.0,0.896,376.806,38911,2026-11-22T11:02:43+00:00,,roster:nijisanji
-UCiBBDZ-ndtBgE4xKbswlgXQ,五木左京 / Itsuki Sakyo【にじさんじ】,@itsukisakyo,PENDING,MEASURED,,C5;C6,167000,115,87,1.0,0.757,278.814,19285,2026-11-21T10:59:57+00:00,,roster:nijisanji
-UCeK9HFcRZoTrvqcUCtccMoQ,渋谷ハジメのはじめ支部,@shibuyahajime,PENDING,MEASURED,,C5;C6,161000,119,113,1.0,0.95,489.712,3935,2026-11-23T12:25:31+00:00,,roster:nijisanji
-UCyJOgJhgfoVRpFjsBCUmuvg,梢桃音 / Kozue Mone【にじさんじ】,@kozuemone,PENDING,MEASURED,,C5;C6,161000,150,90,1.0,0.6,323.444,24162.5,2026-11-22T03:01:34+00:00,,roster:nijisanji
-UCaAu0DXNSPXCZPg6iHVwRVw,猫屋敷美紅 / Nekoyashiki Miku【にじさんじ】,@nekoyashikimiku,PENDING,MEASURED,,C5;C6,158000,285,93,1.0,0.326,322.526,33608,2026-11-19T00:09:55+00:00,,roster:nijisanji
-UCGLS7BOgNa6c03r7VYacblw,水面まどか / Minamo Madoka 【にじさんじ】,@minamomadoka,PENDING,MEASURED,,C5;C6,149000,132,82,1.0,0.621,302.572,29474.5,2026-11-21T11:01:57+00:00,,roster:nijisanji
-UCRV9d6YCYIMUszK-83TwxVA,轟京子/kyoko todoroki【にじさんじ】,@todorokikyoko,PENDING,MEASURED,,C5;C6,148000,59,52,1.0,0.881,173.255,5977.5,2026-11-23T13:01:53+00:00,,roster:nijisanji
-UCam_xf14FPFsRshFTj4wkHw,白砂あやね / Shirasa Ayane【にじさんじ】,@shirasaayane,PENDING,MEASURED,,C5;C6,145000,119,81,1.0,0.681,340.093,31918,2026-11-18T13:00:31+00:00,,roster:nijisanji
-UCIq2HwA2iBOso7ar4VuU-TA,蝸堂みかる / Kadou Mikaru【にじさんじ】,@kadoumikaru,PENDING,MEASURED,,C5;C6,139000,150,90,1.0,0.6,390.074,38282.0,2026-11-22T04:30:22+00:00,,roster:nijisanji
-UCrhhJPNsOqzNIkUfTABoSpg,ハユン / HaYun【にじさんじ】,@hayun,PENDING,MEASURED,,C5;C6,138000,94,43,1.0,0.457,135.707,2682,2026-08-16T10:05:03+00:00,,roster:nijisanji
-UCcswLVd6KGBf5mIdzeO83bA,花籠つばさ / Hanakago Tsubasa 【にじさんじ】,@hanakagotsubasa,PENDING,MEASURED,,C5;C6,136000,143,125,1.0,0.874,519.525,15858,2026-11-23T10:06:33+00:00,,roster:nijisanji
-UC9HYkiQZ1_b3J_F8gc12eaA,塚原大地 / Tsukahara Daichi【にじさんじ】,@tsukaharadaichi_y4t4,PENDING,MEASURED,,C5;C6,126000,126,110,1.0,0.873,513.817,27739.0,2026-11-23T09:56:15+00:00,,roster:nijisanji
-UC5Qv2tPOI38OcnqOdUKkn7Q,千凛あゆむ / Senri Ayumu【にじさんじ】,@senriayumu_y4t4,PENDING,MEASURED,,C5;C6,125000,228,199,1.0,0.873,892.287,29793,2026-11-23T04:04:27+00:00,,roster:nijisanji
-UCClwIqTUn5LDpFucHyaAhHg,イ・ロハ / LeeRoha【にじさんじ】,@leeroha,PENDING,MEASURED,,C5;C6,122000,83,31,1.0,0.373,100.413,7280,2026-11-15T10:04:44+00:00,,roster:nijisanji
-UCrRdBPzK4sj-MMvYOhHRvHg,十河ののは / Togawa Nonoha【にじさんじ】,@togawanonoha,PENDING,MEASURED,,C5;C6,120000,103,63,1.0,0.612,199.014,27643,2026-11-23T12:31:14+00:00,,roster:nijisanji
-UCo96eJdTpPOrxHFztYajbtg,篠宮ゆの / Shinomiya Yuno 【 にじさんじ 】,@shinomiyayuno,PENDING,MEASURED,,C5;C6,116000,96,65,1.0,0.677,297.781,12222,2026-11-22T04:06:31+00:00,,roster:nijisanji
-UCIxiVz8JLYTMXexmLh92S6A,ぷりん・らら・もーど / Purin･Lala･Mode【にじさんじ】,@purinlalamode,PENDING,MEASURED,,C5;C6,115000,95,75,1.0,0.789,258.111,17284,2026-11-21T08:17:54+00:00,,roster:nijisanji
-UCsxs_R8xnsQN4t-F_3qQ8PQ,レヨン【にじさんじ】,@rayon_y4t4,PENDING,MEASURED,,C5;C6,108000,93,81,1.0,0.871,330.812,21307,2026-11-23T09:57:26+00:00,,roster:nijisanji
-UCBjcx01rZwPDuUPzWLTsZVA,夜牛詩乃 / Yagyu Shino【にじさんじ】,@yagyushino,PENDING,MEASURED,,C5;C6,98000,134,88,1.0,0.657,401.211,29409.0,2026-11-22T09:15:27+00:00,,roster:nijisanji
-UCGGIGlgxXoVu1ZzbQ2XBxqQ,小々波いるか / Kokonami Iruka【にじさんじ】,@kokonamiiruka_y4t4,PENDING,MEASURED,,C5;C6,96200,142,104,1.0,0.732,593.177,26382.5,2026-11-21T09:01:38+00:00,,roster:nijisanji
-UCa1HO5wU6csVDePt9EPYqmA,ぽめろ・ぱんち / Pomelo Punch 【にじさんじ】,@pomelopunch,PENDING,MEASURED,,C5;C6,95700,97,81,1.0,0.835,315.901,28994,2026-11-20T09:03:14+00:00,,roster:nijisanji
-UCzcuYIyP-1YcXC96t9J5yWQ,九里詠太 / Kuri Eita【にじさんじ】,@kurieita_y4t4,PENDING,MEASURED,,C5;C6,78900,127,114,1.0,0.898,615.358,15240.5,2026-11-22T14:02:33+00:00,,roster:nijisanji
-UClS6k3w1sPwlVFqK3-yID5A,ハリ / Ryu Hari 【にじさんじ】,@ryuhari,PENDING,MEASURED,,C5;C6,45200,75,55,0.907,0.733,118.968,1435,2026-11-15T14:01:12+00:00,,roster:nijisanji
