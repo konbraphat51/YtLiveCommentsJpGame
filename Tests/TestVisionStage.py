@@ -121,3 +121,27 @@ def test_candidates_hold_card_title_games_usual_games_and_padding(tmp_path: Path
     assert len(ids) == 8 == len(set(ids)) and {"yt:UCtarget", "g:title", "yt:UCusual0", "yt:UCusual1"} <= set(ids)
     assert next(c.title for c in candidates if c.game_id == "yt:UCtarget") == "対象ゲーム"
     assert builder.build(target) == candidates
+
+
+class CrashingClassifier(FakeClassifier):
+    """Records the spending seen at send time, then fails like a lost connection."""
+
+    def __init__(self, vision: list[VisionRepository]) -> None:
+        super().__init__()
+        self.vision = vision
+        self.spend_at_send = -1.0
+
+    def submit_batch(self, requests: list[VisionRequest]) -> str:
+        self.spend_at_send = self.vision[0].get_total_spend()
+        raise ConnectionError("network down")
+
+
+def test_batch_cost_is_reserved_before_sending_and_released_if_sending_fails(tmp_path: Path) -> None:
+    holder: list[VisionRepository] = []
+    classifier = CrashingClassifier(holder)
+    stage, vision, _ = build_stage(tmp_path, classifier)
+    holder.append(vision)
+    with pytest.raises(ConnectionError):
+        stage.submit(5, is_sync=False)
+    assert classifier.spend_at_send > 0
+    assert vision.get_total_spend() == pytest.approx(0)

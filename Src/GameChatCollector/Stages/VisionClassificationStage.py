@@ -138,10 +138,15 @@ class VisionClassificationStage:
         batches = 0
         for start in range(0, len(requests), MAX_REQUESTS_PER_BATCH):
             chunk = requests[start : start + MAX_REQUESTS_PER_BATCH]
-            batch_id = self._classifier.submit_batch(chunk)
             estimate = self._costs.estimate(len(chunk), True)
-            self._vision.add_batch(batch_id, self._model, PROMPT_VERSION, estimate, to_spend_day(now), now, [(r.video_id, r.offset_ms, r.candidates) for r in chunk])
+            # reserve before sending: a crash between sending and recording then over-counts spending instead of hiding it
             self._costs.record(estimate, to_spend_day(now))
+            try:
+                batch_id = self._classifier.submit_batch(chunk)
+            except Exception:
+                self._costs.record(-estimate, to_spend_day(now))
+                raise
+            self._vision.add_batch(batch_id, self._model, PROMPT_VERSION, estimate, to_spend_day(now), now, [(r.video_id, r.offset_ms, r.candidates) for r in chunk])
             batches += 1
         return batches
 
