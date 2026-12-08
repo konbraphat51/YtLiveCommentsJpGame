@@ -112,3 +112,10 @@ uv run ruff check Src Tests
 ```bash
 uv run black Src Tests
 ```
+
+## License and Publication
+
+- Source code: MIT ([LICENSE](LICENSE)).
+- Datasets made by `collector export`: CC BY-SA 4.0 (the license of Wikipedia text). Each export writes `LICENSE.md` and records `license` in `MANIFEST.json`.
+- Commenters are pseudonymized (`author_key`); broadcasting channels are disclosed by ID and title. Authors of chat messages keep their rights in them, and use must follow the YouTube Terms of Service.
+- Datasets are published from this GitHub repository as release assets (they are too large for git); see [Docs/DatasetRelease.md](Docs/DatasetRelease.md).

@@ -112,3 +112,10 @@ uv run ruff check Src Tests
 ```bash
 uv run black Src Tests
 ```
+
+## ライセンスと公開
+
+- ソースコード: MIT([LICENSE](LICENSE))。
+- `collector export` で作るデータセット: CC BY-SA 4.0(Wikipedia の本文と同じライセンス)。書き出すたびに `LICENSE.md` を作り、`MANIFEST.json` の `license` に記録します。
+- コメントの投稿者は仮名化します(`author_key`)。配信したチャンネルは ID と名前を開示します。チャットの本文の権利は投稿者に残り、利用には YouTube の利用規約も適用されます。
+- データセットは git に入れるには大きすぎるので、この GitHub リポジトリのリリースの添付ファイルとして公開します。手順は [Docs/DatasetRelease.ja.md](Docs/DatasetRelease.ja.md) にあります。
