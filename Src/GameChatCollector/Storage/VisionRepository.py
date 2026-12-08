@@ -126,6 +126,16 @@ class VisionRepository:
         rows = self._connection.execute("SELECT * FROM vision_requests WHERE batch_id = ?", (batch_id,))
         return {f"{r['video_id']}|{r['offset_ms']}": tuple(VisionCandidate(g, t) for g, t in json.loads(r["candidates"])) for r in rows}
 
+    def count_unjudged_frames(self, model: str, prompt_version: str) -> int:
+        """Returns extracted frames that have no judgment for a model and prompt version and are not in an open batch."""
+        row = self._connection.execute(
+            """SELECT COUNT(*) AS n FROM frames f WHERE f.status = 'OK'
+            AND NOT EXISTS (SELECT 1 FROM vision_judgments j WHERE j.video_id = f.video_id AND j.offset_ms = f.offset_ms AND j.model = ? AND j.prompt_version = ?)
+            AND NOT EXISTS (SELECT 1 FROM vision_requests r JOIN vision_batches b ON b.batch_id = r.batch_id WHERE r.video_id = f.video_id AND r.offset_ms = f.offset_ms AND b.status = ?)""",
+            (model, prompt_version, OPEN_STATUS),
+        ).fetchone()
+        return int(row["n"])
+
     def list_pending_offsets(self, video_id: str) -> set[int]:
         """Returns the offsets of a video that sit in an open batch."""
         rows = self._connection.execute(

@@ -145,3 +145,18 @@ def test_batch_cost_is_reserved_before_sending_and_released_if_sending_fails(tmp
         stage.submit(5, is_sync=False)
     assert classifier.spend_at_send > 0
     assert vision.get_total_spend() == pytest.approx(0)
+
+
+def test_affordable_frames_subtract_the_frames_already_waiting(tmp_path: Path) -> None:
+    stage, vision, costs = build_stage(tmp_path, FakeClassifier(), daily=costs_for_frames(10))
+    # three extracted frames wait for a judgment, so 10 affordable frames leave room for 7 more
+    assert vision.count_unjudged_frames(MODEL, PROMPT_VERSION) == 3
+    assert stage.count_affordable_new_frames() == 7
+    stage.submit(5, is_sync=False)
+    assert vision.count_unjudged_frames(MODEL, PROMPT_VERSION) == 0
+
+
+def costs_for_frames(frames: int) -> float:
+    """Daily budget that pays for exactly this many batch frames (plus a hair for rounding)."""
+    costs = CostTracker(PriceTable.load(PRICES), VisionRepository(Path(":memory:")), MODEL, 1.0, 9.0)
+    return costs.estimate(frames, True) * 1.0001

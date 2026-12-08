@@ -121,8 +121,10 @@ def build_vision_stages(context: Context, stop_event: threading.Event, frame_vid
     vision = build_vision_stage(context)
 
     def collect_frames() -> StageOutcome:
-        report = frames.collect(frame_videos, stop_event.is_set)
-        return StageOutcome(f"videos={report.videos} frames={report.frames} failed={report.failed} throttled={report.is_throttled}")
+        # frames beyond what the vision budget can judge would only spend YouTube budget that chat could use
+        affordable = vision.count_affordable_new_frames()
+        report = frames.collect(frame_videos, stop_event.is_set, max_frames=affordable)
+        return StageOutcome(f"videos={report.videos} frames={report.frames} failed={report.failed} affordable={affordable} throttled={report.is_throttled}")
 
     def submit_vision() -> StageOutcome:
         report = vision.submit(vision_videos, is_sync=False)

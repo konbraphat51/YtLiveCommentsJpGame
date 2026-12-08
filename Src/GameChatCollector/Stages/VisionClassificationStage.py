@@ -64,6 +64,12 @@ class VisionClassificationStage:
         self._model = model
         self._clock = clock or (lambda: datetime.now(UTC))
 
+    def count_affordable_new_frames(self) -> int:
+        """Returns how many more frames the remaining budget can classify, after the frames already waiting for a judgment."""
+        per_frame = self._costs.estimate(1, True)
+        affordable = int(self._costs.remaining(self._clock()) / per_frame) if per_frame > 0 else 0
+        return max(affordable - self._vision.count_unjudged_frames(self._model, PROMPT_VERSION), 0)
+
     def submit(self, max_videos: int, is_sync: bool) -> SubmitReport:
         """Classifies the frames of up to max_videos videos, synchronously or as Batch API jobs; refuses what would exceed a budget."""
         report = SubmitReport()

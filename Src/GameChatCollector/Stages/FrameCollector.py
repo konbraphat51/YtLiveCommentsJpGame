@@ -44,8 +44,14 @@ class FrameCollector:
         self._youtube_budget = youtube_budget or YouTubeRequestBudget(None)
         self._clock = clock or (lambda: datetime.now(UTC))
 
-    def collect(self, max_videos: int, should_stop: Callable[[], bool] = lambda: False) -> FrameReport:
-        """Samples the missing frames of up to max_videos videos; a failed frame is recorded and not retried."""
+    def collect(self, max_videos: int, should_stop: Callable[[], bool] = lambda: False, max_frames: int | None = None) -> FrameReport:
+        """Samples the missing frames of up to max_videos videos; a failed frame is recorded and not retried.
+
+        Args:
+            max_videos: Videos to sample.
+            should_stop: Polled between videos.
+            max_frames: Frames that may be sampled in this run (None: no limit), so frames are not taken faster than vision can afford to judge them.
+        """
         report = FrameReport()
         for video in self._selector.list_eligible():
             if report.videos >= max_videos or should_stop():
@@ -53,6 +59,8 @@ class FrameCollector:
             missing = self._list_missing_offsets(video)
             if not missing:
                 continue
+            if max_frames is not None and report.frames + report.failed + len(missing) > max_frames:
+                break
             if not self._youtube_budget.try_spend(YouTubeRequestKind.FRAME_CLIP, len(missing)):
                 report.is_throttled = True
                 break

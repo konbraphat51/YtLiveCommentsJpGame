@@ -77,3 +77,14 @@ def test_no_chapters_policy_skips_videos_with_chapters(tmp_path: Path) -> None:
     collection.save_video(build_video("plain", 30))
     collector.collect(5)
     assert [c[0] for c in sampler.calls] == ["plain"]
+
+
+def test_frames_stop_at_what_vision_can_afford(tmp_path: Path) -> None:
+    sampler = FakeSampler()
+    collector, collection, _ = build_collector(tmp_path, sampler)
+    collection.save_video(build_video("a", 30))
+    collection.save_video(build_video("b", 30))
+    # each video needs 3 frames; 4 affordable frames fit only the first video
+    report = collector.collect(5, max_frames=4)
+    assert report.videos == 1 and report.frames == 3
+    assert collector.collect(5, max_frames=0).videos == 0
