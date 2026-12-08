@@ -66,6 +66,8 @@ uv run collector run
 
 To collect continuously (forward plus unbounded backfill, each stage pausing when its quota lane is used up), run the daemon. It logs one line per stage per cycle to `<DATA_DIR>/Logs/Daemon.log`; stop it with Ctrl+C. `Scripts/RegisterCollectorTask.ps1` registers it to start at Windows logon without a console window (`Scripts/UnregisterCollectorTask.ps1` removes it). While it runs, a tray icon shows its state: green = collecting, blue = waiting for the next cycle, orange = a stage is backing off (for example after a YouTube bot check), grey = stopped. Its menu opens the log or stops the daemon after the current stage; `Scripts/StopCollector.ps1` stops it from a shell. If the icon is hidden, drag it from the overflow area (^) onto the taskbar. Set `UI_LANGUAGE=ja` in `.env` for Japanese tray text.
 
+Requests to YouTube itself are capped per hour by `Config/YouTubeBudget.yaml` (raise `hourly_units` in small steps only while no bot check appears).
+
 Only broadcasts inside `Config/CollectionWindow.yaml` (currently 2025-12-01 to 2026-12-01, Japan dates) are collected, newest first. A draft quota-extension request is in [Docs/QuotaIncreaseRequest.md](Docs/QuotaIncreaseRequest.md).
 
 ```bash

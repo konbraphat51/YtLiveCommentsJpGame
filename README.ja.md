@@ -66,6 +66,8 @@ uv run collector run
 
 常時収集するには、デーモンを動かします。これから先の配信と、深さ無制限の過去分の遡りを集め、クォータのレーンを使い切ったステージは止まります。ステージごと・1 周ごとに 1 行を `<DATA_DIR>/Logs/Daemon.log` に記録し、Ctrl+C で止まります。`Scripts/RegisterCollectorTask.ps1` で、Windows のログオン時にコンソール画面なしで起動するよう登録できます(解除は `Scripts/UnregisterCollectorTask.ps1`)。動いている間は、タスクトレイのアイコンが状態を示します。緑は収集中、青は次のサイクルの待機中、橙はステージの一時停止中(YouTube のボット確認の後など)、灰は停止です。アイコンのメニューからログを開いたり、今のステージが終わったところで止めたりできます。シェルからは `Scripts/StopCollector.ps1` で止まります。アイコンが隠れているときは、隠れているインジケーター(^)からタスクバーへドラッグしてください。`.env` に `UI_LANGUAGE=ja` を設定すると、トレイの表示が日本語になります。
 
+YouTube 本体へのアクセスは、`Config/YouTubeBudget.yaml` で 1 時間あたりの上限を決めています(`hourly_units` は、ボット確認が出ない間だけ少しずつ上げてください)。
+
 収集するのは `Config/CollectionWindow.yaml` の期間(現在は日本の日付で 2025-12-01〜2026-12-01)の配信だけで、新しいものから順に集めます。クォータの増枠申請の下書きは [Docs/QuotaIncreaseRequest.ja.md](Docs/QuotaIncreaseRequest.ja.md) にあります。
 
 ```bash
