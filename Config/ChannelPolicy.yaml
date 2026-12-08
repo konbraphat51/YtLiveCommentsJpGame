@@ -1,5 +1,5 @@
 # Channel inclusion policy (Docs/ChannelPolicy.md). Any change here requires a new policy_version.
-policy_version: "1.0.0"
+policy_version: "1.1.0"
 
 # Salt for the reproducible pseudo-random order (hash(channel_id + salt)) and for sampling.
 hash_salt: "gcc-policy-1"
@@ -40,6 +40,10 @@ screening:
 
 # C6 automatic flags. A flagged candidate needs a human decision in Config/ChannelTypeReviews.csv.
 channel_type:
+  # 1.1.0: every candidate that passes the other criteria needs a logged review (false reproduces 1.0.0).
+  review_all: true
+  # Flag no_game_card when game_card_share is 0 over a C5 sample of at least this many streams.
+  no_game_card_min_sample: 3
   clip_keywords: ["切り抜き", "切抜き", "切り抜", "きりぬき", "clip", "clips", "非公式", "ファンチャンネル", "まとめ", "再アップ", "reupload"]
   official_keywords: ["公式", "official", "esports", "e-sports", "株式会社", "inc.", "ltd.", "corporation", "gaming team", "チャンネル運営"]
 

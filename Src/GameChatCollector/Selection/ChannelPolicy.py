@@ -42,12 +42,16 @@ class ScreeningSettings(BaseModel):
 
 
 class ChannelTypeSettings(BaseModel):
-    """Keyword lists that raise C6 flags for human review."""
+    """Keyword lists and review rules of C6 (channel type)."""
 
     model_config = ConfigDict(frozen=True)
 
     clip_keywords: tuple[str, ...]
     official_keywords: tuple[str, ...]
+    # Smallest C5 sample whose game_card_share of 0 raises the no_game_card flag
+    no_game_card_min_sample: int = Field(default=3, ge=1)
+    # True: every candidate that passes the other criteria needs a logged review
+    review_all: bool = False
 
 
 class SearchFrameSettings(BaseModel):

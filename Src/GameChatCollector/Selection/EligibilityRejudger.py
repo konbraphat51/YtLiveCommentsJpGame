@@ -28,7 +28,7 @@ class EligibilityRejudger:
 
     def rejudge(self, record: EligibilityRecord, metrics: ChannelMetrics) -> EligibilityRecord:
         """Judges the metrics of a MEASURED record, saves the updated record and returns it."""
-        results = [c.check(metrics, self._policy) for c in self._criteria] + [self._screener.check(ChannelSnapshot(**record.channel))]
+        results = [c.check(metrics, self._policy) for c in self._criteria] + [self._screener.check(ChannelSnapshot(**record.channel), metrics)]
         status, failed, pending = summarize_outcomes(results)
         criteria = {r.criterion_id: {"outcome": r.outcome.value, "value": r.value} for r in results}
         updated = replace(record, evaluated_at=self._clock().isoformat(), status=status, failed_criteria=failed, pending_criteria=pending, criteria=criteria, metrics=metrics.to_json_dict())

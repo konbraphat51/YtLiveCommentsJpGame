@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from GameChatCollector.Domain.Channel import ChannelSnapshot
+from GameChatCollector.Selection.ChannelMetrics import ChannelMetrics
 from GameChatCollector.Selection.ChannelPolicy import ChannelPolicy
 from GameChatCollector.Selection.EligibilityCriteria import CriterionOutcome, CriterionResult
 
@@ -47,7 +48,7 @@ class ChannelTypeReviewBook:
 
 
 class ChannelTypeScreener:
-    """C6: madeForKids fails automatically; keyword hits in the title need a human decision."""
+    """C6: madeForKids fails automatically; flags (and, with review_all, every candidate) need a human decision."""
 
     criterion_id = "C6"
 
@@ -61,8 +62,8 @@ class ChannelTypeScreener:
         self._policy = policy
         self._review_book = review_book
 
-    def find_flags(self, channel: ChannelSnapshot) -> list[str]:
-        """Returns the automatic flags raised for the channel."""
+    def find_flags(self, channel: ChannelSnapshot, metrics: ChannelMetrics | None = None) -> list[str]:
+        """Returns the automatic flags raised for the channel; no_game_card needs the measured C5 sample."""
         flags: list[str] = []
         if channel.is_made_for_kids:
             flags.append("made_for_kids")
@@ -70,17 +71,19 @@ class ChannelTypeScreener:
         surface = f"{channel.title} {channel.custom_url or ''}".casefold()
         flags += [f"clip:{k}" for k in self._policy.channel_type.clip_keywords if k.casefold() in surface]
         flags += [f"official:{k}" for k in self._policy.channel_type.official_keywords if k.casefold() in surface]
+        if metrics is not None and metrics.game_card_share == 0 and len(metrics.chat_replay_sample) >= self._policy.channel_type.no_game_card_min_sample:
+            flags.append("no_game_card")
         return flags
 
-    def check(self, channel: ChannelSnapshot) -> CriterionResult:
-        """Judges C6: a review decision wins; madeForKids fails; other flags stay PENDING; no flag passes."""
-        flags = self.find_flags(channel)
+    def check(self, channel: ChannelSnapshot, metrics: ChannelMetrics | None = None) -> CriterionResult:
+        """Judges C6: a review decision wins; madeForKids fails; flags (or review_all) stay PENDING; else passes."""
+        flags = self.find_flags(channel, metrics)
         value = ";".join(flags) if flags else None
         review = self._review_book.find(channel.channel_id)
         if review is not None:
             return CriterionResult(self.criterion_id, review.decision, value)
         if channel.is_made_for_kids:
             return CriterionResult(self.criterion_id, CriterionOutcome.FAIL, value)
-        if flags:
+        if flags or self._policy.channel_type.review_all:
             return CriterionResult(self.criterion_id, CriterionOutcome.PENDING, value)
         return CriterionResult(self.criterion_id, CriterionOutcome.PASS, value)
