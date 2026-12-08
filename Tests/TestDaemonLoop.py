@@ -117,3 +117,13 @@ def test_interval_is_waited_between_cycles(hours: float) -> None:
     time = FakeTime()
     build_loop(time, [DaemonStage("a", CountingStage().run)], max_hours=hours).run()
     assert time.now - START == timedelta(hours=hours)
+
+
+def test_wait_for_stop_returns_early_when_the_event_is_set() -> None:
+    from threading import Event
+
+    from GameChatCollector.DaemonCli import wait_for_stop
+
+    event = Event()
+    event.set()
+    assert wait_for_stop(event, 30) is True
