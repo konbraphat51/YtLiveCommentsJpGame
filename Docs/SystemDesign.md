@@ -2,7 +2,7 @@
 
 This document describes how the system collects YouTube Live chat from Japanese game streamers and links every comment to the game being played at that moment.
 
-- Status: Channel selection (section 4.2), Data API lanes (section 4.3) and the Phase 1 archive pipeline are implemented (section 17). Vision (section 5.4), live capture and `ApiScheduler` are still at the design stage.
+- Status: Channel selection (section 4.2), Data API lanes (section 4.3) and the Phase 1 archive pipeline are implemented (section 17). Vision (section 5.4) is implemented too. Live capture and `ApiScheduler` are still at the design stage.
 - Japanese version: [SystemDesign.ja.md](SystemDesign.ja.md)
 
 ## 1. Goal
@@ -943,7 +943,9 @@ Phase 1 (the archive MVP) is implemented. This section maps the design to the co
 | Attribution validation             | `Annotation/*.py`, `AnnotationCli.py`                                                                                  | `annotate sample`, `evaluate`                          |
 | Policy 1.1.0 support               | `Selection/CoverageEstimator.py`, `Selection/PolicyCarryOver.py`                                                       | `channels coverage`, `carry-over`, `import-candidates` |
 
-**Not built yet:** stages 6–7 (frames and vision), `LiveChatSource` (Phase 3), `ApiScheduler` with `api_work_items`, `CostTracker`, and `CollabSnowballCandidateSource`.
+**Not built yet:** `StoryboardFrameSampler`, `LiveChatSource` (Phase 3), `ApiScheduler` with `api_work_items`, `CostTracker`, and `CollabSnowballCandidateSource`.
+
+**Vision (stages 6–7).** `Vision/` (`BinPlanner`, `BinAggregator`, `CostTracker`, `FrameSampler`, `VideoSelector`, `VisionPrompt`, `OpenAiClient`, `VisionClassifier`, `CandidateBuilder`), `Stages/FrameCollector.py`, `Stages/VisionClassificationStage.py`, `Storage/VisionRepository.py`; CLI `collect frames`, `vision submit`, `vision poll` ([Vision.md](Vision.md)). Differences from section 5.4: one request per frame instead of per bin (the bin vote is the same); the default sampler downloads a 2 s clip with yt-dlp (`download_ranges`) because ffmpeg now gets 403 on direct URLs; frames live under `Data/Frames/`; the model is `gpt-5.4-mini` with image detail `low` and reasoning `none` (chosen by the comparison in ResearchNotes/20261207_Phase0Spike.md §5); a lifetime cap `VISION_TOTAL_BUDGET_USD` sits next to the daily cap, and spend is booked per UTC day. Unknown bins stay UNKNOWN gaps rather than being filled by the game card. `RESOLVER_VERSION` is 1.1.0.
 
 **Continuous collection.** `collector daemon` repeats discover (RSS) → backfill (lane L2, unbounded depth, `BackfillPriorityRule` order) → metadata → chat → normalize → attribute. `DaemonLoop` isolates stage errors, suspends a stage until the next Pacific quota reset when its lane is exhausted, backs off for 1 hour when watch pages are blocked, and supports `--max-hours` and a graceful stop. Chat replays download in worker threads; catalog writes stay on the calling thread. The catalog is opened with WAL and a 30 s busy timeout (`Storage/CatalogConnection.py`) so CLI commands can run while the daemon does. Logs: `Data/Logs/Daemon.log`. Windows autostart: `Scripts/RegisterCollectorTask.ps1`. This is the interim scheduling of section 4.3; `ApiScheduler` is still not built.
 

@@ -8,7 +8,7 @@
 
 ## ステータス
 
-チャンネル選定と、アーカイブ収集のパイプライン(Phase 1 の MVP)を実装済みです。具体的には、配信の発見(RSS と過去分の遡り)、メタデータとゲームカード、チャットリプレイの取得、正規化、チャプター・ゲームカード・タイトルによるゲームの紐づけ、版付きのデータセットの書き出し、検索の層、常時収集のデーモン、紐づけを検証する道具です。現在のチャンネル方針は 1.1.0 で、その 2026-11-24 のコホートは `Cohorts/Policy1.1.0_20261124/` にあります(方針 1.0.0 の 248 チャンネルのコホートは [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/) に残しています)。画像による区間分け(Phase 2)、ライブ取得(Phase 3)、API 作業の永続キュー(`ApiScheduler`)は、まだありません。
+チャンネル選定と、アーカイブ収集のパイプライン(Phase 1 の MVP)を実装済みです。具体的には、配信の発見(RSS と過去分の遡り)、メタデータとゲームカード、チャットリプレイの取得、正規化、チャプター・ゲームカード・タイトルによるゲームの紐づけ、版付きのデータセットの書き出し、検索の層、常時収集のデーモン、紐づけを検証する道具です。現在のチャンネル方針は 1.1.0 で、その 2026-11-24 のコホートは `Cohorts/Policy1.1.0_20261124/` にあります(方針 1.0.0 の 248 チャンネルのコホートは [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/) に残しています)。画像による区間分け(`gpt-5.4-mini` で静止画を判定。[Docs/Vision.ja.md](Docs/Vision.ja.md))は実装済みです。ライブ取得(Phase 3)、API 作業の永続キュー(`ApiScheduler`)は、まだありません。
 
 ## セットアップ(初回)
 
@@ -81,6 +81,22 @@ uv run collector query --dataset Dataset/v20261207 --game マイクラ --keyword
 ```
 
 同じフィルタは、Python からも `GameChatCollector.Query.DatasetQuery` で使えます。
+
+### 画像判定(静止画とゲームの判定)
+
+静止画(30 分ビンごとに 3 枚)から、ゲームと遊んだ時間を調べます。`collect frames`(yt-dlp と ffmpeg を使い、キーは不要)、`vision submit`(Batch API。少量なら `--sync`)、`vision poll`、`attribute --all` の順に実行します。`.env` に `OPENAI_API_KEY` が必要で、費用は `VISION_DAILY_BUDGET_USD` と `VISION_TOTAL_BUDGET_USD` で制限します。`collector daemon` は、キーがあるときだけこれらのステージを実行します。詳細は [Docs/Vision.ja.md](Docs/Vision.ja.md)。
+
+```bash
+uv run collector collect frames --max-videos 20
+```
+
+```bash
+uv run collector vision submit --max-videos 20
+```
+
+```bash
+uv run collector vision poll
+```
 
 ### 紐づけの検証
 

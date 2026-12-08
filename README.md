@@ -8,7 +8,7 @@ A data-collection pipeline that builds a dataset of YouTube Live chat from Japan
 
 ## Status
 
-Channel selection and the archive pipeline (Phase 1 MVP) are implemented: stream discovery (RSS and backfill), metadata and game cards, chat replay download, normalization, game attribution from chapters, game cards and titles, the versioned dataset export, the query layer, a continuous collector daemon and attribution-validation tooling. The current channel policy is 1.1.0; its 2026-11-24 cohort is in `Cohorts/Policy1.1.0_20261124/` (the 1.0.0 cohort of 248 channels stays in [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/)). Vision-based segmentation (Phase 2), live capture (Phase 3) and the persistent API work queue (`ApiScheduler`) are not built yet.
+Channel selection and the archive pipeline (Phase 1 MVP) are implemented: stream discovery (RSS and backfill), metadata and game cards, chat replay download, normalization, game attribution from chapters, game cards and titles, the versioned dataset export, the query layer, a continuous collector daemon and attribution-validation tooling. The current channel policy is 1.1.0; its 2026-11-24 cohort is in `Cohorts/Policy1.1.0_20261124/` (the 1.0.0 cohort of 248 channels stays in [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/)). Vision-based segmentation (frames classified by `gpt-5.4-mini`, see [Docs/Vision.md](Docs/Vision.md)) is implemented; live capture (Phase 3) and the persistent API work queue (`ApiScheduler`) are not built yet.
 
 ## Setup (first time)
 
@@ -81,6 +81,22 @@ uv run collector query --dataset Dataset/v20261207 --game マイクラ --keyword
 ```
 
 The same filters are available in Python through `GameChatCollector.Query.DatasetQuery`.
+
+### Vision (frames and game classification)
+
+Streams get their game and play time from sampled frames (3 per 30-minute bin): `collect frames` (yt-dlp and ffmpeg, no key), then `vision submit` (Batch API; `--sync` for small runs) and `vision poll`, then `attribute --all`. This needs `OPENAI_API_KEY` in `.env`; spending is capped by `VISION_DAILY_BUDGET_USD` and `VISION_TOTAL_BUDGET_USD`. `collector daemon` runs these stages only when the key is set. Details: [Docs/Vision.md](Docs/Vision.md).
+
+```bash
+uv run collector collect frames --max-videos 20
+```
+
+```bash
+uv run collector vision submit --max-videos 20
+```
+
+```bash
+uv run collector vision poll
+```
 
 ### Validating attribution
 

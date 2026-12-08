@@ -2,7 +2,7 @@
 
 この文書は、日本のゲーム配信者のYouTube Liveチャットを収集し、各コメントをその時点でプレイ中のゲームに紐づける仕組みを説明します。
 
-- ステータス: チャンネル選定(4.2節)、Data API のレーン(4.3節)、Phase 1 のアーカイブ収集パイプラインは実装済み(17節)。画像判定(5.4節)、ライブ収集、`ApiScheduler` は設計段階
+- ステータス: チャンネル選定(4.2節)、Data API のレーン(4.3節)、Phase 1 のアーカイブ収集パイプラインは実装済み(17節)。画像判定(5.4節)も実装済み。ライブ収集と `ApiScheduler` は設計段階
 - 英語版(正): [SystemDesign.md](SystemDesign.md)。ER図・クラス図・シーケンス図は英語版にあります。
 
 ## 1. 目的
@@ -470,7 +470,9 @@ Phase 1(アーカイブ収集の MVP)は実装済みです。この節では、�
 | 紐づけの検証                       | `Annotation/*.py`、`AnnotationCli.py`                                                                                  | `annotate sample`、`evaluate`                          |
 | 方針 1.1.0 の対応                  | `Selection/CoverageEstimator.py`、`Selection/PolicyCarryOver.py`                                                       | `channels coverage`、`carry-over`、`import-candidates` |
 
-**まだないもの:** ステージ 6〜7(静止画と画像判定)、`LiveChatSource`(Phase 3)、`api_work_items` を使う `ApiScheduler`、`CostTracker`、`CollabSnowballCandidateSource`。
+**まだないもの:** `StoryboardFrameSampler`、`LiveChatSource`(Phase 3)、`api_work_items` を使う `ApiScheduler`、`CostTracker`、`CollabSnowballCandidateSource`。
+
+**画像判定(ステージ 6〜7)。** `Vision/`(`BinPlanner`、`BinAggregator`、`CostTracker`、`FrameSampler`、`VideoSelector`、`VisionPrompt`、`OpenAiClient`、`VisionClassifier`、`CandidateBuilder`)、`Stages/FrameCollector.py`、`Stages/VisionClassificationStage.py`、`Storage/VisionRepository.py`。CLI は `collect frames`、`vision submit`、`vision poll` です([Vision.ja.md](Vision.ja.md))。5.4 節との違い: ビンごとではなく静止画ごとに 1 回呼び出す(ビンの多数決は同じ)。ffmpeg が URL の直接指定で 403 になるので、既定の取得方法は yt-dlp で 2 秒のクリップを取る(`download_ranges`)。静止画は `Data/Frames/` に置く。モデルは `gpt-5.4-mini`、画像の detail は `low`、推論は `none`(ResearchNotes/20261207_Phase0Spike.md の 5 節の比較で決定)。1 日の上限に加えて、通算の上限 `VISION_TOTAL_BUDGET_USD` を設け、費用は UTC の日ごとに記録する。判定できないビンは、ゲームカードで埋めずに UNKNOWN のまま残す。`RESOLVER_VERSION` は 1.1.0。
 
 **常時収集。** `collector daemon` は、discover(RSS)→ backfill(L2 レーン、深さ無制限、`BackfillPriorityRule` の順)→ metadata → chat → normalize → attribute を繰り返します。`DaemonLoop` はステージの失敗を切り離し、レーンを使い切ったステージは次の太平洋時間のクォータのリセットまで止め、視聴ページがブロックされたら 1 時間待ちます。`--max-hours` と穏やかな停止にも対応します。チャットリプレイは作業スレッドでダウンロードし、カタログへの書き込みは呼び出し元のスレッドだけで行います。カタログは WAL と 30 秒の待ち時間で開く(`Storage/CatalogConnection.py`)ので、デーモンの実行中も CLI を使えます。ログは `Data/Logs/Daemon.log`、Windows での自動起動は `Scripts/RegisterCollectorTask.ps1` です。これは 4.3 節の暫定のスケジューリングで、`ApiScheduler` はまだありません。
 
