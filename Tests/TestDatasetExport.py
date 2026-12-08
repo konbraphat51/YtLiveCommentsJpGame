@@ -71,7 +71,8 @@ def test_export_writes_fact_dimensions_and_manifest(dataset: Path) -> None:
     assert by_id["m1"]["year_month"] == "2026-11" and by_id["m1"]["channel_id"] == "UCstreamer"
     manifest = json.loads((dataset / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["row_counts"]["messages"] == 6 and manifest["cohort_size"] == 1 and manifest["alias_dictionary_hash"] == "abc"
-    assert (dataset / "DATASHEET.md").exists()
+    assert manifest["license"] == "CC-BY-SA-4.0" and "CC BY-SA 4.0" in (dataset / "LICENSE.md").read_text(encoding="utf-8")
+    assert '"CC-BY-SA-4.0"' in (dataset / "DATASHEET.md").read_text(encoding="utf-8")
 
 
 def test_query_filters_combine_across_axes(dataset: Path, tmp_path: Path) -> None:
