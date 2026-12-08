@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from GameChatCollector.Operations.DaemonLoop import DaemonLoop, DaemonStage, StageOutcome
+from GameChatCollector.Operations.DaemonLoop import DaemonLoop, DaemonPhase, DaemonStage, DaemonStatus, StageOutcome
 
 START = datetime(2026, 12, 8, 12, tzinfo=UTC)
 
@@ -127,3 +127,20 @@ def test_wait_for_stop_returns_early_when_the_event_is_set() -> None:
     event = Event()
     event.set()
     assert wait_for_stop(event, 30) is True
+
+
+def test_observer_sees_running_waiting_blocked_and_stopped() -> None:
+    statuses: list[DaemonStatus] = []
+    stages = [DaemonStage("chat", lambda: StageOutcome("ok")), DaemonStage("metadata", lambda: StageOutcome("blocked", is_blocked=True))]
+    loop = DaemonLoop(stages, 0, lambda seconds: True, observer=statuses.append, clock=lambda: START)
+    loop.run()
+    assert [(s.phase, s.stage) for s in statuses] == [(DaemonPhase.RUNNING, "chat"), (DaemonPhase.RUNNING, "metadata"), (DaemonPhase.WAITING, None), (DaemonPhase.STOPPED, None)]
+    assert statuses[2].blocked_stages == ("metadata",)
+
+
+def test_a_failing_observer_never_stops_collection() -> None:
+    def explode(status: DaemonStatus) -> None:
+        raise RuntimeError("tray gone")
+
+    loop = DaemonLoop([DaemonStage("chat", lambda: StageOutcome("ok"))], 0, lambda seconds: True, observer=explode, clock=lambda: START)
+    assert loop.run() == 1

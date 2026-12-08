@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     vision_run_policy: RunPolicy = Field(default=RunPolicy.ALWAYS, validation_alias=AliasChoices("VISION_RUN_POLICY"))
     vision_daily_budget_usd: float = Field(default=1.0, ge=0, validation_alias=AliasChoices("VISION_DAILY_BUDGET_USD"))
     vision_total_budget_usd: float = Field(default=9.0, ge=0, validation_alias=AliasChoices("VISION_TOTAL_BUDGET_USD"))
+    # "en", "ja" or "auto" (follow the system locale)
+    ui_language: str = Field(default="auto", validation_alias=AliasChoices("UI_LANGUAGE"))
 
     @property
     def catalog_path(self) -> Path:

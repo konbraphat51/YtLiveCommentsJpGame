@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import signal
+import sys
 import threading
 import time
 from datetime import UTC, datetime
@@ -26,6 +27,8 @@ from GameChatCollector.Stages.ChatNormalizer import ChatNormalizer
 from GameChatCollector.Stages.MetadataCollector import MetadataCollector
 from GameChatCollector.Text.AuthorPseudonymizer import AuthorPseudonymizer
 from GameChatCollector.Text.TextFeatureExtractor import TextFeatureExtractor
+from GameChatCollector.Ui.TrayIndicator import TrayIndicator
+from GameChatCollector.Ui.UiText import UiText
 from GameChatCollector.VisionWiring import build_frame_collector, build_vision_stage
 
 # History depth that no channel reaches: backfill in daemon mode is bounded only by quota and by YouTube's own history
@@ -43,11 +46,13 @@ def wait_for_stop(stop_event: threading.Event, seconds: float) -> bool:
     return stop_event.is_set()
 
 
-def configure_logging(log_dir: Path) -> None:
-    """Logs to the console and to a rotating file Daemon.log under log_dir."""
-    log_dir.mkdir(parents=True, exist_ok=True)
+def configure_logging(log_path: Path) -> None:
+    """Logs to a rotating file at log_path, and to the console when there is one (not under uvw)."""
+    log_path.parent.mkdir(parents=True, exist_ok=True)
     formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
-    handlers: list[logging.Handler] = [logging.StreamHandler(), RotatingFileHandler(log_dir / "Daemon.log", maxBytes=LOG_BYTES, backupCount=LOG_BACKUPS, encoding="utf-8")]
+    handlers: list[logging.Handler] = [RotatingFileHandler(log_path, maxBytes=LOG_BYTES, backupCount=LOG_BACKUPS, encoding="utf-8")]
+    if sys.stderr is not None:
+        handlers.append(logging.StreamHandler())
     for handler in handlers:
         handler.setFormatter(formatter)
         LOGGER.addHandler(handler)
@@ -131,12 +136,23 @@ def run_daemon(
     frame_videos: Annotated[int, typer.Option(help="Videos whose frames are extracted per cycle (only with OPENAI_API_KEY).")] = 5,
     vision_videos: Annotated[int, typer.Option(help="Videos submitted to the vision Batch API per cycle (only with OPENAI_API_KEY).")] = 20,
     max_hours: Annotated[float | None, typer.Option(help="Stop after this many hours (default: run until Ctrl+C).")] = None,
+    tray: Annotated[bool, typer.Option(help="Show a system-tray icon with the collection state and a Stop item.")] = True,
 ) -> None:
-    """Runs discover, backfill, metadata, chat, normalize, (frames and vision if OPENAI_API_KEY is set) and attribute in cycles until Ctrl+C or --max-hours."""
+    """Runs discover, backfill, metadata, chat, normalize, (frames and vision if OPENAI_API_KEY is set) and attribute in cycles until Ctrl+C, the tray Stop item or --max-hours."""
     context = Context()
-    configure_logging(context.settings.data_dir / "Logs")
+    log_path = context.settings.data_dir / "Logs" / "Daemon.log"
+    configure_logging(log_path)
     stop_event = threading.Event()
-    loop = DaemonLoop(build_stages(context, stop_event, chat_workers, chat_videos, backfill_channels, frame_videos, vision_videos), interval_seconds, lambda seconds: wait_for_stop(stop_event, seconds), max_hours)
+    indicator = start_tray(context, log_path, stop_event) if tray else None
+    observer = indicator.update if indicator else None
+    loop = DaemonLoop(build_stages(context, stop_event, chat_workers, chat_videos, backfill_channels, frame_videos, vision_videos), interval_seconds, lambda seconds: wait_for_stop(stop_event, seconds), max_hours, observer=observer)
+
+    def forward_stop() -> None:
+        """Passes a stop from the tray to the loop, so it also ends between stages, not only while waiting."""
+        stop_event.wait()
+        loop.request_stop()
+
+    threading.Thread(target=forward_stop, daemon=True).start()
 
     def request_stop(signal_number: int, frame: FrameType | None) -> None:
         """Finishes the current stage, then exits; a second Ctrl+C aborts immediately."""
@@ -146,7 +162,27 @@ def run_daemon(
         signal.signal(signal.SIGINT, signal.SIG_DFL)
 
     signal.signal(signal.SIGINT, request_stop)
-    loop.run()
+    try:
+        loop.run()
+    finally:
+        if indicator is not None:
+            indicator.close()
+
+
+def start_tray(context: Context, log_path: Path, stop_event: threading.Event) -> TrayIndicator | None:
+    """Shows the tray icon; returns None (and logs why) where no tray is available."""
+
+    def stop_from_tray() -> None:
+        LOGGER.info("stop requested from the tray; finishing the current stage")
+        stop_event.set()
+
+    try:
+        indicator = TrayIndicator(UiText(context.settings.ui_language), log_path, stop_from_tray)
+        indicator.start()
+    except Exception:
+        LOGGER.exception("tray icon unavailable; continuing without it")
+        return None
+    return indicator
 
 
 def register_daemon_command(app: typer.Typer) -> None:

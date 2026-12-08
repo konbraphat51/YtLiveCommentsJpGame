@@ -19,6 +19,8 @@ dependencies = [
   "tzdata>=2026.6",
   "yt-dlp[default]>=2026.12.6",
   "deno>=2.0",
+  "pystray>=0.19.5",
+  "pillow>=13.0.0",
 ]
 
 [project.scripts]
@@ -54,8 +56,8 @@ packages = ["GameChatCollector"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-# yt-dlp ships no type information; sudachipy ships stubs without a py.typed marker
-module = ["yt_dlp", "yt_dlp.*", "sudachipy", "sudachipy.*"]
+# yt-dlp and pystray ship no type information; sudachipy ships stubs without a py.typed marker
+module = ["yt_dlp", "yt_dlp.*", "sudachipy", "sudachipy.*", "pystray", "pystray.*"]
 ignore_missing_imports = true
 
 [tool.black]
