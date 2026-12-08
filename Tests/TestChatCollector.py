@@ -50,3 +50,26 @@ def test_chat_is_archived_and_failures_are_given_up_after_the_limit(tmp_path: Pa
     assert second.unavailable == 1
     bad = collection.get_video("bad1")
     assert bad is not None and bad.state is VideoState.UNAVAILABLE
+
+
+def test_parallel_downloads_commit_every_video(tmp_path: Path) -> None:
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    for index in range(5):
+        add_ended(collection, f"v{index}", True, hours=index + 1)
+    collector = ChatCollector(collection, FakeChatSource(), RawStore(tmp_path / "Raw"), clock=lambda: NOW)
+
+    report = collector.collect(max_videos=10, workers=3)
+
+    assert report.fetched == 5
+    assert all((v := collection.get_video(f"v{i}")) is not None and v.state is VideoState.CHAT_FETCHED for i in range(5))
+
+
+def test_stop_request_cancels_downloads_that_have_not_started(tmp_path: Path) -> None:
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    for index in range(6):
+        add_ended(collection, f"v{index}", True, hours=index + 1)
+    collector = ChatCollector(collection, FakeChatSource(), RawStore(tmp_path / "Raw"), clock=lambda: NOW)
+
+    report = collector.collect(max_videos=10, workers=1, should_stop=lambda: True)
+
+    assert report.fetched < 6

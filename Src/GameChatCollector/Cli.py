@@ -11,6 +11,7 @@ import typer
 from GameChatCollector.AnnotationCli import register_annotation_commands
 from GameChatCollector.CliContext import Context
 from GameChatCollector.CollectionCli import register_collection_commands
+from GameChatCollector.DaemonCli import register_daemon_command
 from GameChatCollector.Operations.PriorityRules import DiscoveryPriorityRule, EligibilityPriorityRule
 from GameChatCollector.Operations.QuotaBudget import to_quota_day
 from GameChatCollector.Operations.QuotaSettings import Lane
@@ -28,6 +29,7 @@ channels_app = typer.Typer(help="Channel selection (Docs/ChannelPolicy.md).", no
 app.add_typer(channels_app, name="channels")
 register_collection_commands(app)
 register_annotation_commands(app)
+register_daemon_command(app)
 
 ReferenceOption = Annotated[str, typer.Option(help="Reference date YYYY-MM-DD (end of the observation window).")]
 ProfileOption = Annotated[str | None, typer.Option(help="Quota lane profile in Config/ApiQuota.yaml (default: active_profile).")]
