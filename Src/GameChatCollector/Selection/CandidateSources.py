@@ -74,18 +74,25 @@ class SearchPointPlan:
 
 
 class CsvCandidateSource:
-    """Curated candidate list (Config/ChannelCandidates.csv: channel_id, source_label, note)."""
+    """Curated candidate list: `channel_id,source[,note]` rows (the source is stored as is, e.g. `roster:hololive`), or legacy `channel_id,source_label[,note]` rows stored as `csv:<label>`."""
 
     def __init__(self, path: Path) -> None:
         """Creates a source reading the CSV at path."""
         self._path = path
 
     def discover(self) -> list[ChannelCandidate]:
-        """Returns the candidates listed in the CSV; source names are prefixed with csv:."""
+        """Returns the candidates listed in the CSV."""
         if not self._path.exists():
             return []
-        with self._path.open(encoding="utf-8", newline="") as file:
-            return [ChannelCandidate(row["channel_id"], f"csv:{row['source_label']}", (row.get("note") or "",)) for row in csv.DictReader(file)]
+        with self._path.open(encoding="utf-8-sig", newline="") as file:
+            return [ChannelCandidate(row["channel_id"].strip(), self._resolve_source(row), (row.get("note") or "",)) for row in csv.DictReader(file) if (row.get("channel_id") or "").strip()]
+
+    @staticmethod
+    def _resolve_source(row: dict[str, str]) -> str:
+        """Uses the `source` column verbatim; otherwise prefixes `source_label` with csv:."""
+        source = (row.get("source") or "").strip()
+        return source or f"csv:{row['source_label'].strip()}"
 
 
 SEARCH_SOURCE = "search"
+ROSTER_SOURCE_PREFIX = "roster:"
