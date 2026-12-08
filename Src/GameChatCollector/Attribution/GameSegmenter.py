@@ -7,12 +7,12 @@ from GameChatCollector.Domain.Attribution import AttributionSource, Evidence, Ga
 from GameChatCollector.Domain.Video import Video
 
 # bump when the merge rules or an extractor change in a way that changes labels
-RESOLVER_VERSION = "1.0.0"
+RESOLVER_VERSION = "1.1.0"
 WHOLE_VIDEO_SOURCES = (AttributionSource.GAME_CARD, AttributionSource.TITLE)
 
 
 class GameSegmenter:
-    """Applies MANUAL > CHAPTER > (VISION, not built yet) > GAME_CARD > TITLE; disagreements set has_conflict."""
+    """Applies MANUAL > CHAPTER > VISION > GAME_CARD > TITLE; disagreements set has_conflict."""
 
     def __init__(self, extractors: list[EvidenceExtractor]) -> None:
         """Creates the segmenter with its evidence sources."""
@@ -36,6 +36,11 @@ class GameSegmenter:
             # a card or title naming a game no chapter mentions is flagged for review
             conflict = next((g for g in whole_games if g and g not in chapter_games), None)
             return self._from_ranges(video.video_id, by_source[AttributionSource.CHAPTER], duration, conflict_game=conflict)
+        if AttributionSource.VISION in by_source:
+            vision_games = {e.game_id for e in by_source[AttributionSource.VISION] if e.game_id}
+            # a card or title naming a game the frames never showed is flagged for review
+            conflict = next((g for g in whole_games if g and g not in vision_games), None)
+            return self._from_ranges(video.video_id, by_source[AttributionSource.VISION], duration, conflict_game=conflict)
         if whole:
             top = whole[0]
             return [GameSegment(video.video_id, 0, duration, LabelType.GAME, top.game_id, top.source, top.source, top.confidence, len(whole_games) > 1, top.evidence, RESOLVER_VERSION)]

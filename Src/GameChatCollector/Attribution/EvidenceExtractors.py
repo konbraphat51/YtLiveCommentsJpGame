@@ -11,6 +11,8 @@ from pathlib import Path
 from GameChatCollector.Attribution.GameResolver import STOP_WORDS, GameResolver, normalize_alias
 from GameChatCollector.Domain.Attribution import AttributionSource, Evidence, LabelType
 from GameChatCollector.Domain.Video import Video
+from GameChatCollector.Storage.VisionRepository import VisionRepository
+from GameChatCollector.Vision.BinAggregator import BinAggregator
 
 BRACKET_PATTERN = re.compile(r"[【\[［〖「『]([^】\]］〗」』]{1,60})[】\]］〗」』]")
 HASHTAG_PATTERN = re.compile(r"[#＃]([^\s#＃【】\[\]「」『』]{1,40})")
@@ -133,3 +135,20 @@ class TitleEvidenceExtractor(EvidenceExtractor):
                 return [Evidence(AttributionSource.TITLE, LabelType.GAME, match.game_id, CONFIDENCE[AttributionSource.TITLE], token)]
         self.unresolved.update(key for token in tokens if (key := normalize_alias(token)) not in STOP_WORDS and len(key) >= 2)
         return []
+
+
+class VisionEvidenceExtractor(EvidenceExtractor):
+    """Stored frame judgments aggregated per bin; reads the catalog only, so re-attribution never costs money."""
+
+    def __init__(self, repository: VisionRepository, aggregator: BinAggregator, model: str, prompt_version: str) -> None:
+        """Creates the extractor for the judgments of one model and prompt version."""
+        self._repository = repository
+        self._aggregator = aggregator
+        self._model = model
+        self._prompt_version = prompt_version
+
+    def extract(self, video: Video) -> list[Evidence]:
+        """Returns ranged VISION evidence, or nothing if the video has no judgments or no duration."""
+        if not video.duration_ms:
+            return []
+        return self._aggregator.aggregate(video.duration_ms, self._repository.list_judgments(video.video_id, self._model, self._prompt_version))
