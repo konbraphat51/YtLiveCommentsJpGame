@@ -9,6 +9,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from GameChatCollector.Storage.AtomicFile import replace_on_success
+
 
 class RawStore:
     """Writes each response once to Raw/{kind}/{YYYY-MM-DD}/{timestamp}_{digest}.json.gz and never modifies it."""
@@ -32,7 +34,8 @@ class RawStore:
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{fetched_at.strftime('%H%M%S%f')}_{digest}.json.gz"
         if not path.exists():
-            path.write_bytes(gzip.compress(body))
+            with replace_on_success(path) as temporary:
+                temporary.write_bytes(gzip.compress(body))
         return path
 
     def put_file(self, relative_path: str, source: Path) -> tuple[Path, str]:
@@ -43,9 +46,8 @@ class RawStore:
             source: The downloaded file; it is left in place.
         """
         target = self._root / f"{relative_path}.gz"
-        target.parent.mkdir(parents=True, exist_ok=True)
         digest = hashlib.sha256()
-        with source.open("rb") as reader, gzip.open(target, "wb", compresslevel=6) as writer:
+        with replace_on_success(target) as temporary, source.open("rb") as reader, gzip.open(temporary, "wb", compresslevel=6) as writer:
             while chunk := reader.read(1 << 20):
                 digest.update(chunk)
                 writer.write(chunk)

@@ -15,6 +15,7 @@ import pyarrow.parquet as pq
 
 from GameChatCollector.Domain.Video import CaptureMode, Video, VideoState
 from GameChatCollector.Stages.ChatCollector import ARTIFACT_KIND
+from GameChatCollector.Storage.AtomicFile import replace_on_success
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
 from GameChatCollector.Text.AuthorPseudonymizer import AuthorPseudonymizer
 from GameChatCollector.Text.ChatMessageParser import ParsedMessage, parse_replay_line
@@ -120,9 +121,8 @@ class ChatNormalizer:
             seen.add(message.message_id)
             rows.append(self._to_row(video.video_id, message, capture_mode))
         rows.sort(key=lambda row: (row["video_offset_ms"], row["message_id"]))
-        path = self.output_path(video.video_id)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        pq.write_table(pa.Table.from_pylist(rows, schema=MESSAGE_SCHEMA), path, compression="zstd")
+        with replace_on_success(self.output_path(video.video_id)) as temporary:
+            pq.write_table(pa.Table.from_pylist(rows, schema=MESSAGE_SCHEMA), temporary, compression="zstd")
         return len(rows)
 
     def _to_row(self, video_id: str, message: ParsedMessage, capture_mode: str) -> dict[str, Any]:

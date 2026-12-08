@@ -10,6 +10,8 @@ from pathlib import Path
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import download_range_func
 
+from GameChatCollector.Storage.AtomicFile import replace_on_success
+
 FRAME_WIDTH = 768
 CLIP_SECONDS = 2
 MAX_CLIP_HEIGHT = 480
@@ -62,7 +64,11 @@ class FfmpegFrameSampler(FrameSampler):
                 downloader.download([f"https://www.youtube.com/watch?v={video_id}"])
             clips = sorted(target.parent.glob(f"{clip_stem}.*"))
             if clips:
-                subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(clips[0]), "-frames:v", "1", "-vf", f"scale={FRAME_WIDTH}:-2", "-q:v", "4", "-y", str(target)], timeout=60, check=False)
+                # a frame interrupted mid-write must not look finished, because an existing frame is never redone
+                with replace_on_success(target) as temporary:
+                    result = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(clips[0]), "-frames:v", "1", "-vf", f"scale={FRAME_WIDTH}:-2", "-q:v", "4", "-y", str(temporary)], timeout=60, check=False)
+                    if result.returncode != 0 or not temporary.exists():
+                        raise RuntimeError("ffmpeg wrote no frame")
         except Exception:  # noqa: BLE001 - one unreachable frame must not stop the others
             pass
         for clip in target.parent.glob(f"{clip_stem}.*"):
