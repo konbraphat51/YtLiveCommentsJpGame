@@ -1,0 +1,119 @@
+"""Tests of the daemon loop control with fake stages and a fake clock (no network, no sleeping)."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from GameChatCollector.Operations.DaemonLoop import DaemonLoop, DaemonStage, StageOutcome
+
+START = datetime(2026, 12, 8, 12, tzinfo=UTC)
+
+
+class FakeTime:
+    """Clock advanced only by wait(); stops the loop after a number of waits."""
+
+    def __init__(self, stop_after_waits: int | None = None) -> None:
+        self.now = START
+        self.waits = 0
+        self._stop_after_waits = stop_after_waits
+
+    def clock(self) -> datetime:
+        return self.now
+
+    def wait(self, seconds: float) -> bool:
+        self.now += timedelta(seconds=seconds)
+        self.waits += 1
+        return self._stop_after_waits is not None and self.waits >= self._stop_after_waits
+
+
+class CountingStage:
+    """Counts runs and returns scripted outcomes (the last one repeats)."""
+
+    def __init__(self, *outcomes: StageOutcome | Exception) -> None:
+        self.runs = 0
+        self._outcomes = outcomes or (StageOutcome("ok"),)
+
+    def run(self) -> StageOutcome:
+        outcome = self._outcomes[min(self.runs, len(self._outcomes) - 1)]
+        self.runs += 1
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+def build_loop(time: FakeTime, stages: list[DaemonStage], max_hours: float | None = None) -> DaemonLoop:
+    return DaemonLoop(stages, 600, time.wait, max_hours=max_hours, clock=time.clock)
+
+
+def test_stops_when_wait_reports_a_stop_request() -> None:
+    time = FakeTime(stop_after_waits=3)
+    stage = CountingStage()
+
+    cycles = build_loop(time, [DaemonStage("a", stage.run)]).run()
+
+    assert cycles == 3 and stage.runs == 3
+
+
+def test_a_failing_stage_does_not_block_later_stages() -> None:
+    time = FakeTime(stop_after_waits=2)
+    broken, healthy = CountingStage(RuntimeError("boom")), CountingStage()
+
+    build_loop(time, [DaemonStage("broken", broken.run), DaemonStage("healthy", healthy.run)]).run()
+
+    assert broken.runs == 2 and healthy.runs == 2
+
+
+def test_exhausted_stage_is_skipped_until_the_pacific_day_resets() -> None:
+    # 12:00 UTC is 04:00 Pacific; the reset is at 08:00 UTC, i.e. 20 hours later
+    time = FakeTime()
+    exhausted = CountingStage(StageOutcome("out of quota", is_budget_exhausted=True))
+    loop = build_loop(time, [DaemonStage("backfill", exhausted.run)], max_hours=22)
+
+    loop.run()
+
+    # one run at the start, none for 20 h, one right after the reset
+    assert exhausted.runs == 2
+
+
+def test_blocked_stage_backs_off() -> None:
+    time = FakeTime()
+    blocked = CountingStage(StageOutcome("blocked", is_blocked=True))
+
+    build_loop(time, [DaemonStage("metadata", blocked.run)], max_hours=3).run()
+
+    # runs at 0 h, 1 h and 2 h
+    assert blocked.runs == 3
+
+
+def test_max_hours_ends_the_loop() -> None:
+    time = FakeTime()
+    stage = CountingStage()
+
+    cycles = build_loop(time, [DaemonStage("a", stage.run)], max_hours=1).run()
+
+    assert cycles == 6
+
+
+def test_request_stop_ends_the_loop_after_the_current_stage() -> None:
+    time = FakeTime()
+    holder: list[DaemonLoop] = []
+
+    def stopping() -> StageOutcome:
+        holder[0].request_stop()
+        return StageOutcome("stopping")
+
+    later = CountingStage()
+    loop = build_loop(time, [DaemonStage("first", stopping), DaemonStage("later", later.run)])
+    holder.append(loop)
+
+    assert loop.run() == 1
+    assert later.runs == 0
+
+
+@pytest.mark.parametrize("hours", [0.5, 2])
+def test_interval_is_waited_between_cycles(hours: float) -> None:
+    time = FakeTime()
+    build_loop(time, [DaemonStage("a", CountingStage().run)], max_hours=hours).run()
+    assert time.now - START == timedelta(hours=hours)
