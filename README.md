@@ -26,7 +26,7 @@ cd YtLiveCommentsJpGame
 uv sync
 ```
 
-Copy `.env.example` to `.env`. Set `YOUTUBE_API_KEY` (`YT_API` is also accepted) and `AUTHOR_HASH_SECRET` (a long random string that pseudonymizes commenters; never change it within a dataset).
+Copy `.env.example` to `.env`. Set `YOUTUBE_API_KEY` (`YT_API` is also accepted) and `AUTHOR_HASH_SECRET` (a long random string that pseudonymizes commenters; never change it within a dataset). A year of collection needs about 70 GB; put the data folder on a large drive with `DATA_DIR` (for example `DATA_DIR=D:/YtLiveCommentsGameJp/Data`). The whole folder can be moved later, because the catalog stores raw-file keys relative to it.
 
 ## Running (second time and later)
 
@@ -64,7 +64,7 @@ uv run collector channels activate --reference-date 2026-11-24
 uv run collector run
 ```
 
-To collect continuously (forward plus unbounded backfill, each stage pausing when its quota lane is used up), run the daemon. It logs one line per stage per cycle to `Data/Logs/Daemon.log`; stop it with Ctrl+C. `Scripts/RegisterCollectorTask.ps1` registers it to start at Windows logon without a console window (`Scripts/UnregisterCollectorTask.ps1` removes it). While it runs, a tray icon shows its state: green = collecting, blue = waiting for the next cycle, orange = a stage is backing off (for example after a YouTube bot check), grey = stopped. Its menu opens the log or stops the daemon after the current stage; `Scripts/StopCollector.ps1` stops it from a shell. If the icon is hidden, drag it from the overflow area (^) onto the taskbar. Set `UI_LANGUAGE=ja` in `.env` for Japanese tray text.
+To collect continuously (forward plus unbounded backfill, each stage pausing when its quota lane is used up), run the daemon. It logs one line per stage per cycle to `<DATA_DIR>/Logs/Daemon.log`; stop it with Ctrl+C. `Scripts/RegisterCollectorTask.ps1` registers it to start at Windows logon without a console window (`Scripts/UnregisterCollectorTask.ps1` removes it). While it runs, a tray icon shows its state: green = collecting, blue = waiting for the next cycle, orange = a stage is backing off (for example after a YouTube bot check), grey = stopped. Its menu opens the log or stops the daemon after the current stage; `Scripts/StopCollector.ps1` stops it from a shell. If the icon is hidden, drag it from the overflow area (^) onto the taskbar. Set `UI_LANGUAGE=ja` in `.env` for Japanese tray text.
 
 Only broadcasts inside `Config/CollectionWindow.yaml` (currently 2025-12-01 to 2026-12-01, Japan dates) are collected, newest first. A draft quota-extension request is in [Docs/QuotaIncreaseRequest.md](Docs/QuotaIncreaseRequest.md).
 
