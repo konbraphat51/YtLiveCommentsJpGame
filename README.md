@@ -71,7 +71,7 @@ Requests to YouTube itself are capped per hour by `Config/YouTubeBudget.yaml` (r
 Only broadcasts inside `Config/CollectionWindow.yaml` (currently 2025-12-01 to 2026-12-01, Japan dates) are collected, in a fixed random order (`order: RANDOM`), so whatever has been collected so far is a uniform sample of the period. A draft quota-extension request is in [Docs/QuotaIncreaseRequest.md](Docs/QuotaIncreaseRequest.md).
 
 ```bash
-uv run collector daemon --chat-workers 2
+uv run collector daemon --chat-workers 3
 ```
 
 To add past streams (lane L2), run `collect backfill` and then `collect metadata`. To build and query a dataset:

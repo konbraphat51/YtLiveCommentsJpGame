@@ -71,7 +71,7 @@ YouTube 本体へのアクセスは、`Config/YouTubeBudget.yaml` で 1 時間�
 収集するのは `Config/CollectionWindow.yaml` の期間(現在は日本の日付で 2025-12-01〜2026-12-01)の配信だけで、固定したランダムな順番(`order: RANDOM`)で集めます。そのため、途中までに集めた分は、期間全体からの無作為抽出になります。クォータの増枠申請の下書きは [Docs/QuotaIncreaseRequest.ja.md](Docs/QuotaIncreaseRequest.ja.md) にあります。
 
 ```bash
-uv run collector daemon --chat-workers 2
+uv run collector daemon --chat-workers 3
 ```
 
 過去の配信を加えるとき(レーン L2)は、`collect backfill` を実行してから `collect metadata` を実行します。データセットを作って検索するには、次のようにします。
