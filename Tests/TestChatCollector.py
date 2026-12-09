@@ -16,11 +16,13 @@ NOW = datetime(2026, 12, 7, 3, tzinfo=UTC)
 
 
 class FakeChatSource:
-    """Writes one line of chat, or fails for video IDs starting with 'bad'."""
+    """Writes one line of chat, fails for video IDs starting with 'bad', and raises an unexpected error for 'crash'."""
 
     def download(self, video_id: str, work_dir: Path) -> Path:
         if video_id.startswith("bad"):
             raise ChatUnavailableError("members only")
+        if video_id.startswith("crash"):
+            raise PermissionError("file is being used by another process")
         path = work_dir / f"{video_id}.live_chat.json"
         path.write_text('{"replayChatItemAction": {}}\n', encoding="utf-8")
         return path
@@ -74,3 +76,17 @@ def test_stop_request_cancels_downloads_that_have_not_started(tmp_path: Path) ->
     report = collector.collect(max_videos=10, workers=1, should_stop=lambda: True)
 
     assert report.fetched < 6
+
+
+def test_unexpected_error_fails_one_video_and_keeps_the_rest_of_the_batch(tmp_path: Path) -> None:
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    add_ended(collection, "crash1", True, hours=1)
+    for index in range(3):
+        add_ended(collection, f"v{index}", True, hours=index + 2)
+    collector = ChatCollector(collection, FakeChatSource(), RawStore(tmp_path / "Raw"), clock=lambda: NOW)
+
+    report = collector.collect(max_videos=10, workers=2)
+
+    assert (report.fetched, report.failed) == (3, 1)
+    crashed = collection.get_video("crash1")
+    assert crashed is not None and crashed.state is VideoState.ENDED

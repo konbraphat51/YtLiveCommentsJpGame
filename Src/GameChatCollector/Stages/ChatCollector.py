@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import tempfile
 import threading
 from collections.abc import Callable
@@ -24,6 +25,8 @@ SCRATCH_PREFIX = "chat_"
 # Consecutive failed downloads after which a batch stops, as they more likely mean a refusal than bad videos
 MAX_CONSECUTIVE_FAILURES = 5
 BLOCKED_STATUS = "BLOCKED"
+
+_logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -141,14 +144,19 @@ class ChatCollector:
         """Runs in a worker thread: downloads one video unless the batch was halted, then feeds the brake."""
         if brake.is_halted():
             return _Download(self._clock(), is_skipped=True)
-        result = self._download(video)
+        try:
+            result = self._download(video)
+        except Exception as error:  # noqa: BLE001 - one broken download must not discard the rest of the batch
+            _logger.exception("chat: download of %s failed unexpectedly", video.video_id)
+            result = _Download(self._clock(), error=f"{type(error).__name__}: {error}"[:500])
         brake.record(result)
         return result
 
     def _download(self, video: Video) -> _Download:
         """Downloads and archives one video's chat; touches no catalog state, so it is safe in a worker thread."""
         started = self._clock()
-        with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX) as scratch:
+        # yt-dlp can leave a file open after a failed download; StartupCleaner removes such leftovers later
+        with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, ignore_cleanup_errors=True) as scratch:
             try:
                 downloaded = self._source.download(video.video_id, Path(scratch))
                 path, digest = self._raw_store.put_file(f"Chat/{video.video_id}/{CaptureMode.REPLAY.value}.jsonl", downloaded)
