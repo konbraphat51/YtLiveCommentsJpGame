@@ -14,7 +14,7 @@ from GameChatCollector.Query.DatasetQuery import DatasetQuery, load_preset
 from GameChatCollector.Sources.ChatSources import ReplayChatSource
 from GameChatCollector.Sources.RssClient import RssClient
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
-from GameChatCollector.Stages.ChatCollector import ChatCollector
+from GameChatCollector.Stages.ChatCollector import SCRATCH_DIR_NAME, ChatCollector
 from GameChatCollector.Stages.ChatNormalizer import ChatNormalizer
 from GameChatCollector.Stages.DatasetExporter import DatasetExporter
 from GameChatCollector.Stages.MetadataCollector import MetadataCollector
@@ -62,7 +62,7 @@ def collect_metadata(max_videos: MaxOption = 500) -> None:
 def collect_chat(max_videos: MaxOption = 20) -> None:
     """Downloads the chat replay of finished game streams in the collection window (newest first)."""
     context = Context()
-    report = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window, youtube_budget=context.youtube_budget).collect(max_videos)
+    report = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window, youtube_budget=context.youtube_budget, scratch_dir=context.settings.data_dir / SCRATCH_DIR_NAME).collect(max_videos)
     typer.echo(f"fetched={report.fetched} unavailable={report.unavailable} failed={report.failed}")
 
 

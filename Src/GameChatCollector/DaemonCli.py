@@ -23,7 +23,7 @@ from GameChatCollector.Operations.QuotaSettings import Lane
 from GameChatCollector.Operations.StartupCleaner import StartupCleaner
 from GameChatCollector.Sources.ChatSources import ReplayChatSource
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
-from GameChatCollector.Stages.ChatCollector import ChatCollector
+from GameChatCollector.Stages.ChatCollector import SCRATCH_DIR_NAME, ChatCollector
 from GameChatCollector.Stages.ChatNormalizer import ChatNormalizer
 from GameChatCollector.Stages.MetadataCollector import MetadataCollector
 from GameChatCollector.Text.AuthorPseudonymizer import AuthorPseudonymizer
@@ -66,7 +66,7 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     discoverer = build_discoverer(context, needs_api=True)
     rule = OperationalPriorityRule(quota.priority, context.policy.hash_salt)
     metadata = MetadataCollector(context.collection, context.build_client(), WatchPageScraper(), context.raw_store, rule, quota.priority.grace_hours, context.policy.classification.game_category_ids, window=context.window, youtube_budget=context.youtube_budget)
-    chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window, youtube_budget=context.youtube_budget)
+    chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window, youtube_budget=context.youtube_budget, scratch_dir=context.settings.data_dir / SCRATCH_DIR_NAME)
     normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor(), raw_store=context.raw_store)
     attribution = context.build_attribution_stage()
 

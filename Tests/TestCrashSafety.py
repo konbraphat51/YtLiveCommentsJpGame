@@ -59,6 +59,17 @@ def test_startup_cleanup_removes_leftovers_but_keeps_data_and_fresh_scratch(tmp_
     assert not any(path.exists() for path in leftovers)
 
 
+def test_startup_cleaner_also_clears_stale_folders_in_data_scratch(tmp_path: Path) -> None:
+    data, temp = tmp_path / "Data", tmp_path / "Temp"
+    stale = data / "Scratch" / "chat_old"
+    stale.mkdir(parents=True)
+    temp.mkdir()
+    now = 1_000_000.0
+    os.utime(stale, (now - STALE_SECONDS - 1, now - STALE_SECONDS - 1))
+    assert StartupCleaner(data, temp, now).clean().scratch_dirs == 1
+    assert not stale.exists()
+
+
 def test_raw_keys_are_relative_so_the_data_folder_can_move(tmp_path: Path) -> None:
     source = tmp_path / "chat.jsonl"
     source.write_text("{}\n")

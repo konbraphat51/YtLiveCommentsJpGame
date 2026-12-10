@@ -22,6 +22,8 @@ STAGE = "chat"
 ARTIFACT_KIND = "chat_replay"
 # Prefix of the scratch folders in the system temp directory (StartupCleaner removes stale ones)
 SCRATCH_PREFIX = "chat_"
+# Folder under Data/ for staging downloads, so they stay off the system drive
+SCRATCH_DIR_NAME = "Scratch"
 # Consecutive failed downloads after which a batch stops, as they more likely mean a refusal than bad videos
 MAX_CONSECUTIVE_FAILURES = 5
 BLOCKED_STATUS = "BLOCKED"
@@ -81,7 +83,7 @@ class _BatchBrake:
 class ChatCollector:
     """Fetches the replay of ENDED videos whose metadata is final; a video with no replay becomes UNAVAILABLE."""
 
-    def __init__(self, collection: CollectionRepository, source: ChatSource, raw_store: RawStore, max_failures: int = 3, clock: Callable[[], datetime] | None = None, window: CollectionWindow | None = None, youtube_budget: YouTubeRequestBudget | None = None) -> None:
+    def __init__(self, collection: CollectionRepository, source: ChatSource, raw_store: RawStore, max_failures: int = 3, clock: Callable[[], datetime] | None = None, window: CollectionWindow | None = None, youtube_budget: YouTubeRequestBudget | None = None, scratch_dir: Path | None = None) -> None:
         """Creates the collector.
 
         Args:
@@ -92,7 +94,9 @@ class ChatCollector:
             clock: Optional clock (for tests).
             window: Broadcast period; videos outside it are not fetched, the rest go newest first.
             youtube_budget: Hourly cap on YouTube work shared with the other stages (default: unlimited).
+            scratch_dir: Where downloads are staged (default: the system temp folder, usually on C:).
         """
+        self._scratch_dir = scratch_dir
         self._collection = collection
         self._source = source
         self._raw_store = raw_store
@@ -156,7 +160,9 @@ class ChatCollector:
         """Downloads and archives one video's chat; touches no catalog state, so it is safe in a worker thread."""
         started = self._clock()
         # yt-dlp can leave a file open after a failed download; StartupCleaner removes such leftovers later
-        with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, ignore_cleanup_errors=True) as scratch:
+        if self._scratch_dir is not None:
+            self._scratch_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, dir=self._scratch_dir, ignore_cleanup_errors=True) as scratch:
             try:
                 downloaded = self._source.download(video.video_id, Path(scratch))
                 path, digest = self._raw_store.put_file(f"Chat/{video.video_id}/{CaptureMode.REPLAY.value}.jsonl", downloaded)

@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from GameChatCollector.Stages.ChatCollector import SCRATCH_PREFIX
+from GameChatCollector.Stages.ChatCollector import SCRATCH_DIR_NAME, SCRATCH_PREFIX
 from GameChatCollector.Storage.AtomicFile import PARTIAL_MARKER
 
 # Scratch folders younger than this may belong to a CLI command running right now
@@ -46,10 +46,12 @@ class StartupCleaner:
         clips = self._delete_files((self._data_dir / "Frames").glob("*/*.clip.*"))
         now = self._now if self._now is not None else time.time()
         scratch = 0
-        for folder in self._temp_dir.glob(f"{SCRATCH_PREFIX}*"):
-            if folder.is_dir() and now - folder.stat().st_mtime > STALE_SECONDS:
-                shutil.rmtree(folder, ignore_errors=True)
-                scratch += 1
+        # Data/Scratch is where the collector stages downloads; the system temp folder held them before
+        for root in (self._data_dir / SCRATCH_DIR_NAME, self._temp_dir):
+            for folder in root.glob(f"{SCRATCH_PREFIX}*"):
+                if folder.is_dir() and now - folder.stat().st_mtime > STALE_SECONDS:
+                    shutil.rmtree(folder, ignore_errors=True)
+                    scratch += 1
         return CleanupReport(partial, clips, scratch)
 
     @staticmethod
