@@ -1,9 +1,13 @@
-# CLAUDE.md v1.4.0
+# CLAUDE.md v1.5.0
 
-Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/07). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/11). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
+
+READ `CLAUDE.local.md` too if exists.
 
 ## User Requests
 
+- To memorize repository-shared memory for every contributors, use the area of the bottom of this `CLAUDE.md` file
+  - To memorize local-or-user-specific memory, write in `CLAUDE.local.md` file and gitignore it.
 - Write SOLID, readable, and maintainable code
 - Put system documents in `/Docs/`, research notes (if user ordered you to research) in `/ResearchNotes/`
 - Write comments in English
@@ -113,8 +117,7 @@ export default {
     - Black for Python
     - Csharpier for C#
 
-- To memorize repository-shared memory for every contributors, use the area of the bottom of this `CLAUDE.md` file
-  - To memorize local-or-user-specific memory, write in `CLAUDE.local.md` file and gitignore it.
+- If creating or replyinh GitHub issue through `gh` CLI, you must write `> This is written by [YOUR MODEL]` at the top of the message.
 
 ### Naming Conventions
 
