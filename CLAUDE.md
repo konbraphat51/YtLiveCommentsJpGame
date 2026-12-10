@@ -178,3 +178,4 @@ export default {
 - Human tasks are tracked as Japanese GitHub issues (posted and closed with `gh`, on the owner's account).
 - Vision spending goes only through `CostTracker` (`VISION_DAILY_BUDGET_USD`, `VISION_TOTAL_BUDGET_USD`). The current OpenAI key is capped at USD 10 and expires about 2027-01-07 (about USD 0.27 used by 2026-12-08). Never call the real API from tests.
 - Gotcha (2026-12-08): even the user's home network got `google.com/sorry` after ~150 yt-dlp clip downloads plus daemon watch-page reads in one morning. Never run frame sampling, `check-chat` and the daemon at the same time; when blocked, wait hours (the daemon backs off) and never try to bypass it.
+- Scratch space (2026-12-11): chat downloads are staged in `Data/Scratch` (D:), not the system temp folder on C:. New code that writes big temporary files must use `Data/` too; `StartupCleaner` clears stale `chat_*` folders there.
