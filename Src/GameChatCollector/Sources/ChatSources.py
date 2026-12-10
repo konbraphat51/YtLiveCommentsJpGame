@@ -19,8 +19,8 @@ class ChatBlockedError(RuntimeError):
     """Raised when YouTube refuses us (bot check or rate limit); the caller must stop, and the video is not at fault."""
 
 
-# Error texts of YouTube's refusals; age gates ("confirm your age") are not among them
-BLOCK_MARKERS = ("not a bot", "google.com/sorry", "HTTP Error 429", "Too Many Requests")
+# Error texts of YouTube's refusals and overload (503); age gates ("confirm your age") are not among them
+BLOCK_MARKERS = ("not a bot", "google.com/sorry", "HTTP Error 429", "Too Many Requests", "HTTP Error 503", "Service Unavailable")
 
 
 def is_block_message(message: str) -> bool:

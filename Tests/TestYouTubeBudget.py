@@ -63,6 +63,7 @@ def test_the_budget_refuses_beyond_the_hourly_cap_and_frees_after_an_hour() -> N
 def test_bot_checks_are_told_apart_from_age_gates() -> None:
     assert is_block_message("ERROR: [youtube] x: Sign in to confirm you’re not a bot. Use --cookies")
     assert is_block_message("HTTP Error 429: Too Many Requests")
+    assert is_block_message("Unable to download video subtitles for 'live_chat': ERROR: [download] Got error: HTTP Error 503: Service Unavailable")
     assert not is_block_message("ERROR: [youtube] x: Sign in to confirm your age. This video may be inappropriate")
 
 
