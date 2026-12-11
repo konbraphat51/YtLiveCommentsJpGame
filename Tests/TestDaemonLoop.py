@@ -77,14 +77,35 @@ def test_exhausted_stage_is_skipped_until_the_pacific_day_resets() -> None:
     assert exhausted.runs == 2
 
 
-def test_blocked_stage_backs_off() -> None:
+def test_blocked_stage_backs_off_longer_after_each_consecutive_block() -> None:
     time = FakeTime()
     blocked = CountingStage(StageOutcome("blocked", is_blocked=True))
 
-    build_loop(time, [DaemonStage("metadata", blocked.run)], max_hours=3).run()
+    build_loop(time, [DaemonStage("metadata", blocked.run)], max_hours=12).run()
 
-    # runs at 0 h, 1 h and 2 h
-    assert blocked.runs == 3
+    # runs at 0 h, 1 h, 3 h, 7 h and 11 h (backoff 1, 2, 4, then capped at 4 h)
+    assert blocked.runs == 5
+
+
+def test_a_successful_run_resets_the_backoff() -> None:
+    time = FakeTime()
+    flaky = CountingStage(StageOutcome("blocked", is_blocked=True), StageOutcome("ok"), StageOutcome("blocked", is_blocked=True))
+
+    build_loop(time, [DaemonStage("chat", flaky.run)], max_hours=2.5).run()
+
+    # blocked at 0 h, ok at 1 h, blocked at 1 h 10 m (backoff 1 h again, not 2 h), run at 2 h 10 m
+    assert flaky.runs == 4
+
+
+def test_paired_stage_pauses_while_its_partner_is_blocked() -> None:
+    time = FakeTime()
+    chat = CountingStage(StageOutcome("blocked", is_blocked=True), StageOutcome("ok"))
+    frames = CountingStage()
+
+    build_loop(time, [DaemonStage("chat", chat.run), DaemonStage("frames", frames.run, paused_while_blocked="chat")], max_hours=1.5).run()
+
+    # frames pause from 0 h until chat runs fine again at 1 h, then run every cycle (1 h, 1 h 10 m, 1 h 20 m)
+    assert frames.runs == 3
 
 
 def test_max_hours_ends_the_loop() -> None:

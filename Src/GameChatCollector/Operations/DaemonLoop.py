@@ -52,6 +52,8 @@ class DaemonStage:
 
     name: str
     run: Callable[[], StageOutcome]
+    # name of a stage whose block also pauses this one (they share the same source, so requests during a block prolong it)
+    paused_while_blocked: str | None = None
 
 
 class DaemonLoop:
@@ -64,6 +66,7 @@ class DaemonLoop:
         wait: Callable[[float], bool],
         max_hours: float | None = None,
         blocked_backoff: timedelta = timedelta(hours=1),
+        max_blocked_backoff: timedelta = timedelta(hours=4),
         clock: Callable[[], datetime] | None = None,
         observer: Callable[[DaemonStatus], None] | None = None,
         busy_interval_seconds: float = 10,
@@ -75,7 +78,8 @@ class DaemonLoop:
             interval_seconds: Sleep between cycles.
             wait: Sleeps for the given seconds and returns True if a stop was requested meanwhile (for example threading.Event.wait).
             max_hours: Stops after this many hours of running; None runs until stopped.
-            blocked_backoff: How long a blocked stage is skipped.
+            blocked_backoff: How long a blocked stage is skipped after its first block; it doubles with each consecutive block.
+            max_blocked_backoff: Upper limit of the doubled backoff.
             clock: Optional clock (for tests).
             observer: Called with a DaemonStatus whenever the phase or stage changes.
             busy_interval_seconds: Pause between cycles when a stage reported more waiting work.
@@ -85,6 +89,8 @@ class DaemonLoop:
         self._wait = wait
         self._max_hours = max_hours
         self._blocked_backoff = blocked_backoff
+        self._max_blocked_backoff = max_blocked_backoff
+        self._consecutive_blocks: dict[str, int] = {}
         self._clock = clock or (lambda: datetime.now(UTC))
         self._observer = observer
         self._busy_interval_seconds = busy_interval_seconds
@@ -139,6 +145,9 @@ class DaemonLoop:
         if until is not None and now < until:
             LOGGER.info("%s: skipped until %s", stage.name, until.isoformat(timespec="minutes"))
             return
+        if stage.paused_while_blocked in self._blocked_stages:
+            LOGGER.info("%s: paused while %s is blocked", stage.name, stage.paused_while_blocked)
+            return
         self._suspended_until.pop(stage.name, None)
         self._blocked_stages.discard(stage.name)
         self._notify(DaemonPhase.RUNNING, stage.name)
@@ -149,8 +158,16 @@ class DaemonLoop:
             return
         LOGGER.info("%s: %s", stage.name, outcome.summary)
         self._has_more_work = self._has_more_work or outcome.has_more_work
+        if not outcome.is_blocked:
+            self._consecutive_blocks.pop(stage.name, None)
         if outcome.is_budget_exhausted:
             self._suspended_until[stage.name] = find_next_reset(now)
         elif outcome.is_blocked:
-            self._suspended_until[stage.name] = now + self._blocked_backoff
+            self._suspended_until[stage.name] = now + self._find_blocked_backoff(stage.name)
             self._blocked_stages.add(stage.name)
+
+    def _find_blocked_backoff(self, stage_name: str) -> timedelta:
+        """Counts one more consecutive block of the stage and returns its doubled, capped backoff."""
+        blocks = self._consecutive_blocks.get(stage_name, 0) + 1
+        self._consecutive_blocks[stage_name] = blocks
+        return min(self._blocked_backoff * (1 << (blocks - 1)), self._max_blocked_backoff)
