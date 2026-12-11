@@ -139,7 +139,7 @@ def build_vision_stages(context: Context, stop_event: threading.Event, frame_vid
 
 def run_daemon(
     interval_seconds: Annotated[int, typer.Option(help="Sleep between cycles.")] = 300,
-    chat_workers: Annotated[int, typer.Option(help="Parallel chat downloads (the catalog is written from the main thread only).")] = 3,
+    chat_workers: Annotated[int, typer.Option(help="Parallel chat downloads (the catalog is written from the main thread only).")] = 2,
     chat_videos: Annotated[int, typer.Option(help="Videos whose chat is downloaded per cycle (also capped by Config/YouTubeBudget.yaml).")] = 100,
     backfill_channels: Annotated[int, typer.Option(help="Channels backfilled per cycle (lane L2).")] = 50,
     frame_videos: Annotated[int, typer.Option(help="Videos whose frames are extracted per cycle (only with OPENAI_API_KEY).")] = 5,
