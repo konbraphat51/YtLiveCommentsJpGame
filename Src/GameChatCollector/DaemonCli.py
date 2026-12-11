@@ -17,6 +17,7 @@ import typer
 
 from GameChatCollector.CliContext import Context
 from GameChatCollector.CollectionCli import build_discoverer
+from GameChatCollector.Operations.BlockProbe import BlockProbe
 from GameChatCollector.Operations.DaemonLoop import LOGGER, DaemonLoop, DaemonStage, StageOutcome
 from GameChatCollector.Operations.PriorityRules import OperationalPriorityRule
 from GameChatCollector.Operations.QuotaSettings import Lane
@@ -69,6 +70,7 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     chat = ChatCollector(context.collection, ReplayChatSource(), context.raw_store, window=context.window, youtube_budget=context.youtube_budget, scratch_dir=context.settings.data_dir / SCRATCH_DIR_NAME)
     normalizer = ChatNormalizer(context.collection, context.settings.normalized_messages_dir, AuthorPseudonymizer(context.settings.require_author_secret()), TextFeatureExtractor(), raw_store=context.raw_store)
     attribution = context.build_attribution_stage()
+    chat_probe = BlockProbe()
 
     def discover() -> StageOutcome:
         report = discoverer.discover_recent(10_000)
@@ -86,7 +88,7 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
         return StageOutcome(f"api_videos={report.api_videos} watch_pages={report.watch_pages} throttled={report.is_throttled} states={report.states}", report.is_budget_exhausted, report.is_blocked)
 
     def collect_chat() -> StageOutcome:
-        report = chat.collect(chat_videos, chat_workers, stop_event.is_set)
+        report = chat_probe.collect(lambda videos, workers: chat.collect(videos, workers, stop_event.is_set), chat_videos, chat_workers)
         has_more = not (report.is_blocked or report.is_throttled) and chat.has_ready_work()
         summary = f"fetched={report.fetched} unavailable={report.unavailable} failed={report.failed} blocked={report.is_blocked} throttled={report.is_throttled} budget_left={context.youtube_budget.remaining()}"
         return StageOutcome(summary, is_blocked=report.is_blocked, has_more_work=has_more)
@@ -111,12 +113,16 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     ]
     # the vision stages spend money, so they run only when the OpenAI key is configured
     if context.settings.openai_api_key is not None:
-        stages += build_vision_stages(context, stop_event, frame_videos, vision_videos)
+        stages += build_vision_stages(context, stop_event, frame_videos, vision_videos, paused_while_blocked="chat")
     return [*stages, DaemonStage("attribute", attribute)]
 
 
-def build_vision_stages(context: Context, stop_event: threading.Event, frame_videos: int, vision_videos: int) -> list[DaemonStage]:
-    """Creates the frame stage and the batch submit and poll stages (the budgets of CostTracker apply)."""
+def build_vision_stages(context: Context, stop_event: threading.Event, frame_videos: int, vision_videos: int, paused_while_blocked: str | None = None) -> list[DaemonStage]:
+    """Creates the frame stage and the batch submit and poll stages (the budgets of CostTracker apply).
+
+    Args:
+        paused_while_blocked: Stage whose YouTube block also pauses frame downloads (same source and network).
+    """
     frames = build_frame_collector(context)
     vision = build_vision_stage(context)
 
@@ -134,7 +140,7 @@ def build_vision_stages(context: Context, stop_event: threading.Event, frame_vid
         report = vision.poll()
         return StageOutcome(f"imported_batches={report.imported_batches} judgments={report.judgments} running={report.running_batches} failed={report.failed_batches}")
 
-    return [DaemonStage("frames", collect_frames), DaemonStage("vision_submit", submit_vision), DaemonStage("vision_poll", poll_vision)]
+    return [DaemonStage("frames", collect_frames, paused_while_blocked), DaemonStage("vision_submit", submit_vision), DaemonStage("vision_poll", poll_vision)]
 
 
 def run_daemon(

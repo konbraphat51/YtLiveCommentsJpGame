@@ -43,6 +43,14 @@ class ChatReport:
     # the hourly YouTube budget ran out before the batch was done
     is_throttled: bool = False
 
+    def add(self, other: ChatReport) -> None:
+        """Adds the counts and flags of a later run in the same stage."""
+        self.fetched += other.fetched
+        self.unavailable += other.unavailable
+        self.failed += other.failed
+        self.is_blocked = self.is_blocked or other.is_blocked
+        self.is_throttled = self.is_throttled or other.is_throttled
+
 
 @dataclass(frozen=True)
 class _Download:
