@@ -106,3 +106,16 @@ def test_random_order_backfill_reads_each_channel_back_to_the_window_start_at_on
     discoverer.backfill(max_channels=10, max_slices=10_000)
     assert {v.video_id for v in collection.list_videos([VideoState.DISCOVERED])} == {f"UU{c}-{d}" for c in ("aaaa", "bbbb") for d in (1, 100, 300)}
     assert set(collection.load_backfill_slices().values()) == {10_000}
+
+
+def test_backfill_returns_at_once_when_every_history_is_complete(tmp_path: Path) -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("no playlist should be read")
+
+    discoverer, collection = build_discoverer(tmp_path, handle)
+    for channel_id in ("UCaaaa", "UCbbbb"):
+        collection.mark_backfill_slice_done(channel_id, 6)
+
+    report = discoverer.backfill(max_channels=10, max_slices=6)
+
+    assert (report.channels_checked, report.new_videos, report.is_budget_exhausted) == (0, 0, False)

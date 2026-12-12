@@ -94,6 +94,9 @@ class StreamDiscoverer:
             raise RuntimeError("backfill needs a Data API client")
         now = self._clock()
         slices = self._collection.load_backfill_slices()
+        # the game-hours sum reads every video, so skip it when no channel has history left
+        if all(k >= max_slices for k in slices.values()):
+            return DiscoveryReport(0, 0)
         hours = self._collection.load_collected_game_hours(self._game_category_ids)
         states = [BackfillState(c, k, hours.get(c, 0.0), k < max_slices) for c, k in slices.items()]
         checked = new = 0
