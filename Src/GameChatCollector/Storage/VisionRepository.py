@@ -56,6 +56,11 @@ CREATE TABLE IF NOT EXISTS vision_spend (
 
 OPEN_STATUS = "OPEN"
 
+# WHERE clause on frames f: extracted, not judged with (model, prompt_version) and not in a batch with the given open status
+UNJUDGED_FRAME_CONDITION = """f.status = 'OK'
+AND NOT EXISTS (SELECT 1 FROM vision_judgments j WHERE j.video_id = f.video_id AND j.offset_ms = f.offset_ms AND j.model = ? AND j.prompt_version = ?)
+AND NOT EXISTS (SELECT 1 FROM vision_requests r JOIN vision_batches b ON b.batch_id = r.batch_id WHERE r.video_id = f.video_id AND r.offset_ms = f.offset_ms AND b.status = ?)"""
+
 
 class VisionRepository:
     """All SQL of the frame and vision stages lives here."""
@@ -128,13 +133,13 @@ class VisionRepository:
 
     def count_unjudged_frames(self, model: str, prompt_version: str) -> int:
         """Returns extracted frames that have no judgment for a model and prompt version and are not in an open batch."""
-        row = self._connection.execute(
-            """SELECT COUNT(*) AS n FROM frames f WHERE f.status = 'OK'
-            AND NOT EXISTS (SELECT 1 FROM vision_judgments j WHERE j.video_id = f.video_id AND j.offset_ms = f.offset_ms AND j.model = ? AND j.prompt_version = ?)
-            AND NOT EXISTS (SELECT 1 FROM vision_requests r JOIN vision_batches b ON b.batch_id = r.batch_id WHERE r.video_id = f.video_id AND r.offset_ms = f.offset_ms AND b.status = ?)""",
-            (model, prompt_version, OPEN_STATUS),
-        ).fetchone()
+        row = self._connection.execute(f"SELECT COUNT(*) AS n FROM frames f WHERE {UNJUDGED_FRAME_CONDITION}", (model, prompt_version, OPEN_STATUS)).fetchone()
         return int(row["n"])
+
+    def list_videos_with_unjudged_frames(self, model: str, prompt_version: str) -> set[str]:
+        """Returns video IDs that have extracted frames with no judgment for a model and prompt version and not in an open batch."""
+        rows = self._connection.execute(f"SELECT DISTINCT f.video_id FROM frames f WHERE {UNJUDGED_FRAME_CONDITION}", (model, prompt_version, OPEN_STATUS))
+        return {row["video_id"] for row in rows}
 
     def list_pending_offsets(self, video_id: str) -> set[int]:
         """Returns the offsets of a video that sit in an open batch."""

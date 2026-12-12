@@ -160,3 +160,21 @@ def costs_for_frames(frames: int) -> float:
     """Daily budget that pays for exactly this many batch frames (plus a hair for rounding)."""
     costs = CostTracker(PriceTable.load(PRICES), VisionRepository(Path(":memory:")), MODEL, 1.0, 9.0)
     return costs.estimate(frames, True) * 1.0001
+
+
+class ExplodingSelector(VisionVideoSelector):
+    """Fails if the finished videos are listed (they should not be when no frame waits)."""
+
+    def __init__(self) -> None:
+        pass
+
+    def list_eligible(self) -> list[Video]:
+        raise AssertionError("listed every finished video although no frame was waiting")
+
+
+def test_submit_with_no_waiting_frame_skips_listing_the_videos(tmp_path: Path) -> None:
+    stage, vision, costs = build_stage(tmp_path, FakeClassifier())
+    stage.submit(5, is_sync=True)
+    idle = VisionClassificationStage(vision, ExplodingSelector(), FakeClassifier(), lambda: CandidateBuilder({}, [], lambda v: []), costs, MODEL, lambda: NOW)
+
+    assert idle.submit(5, is_sync=True).videos == 0

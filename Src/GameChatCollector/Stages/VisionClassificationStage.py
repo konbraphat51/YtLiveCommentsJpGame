@@ -73,10 +73,14 @@ class VisionClassificationStage:
     def submit(self, max_videos: int, is_sync: bool) -> SubmitReport:
         """Classifies the frames of up to max_videos videos, synchronously or as Batch API jobs; refuses what would exceed a budget."""
         report = SubmitReport()
+        # reading every finished video is slow, so do it only when some frame is waiting
+        waiting = self._vision.list_videos_with_unjudged_frames(self._model, PROMPT_VERSION)
+        if not waiting:
+            return report
         now = self._clock()
         builder = self._build_candidates()
         requests: list[VisionRequest] = []
-        for video in self._selector.list_eligible():
+        for video in (v for v in self._selector.list_eligible() if v.video_id in waiting):
             if report.videos >= max_videos:
                 break
             offsets = self._list_unjudged_offsets(video.video_id)
