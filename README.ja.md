@@ -26,7 +26,7 @@ cd YtLiveCommentsJpGame
 uv sync
 ```
 
-`.env.example` を `.env` にコピーします。`YOUTUBE_API_KEY`(`YT_API` という名前でも読み込めます)と `AUTHOR_HASH_SECRET` を設定してください。`AUTHOR_HASH_SECRET` はコメント投稿者を仮名化するための長いランダムな文字列で、同じデータセットの途中では変えないでください。1 年分の収集には約 70 GB が必要です。`DATA_DIR` でデータフォルダーを容量の大きいドライブに置いてください(例: `DATA_DIR=D:/YtLiveCommentsGameJp/Data`)。カタログは生ファイルをこのフォルダーからの相対パスで記録するので、後からフォルダーごと移動できます。
+`.env.example` を `.env` にコピーします。`YOUTUBE_API_KEY`(`YT_API` という名前でも読み込めます)と `AUTHOR_HASH_SECRET` を設定してください。`AUTHOR_HASH_SECRET` はコメント投稿者を仮名化するための長いランダムな文字列で、同じデータセットの途中では変えないでください。1 年分の収集には約 70 GB が必要です。`DATA_DIR` でデータフォルダーを容量の大きいドライブに置いてください(例: `DATA_DIR=D:/YtLiveCommentsGameJp/Data`)。カタログは生ファイルをこのフォルダーからの相対パスで記録するので、後からフォルダーごと移動できます。そのドライブが HDD の場合は、`CATALOG_PATH` でカタログ(`Catalog.sqlite`、1 GB 未満)だけを SSD に置いてください(例: `CATALOG_PATH=C:/YtLiveCommentsGameJp/Catalog.sqlite`)。カタログは細かいランダムな読み込みが多く、USB 接続の HDD ではデーモンの 1 周が数倍遅くなりました。
 
 ## 実行(2回目以降)
 

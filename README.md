@@ -26,7 +26,7 @@ cd YtLiveCommentsJpGame
 uv sync
 ```
 
-Copy `.env.example` to `.env`. Set `YOUTUBE_API_KEY` (`YT_API` is also accepted) and `AUTHOR_HASH_SECRET` (a long random string that pseudonymizes commenters; never change it within a dataset). A year of collection needs about 70 GB; put the data folder on a large drive with `DATA_DIR` (for example `DATA_DIR=D:/YtLiveCommentsGameJp/Data`). The whole folder can be moved later, because the catalog stores raw-file keys relative to it.
+Copy `.env.example` to `.env`. Set `YOUTUBE_API_KEY` (`YT_API` is also accepted) and `AUTHOR_HASH_SECRET` (a long random string that pseudonymizes commenters; never change it within a dataset). A year of collection needs about 70 GB; put the data folder on a large drive with `DATA_DIR` (for example `DATA_DIR=D:/YtLiveCommentsGameJp/Data`). The whole folder can be moved later, because the catalog stores raw-file keys relative to it. If that drive is an HDD, keep the catalog (`Catalog.sqlite`, under 1 GB) on an SSD with `CATALOG_PATH` (for example `CATALOG_PATH=C:/YtLiveCommentsGameJp/Catalog.sqlite`): it does many small random reads, and on a USB HDD a cycle of the daemon became several times slower.
 
 ## Running (second time and later)
 
