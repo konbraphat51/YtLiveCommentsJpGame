@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     youtube_api_key: SecretStr | None = Field(default=None, validation_alias=AliasChoices("YOUTUBE_API_KEY", "YT_API"))
     data_dir: Path = Field(default=Path("Data"), validation_alias=AliasChoices("DATA_DIR"))
     config_dir: Path = Field(default=Path("Config"), validation_alias=AliasChoices("CONFIG_DIR"))
+    # the catalog does many small random reads, so it belongs on an SSD even when DATA_DIR is on a large HDD (default: DATA_DIR/Catalog.sqlite)
+    catalog_file: Path | None = Field(default=None, validation_alias=AliasChoices("CATALOG_PATH"))
     dataset_dir: Path = Field(default=Path("Dataset"), validation_alias=AliasChoices("DATASET_DIR"))
     author_hash_secret: SecretStr | None = Field(default=None, validation_alias=AliasChoices("AUTHOR_HASH_SECRET"))
 
@@ -33,8 +35,8 @@ class Settings(BaseSettings):
 
     @property
     def catalog_path(self) -> Path:
-        """Path of the SQLite catalog."""
-        return self.data_dir / "Catalog.sqlite"
+        """Path of the SQLite catalog (CATALOG_PATH, else DATA_DIR/Catalog.sqlite)."""
+        return self.catalog_file or self.data_dir / "Catalog.sqlite"
 
     @property
     def raw_dir(self) -> Path:

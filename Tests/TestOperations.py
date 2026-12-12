@@ -95,3 +95,12 @@ def test_discovery_rule_prefers_unsearched_points() -> None:
     rule = DiscoveryPriorityRule(SETTINGS.priority, "s")
     items = [DiscoveryItem(0, 1), DiscoveryItem(5, 0), DiscoveryItem(2, 0)]
     assert [i.point_index for i in rule.order(items, NOW)] == [2, 5, 0]
+
+
+def test_catalog_path_defaults_to_the_data_dir_and_can_be_moved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from GameChatCollector.Settings import Settings
+
+    monkeypatch.delenv("CATALOG_PATH", raising=False)
+    assert Settings(_env_file=None, DATA_DIR=tmp_path).catalog_path == tmp_path / "Catalog.sqlite"
+    monkeypatch.setenv("CATALOG_PATH", str(tmp_path / "Ssd" / "Catalog.sqlite"))
+    assert Settings(_env_file=None, DATA_DIR=tmp_path).catalog_path == tmp_path / "Ssd" / "Catalog.sqlite"
