@@ -59,8 +59,14 @@ class AttributionStage:
         self._attribution.replace_curated_aliases({key: game_id for e in curated if (key := normalize_alias(e.alias)) and (game_id := resolver.aliases.get(key))})
         return resolver
 
-    def attribute(self, is_all: bool, max_videos: int | None = None) -> AttributionReport:
-        """Labels NORMALIZED videos (and already ATTRIBUTED ones when is_all) and moves them to ATTRIBUTED."""
+    def attribute(self, is_all: bool, max_videos: int | None = None, is_token_count: bool = True) -> AttributionReport:
+        """Labels NORMALIZED videos (and already ATTRIBUTED ones when is_all) and moves them to ATTRIBUTED.
+
+        Args:
+            is_all: Also re-label ATTRIBUTED videos.
+            max_videos: Videos to label (None: all).
+            is_token_count: Recount unresolved title tokens over every finished video (slow; alias-curation aid only).
+        """
         resolver = self.learn_games()
         extractors: list[EvidenceExtractor] = [ManualEvidenceExtractor(self._config_dir / "ManualSegments.csv"), ChapterEvidenceExtractor(resolver)]
         if self._vision_extractor is not None:
@@ -79,7 +85,8 @@ class AttributionStage:
             self._collection.save_video(video)
             self._collection.record_run(video.video_id, STAGE, "OK", started, self._clock())
             report.videos += 1
-        self._attribution.replace_unresolved_tokens(self._count_unresolved(resolver))
+        if is_token_count:
+            self._attribution.replace_unresolved_tokens(self._count_unresolved(resolver))
         report.labels = labels
         return report
 

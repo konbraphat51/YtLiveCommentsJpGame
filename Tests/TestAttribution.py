@@ -93,3 +93,13 @@ def test_stage_learns_games_from_cards_and_reports_unresolved_tokens(tmp_path: P
     assert attribution.list_unresolved_tokens(5) == [("謎のゲーム", 1)]
     video = collection.get_video("c")
     assert video is not None and video.state is VideoState.ATTRIBUTED
+
+
+def test_stage_can_skip_the_unresolved_token_count(tmp_path: Path) -> None:
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    attribution = AttributionRepository(tmp_path / "Catalog.sqlite")
+    collection.save_video(build_video(title="【謎のゲーム】初見", video_id="c"))
+
+    report = AttributionStage(collection, attribution, tmp_path, clock=lambda: NOW).attribute(is_all=False, is_token_count=False)
+
+    assert report.videos == 1 and attribution.list_unresolved_tokens(5) == []
