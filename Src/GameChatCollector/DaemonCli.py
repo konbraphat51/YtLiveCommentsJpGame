@@ -7,7 +7,7 @@ import signal
 import sys
 import threading
 import time
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from types import FrameType
@@ -37,6 +37,8 @@ from GameChatCollector.VisionWiring import build_frame_collector, build_vision_s
 UNBOUNDED_SLICES = 10_000
 LOG_BYTES = 5_000_000
 LOG_BACKUPS = 5
+# frames of a typical stream (3 per 30 minutes over about 5 hours); below this the vision budget is treated as spent
+MIN_AFFORDABLE_FRAMES = 30
 
 
 def wait_for_stop(stop_event: threading.Event, seconds: float) -> bool:
@@ -97,8 +99,14 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
         report = normalizer.normalize_pending(max(100, chat_videos))
         return StageOutcome(f"videos={report.videos} messages={report.messages} failed={report.failed}")
 
+    token_count_day: list[date] = []
+
     def attribute() -> StageOutcome:
-        report = attribution.attribute(False)
+        # the unresolved-token count reads every finished video and only guides alias curation, so once a day is enough
+        today = datetime.now(UTC).date()
+        is_token_count = today not in token_count_day
+        report = attribution.attribute(False, is_token_count=is_token_count)
+        token_count_day[:] = [today]
         return StageOutcome(f"videos={report.videos} games={report.games}")
 
     # RSS only lists recent uploads, so it is useless once the collection window has ended
@@ -129,6 +137,8 @@ def build_vision_stages(context: Context, stop_event: threading.Event, frame_vid
     def collect_frames() -> StageOutcome:
         # frames beyond what the vision budget can judge would only spend YouTube budget that chat could use
         affordable = vision.count_affordable_new_frames()
+        if affordable < MIN_AFFORDABLE_FRAMES:
+            return StageOutcome(f"skipped: the vision budget affords only {affordable} more frames")
         report = frames.collect(frame_videos, stop_event.is_set, max_frames=affordable)
         return StageOutcome(f"videos={report.videos} frames={report.frames} failed={report.failed} affordable={affordable} throttled={report.is_throttled}")
 
