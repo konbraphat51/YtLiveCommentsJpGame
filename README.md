@@ -5,6 +5,7 @@ A data-collection pipeline that builds a dataset of YouTube Live chat from Japan
 - Japanese: [README.ja.md](README.ja.md)
 - Design: [Docs/SystemDesign.md](Docs/SystemDesign.md)
 - Channel inclusion criteria and API priority rules: [Docs/ChannelPolicy.md](Docs/ChannelPolicy.md)
+- Stream selection written for a paper's methods section: [Docs/SelectionPolicyForPaper.md](Docs/SelectionPolicyForPaper.md)
 
 ## Status
 

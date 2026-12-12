@@ -5,6 +5,7 @@
 - 英語版(正): [README.md](README.md)
 - 設計書: [Docs/SystemDesign.ja.md](Docs/SystemDesign.ja.md)
 - チャンネルの包含基準とAPIの優先度ルール: [Docs/ChannelPolicy.ja.md](Docs/ChannelPolicy.ja.md)
+- 論文の方法の節に使える、対象配信の選定基準: [Docs/SelectionPolicyForPaper.ja.md](Docs/SelectionPolicyForPaper.ja.md)
 
 ## ステータス
 
