@@ -1,6 +1,6 @@
 # Channel Policy 1.1.0 Proposal
 
-> Accepted on 2026-12-08: every item (P1–P6) was accepted and is in force as policy 1.1.0 ([ChannelPolicy.md](ChannelPolicy.md)).
+> Accepted on 2026-12-08: every item (P1–P5) was accepted and is in force as policy 1.1.0 ([ChannelPolicy.md](ChannelPolicy.md)).
 
 This is a proposal, not the policy in force. Policy 1.0.0 ([ChannelPolicy.md](ChannelPolicy.md)) stays in force until the project owner accepts these changes. Then `Config/ChannelPolicy.yaml`, `ChannelPolicy.md` and `policy_version` are updated together.
 
@@ -9,14 +9,13 @@ This is a proposal, not the policy in force. Policy 1.0.0 ([ChannelPolicy.md](Ch
 
 ## Summary
 
-| #   | Topic                           | Proposal                                                                                     | Changes the 2026-11-24 cohort? |
-| --- | ------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------ |
-| P1  | Channels without game cards     | New review flag: `game_card_share = 0` sends a channel to the C6 review queue                | Up to 11 channels reviewed     |
-| P2  | Crane-game and pachinko streams | Out of scope ("game" means a video game); excluded through the C6 review                     | Included in P1                 |
-| P3  | C6 review scope                 | Review every cohort channel against the checklist, not only keyword-flagged ones             | About 250 decisions            |
-| P4  | C4 threshold                    | Keep 10,000 subscribers; keep reporting sensitivity                                          | No                             |
-| P5  | C5                              | Keep as a cheap guard; report its low selectivity                                            | No                             |
-| P6  | Frame coverage                  | Add a roster CSV source (an agency or VTuber list) to estimate coverage by capture–recapture | No (new candidates only)       |
+| #   | Topic                           | Proposal                                                                         | Changes the 2026-11-24 cohort? |
+| --- | ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------ |
+| P1  | Channels without game cards     | New review flag: `game_card_share = 0` sends a channel to the C6 review queue    | Up to 11 channels reviewed     |
+| P2  | Crane-game and pachinko streams | Out of scope ("game" means a video game); excluded through the C6 review         | Included in P1                 |
+| P3  | C6 review scope                 | Review every cohort channel against the checklist, not only keyword-flagged ones | About 250 decisions            |
+| P4  | C4 threshold                    | Keep 10,000 subscribers; keep reporting sensitivity                              | No                             |
+| P5  | C5                              | Keep as a cheap guard; report its low selectivity                                | No                             |
 
 ## P1: Channels Without Game Cards
 
@@ -42,12 +41,7 @@ C4 changes the cohort most (5k → 339, 10k → 253, 20k → 189 channels). 10,0
 
 334 of 370 measured channels had chat replay on every sampled stream, and only 5 fell below 0.50. C5 rarely binds, but it is cheap (no quota) and protects against channels that disable replay. Keep it unchanged.
 
-## P6: Frame Coverage
-
-All 1,274 candidates came from the search frame, so its coverage of the population is unknown. Add one roster source in `Config/ChannelCandidates.csv` (for example, the talent lists of major VTuber agencies). The overlap between the two sources gives a capture–recapture estimate of coverage. Inclusion is still decided only by C1–C6.
-
 ## Decisions Needed
 
-1. Accept or reject each of P1–P6.
+1. Accept or reject each of P1–P5.
 2. For P3: who reviews (the owner, or Claude by delegation as on 2026-12-07)?
-3. For P6: which roster to use.

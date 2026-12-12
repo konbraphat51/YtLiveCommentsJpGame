@@ -9,7 +9,7 @@ A data-collection pipeline that builds a dataset of YouTube Live chat from Japan
 
 ## Status
 
-Channel selection and the archive pipeline (Phase 1 MVP) are implemented: stream discovery (RSS and backfill), metadata and game cards, chat replay download, normalization, game attribution from chapters, game cards and titles, the versioned dataset export, the query layer, a continuous collector daemon and attribution-validation tooling. The current channel policy is 1.1.0; its 2026-11-24 cohort of 382 channels (237 from the search frame, 145 more from the hololive and nijisanji rosters) is in [Cohorts/Policy1.1.0_20261124/](Cohorts/Policy1.1.0_20261124/); the search frame is estimated to cover only about 14% of eligible channels ([Coverage.md](Cohorts/Policy1.1.0_20261124/Coverage.md)) (the 1.0.0 cohort of 248 channels stays in [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/)). Vision-based segmentation (frames classified by `gpt-5.4-mini`, see [Docs/Vision.md](Docs/Vision.md)) is implemented; live capture (Phase 3) and the persistent API work queue (`ApiScheduler`) are not built yet.
+Channel selection and the archive pipeline (Phase 1 MVP) are implemented: stream discovery (RSS and backfill), metadata and game cards, chat replay download, normalization, game attribution from chapters, game cards and titles, the versioned dataset export, the query layer, a continuous collector daemon and attribution-validation tooling. The current channel policy is 1.1.0; its 2026-11-24 cohort of 237 channels, all found by the Data API search frame, is in [Cohorts/Policy1.1.0_20261124/](Cohorts/Policy1.1.0_20261124/) (the 1.0.0 cohort of 248 channels stays in [Cohorts/Policy1.0.0_20261124/](Cohorts/Policy1.0.0_20261124/)). Vision-based segmentation (frames classified by `gpt-5.4-mini`, see [Docs/Vision.md](Docs/Vision.md)) is implemented; live capture (Phase 3) and the persistent API work queue (`ApiScheduler`) are not built yet.
 
 ## Setup (first time)
 
@@ -49,7 +49,7 @@ uv run collector channels check-chat --reference-date 2026-11-24
 uv run collector channels report --reference-date 2026-11-24
 ```
 
-To move a cohort to a new policy version whose C1–C5 rules are unchanged, carry the measurements over instead of measuring again (`channels carry-over --reference-date 2026-11-24 --from-version 1.0.0`). Roster candidates (`channel_id,source` rows such as `Config/RosterCandidates.csv`) are added with `channels import-candidates --csv <file>`; `channels coverage` then estimates frame coverage.
+To move a cohort to a new policy version whose C1–C5 rules are unchanged, carry the measurements over instead of measuring again (`channels carry-over --reference-date 2026-11-24 --from-version 1.0.0`).
 
 `check-chat` reads watch pages and needs a network where YouTube serves them (cloud IP addresses get a bot check). To continue the 2026-11-24 cohort on another machine without spending quota again, copy `Cohorts/Policy1.0.0_20261124/Catalog.sqlite` (a snapshot of the catalog) to `Data/Catalog.sqlite` first. After logging C6 decisions in `Config/ChannelTypeReviews.csv`, run `apply-reviews` and then `report` again.
 
@@ -117,30 +117,28 @@ uv run collector annotate evaluate Annotation/Round1.csv
 
 ## Important CLIs
 
-| Command                                | Purpose                                                                                               |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `collector channels discover`          | Adds candidates from `Config/ChannelCandidates.csv` and from the `search.list` frame (lane L4)        |
-| `collector channels evaluate`          | Measures candidates for C1–C4 and C6 (lane L3)                                                        |
-| `collector channels check-chat`        | Measures C5 (chat replay) from watch pages                                                            |
-| `collector channels carry-over`        | Copies an earlier policy version's measurements into the current version and re-judges them (offline) |
-| `collector channels import-candidates` | Adds candidates from a `channel_id,source` roster CSV (offline)                                       |
-| `collector channels coverage`          | Estimates frame coverage by capture–recapture between the search frame and roster sources             |
-| `collector channels apply-reviews`     | Re-judges stored evaluations after C6 review decisions (offline)                                      |
-| `collector channels report`            | Writes `ChannelEligibility.csv`, `Cohort.csv` and `Summary.md` under `Cohorts/`                       |
-| `collector channels activate`          | Makes the PASSED channels of a cohort the collected channels (offline)                                |
-| `collector collect discover`           | Registers new uploads of cohort channels from RSS (no quota)                                          |
-| `collector collect backfill`           | Registers past uploads slice by slice, round-robin over channels (lane L2)                            |
-| `collector collect metadata`           | Refreshes video metadata (lanes L1/L2) and reads game cards after streams end                         |
-| `collector collect chat`               | Downloads chat replays of finished game streams with yt-dlp                                           |
-| `collector collect normalize`          | Writes normalized, pseudonymized message Parquet files                                                |
-| `collector attribute`                  | Labels videos with game segments (offline; `--all` re-attributes everything)                          |
-| `collector run`                        | Runs discover, metadata, chat, normalize and attribute once                                           |
-| `collector daemon`                     | Collects continuously: discover, backfill, metadata, chat, normalize, attribute in a loop             |
-| `collector annotate sample`            | Writes a seeded, stratified sample of segments as an annotation CSV                                   |
-| `collector annotate evaluate`          | Scores an annotated CSV: accuracy per source (Wilson 95%), confusion table, Cohen's kappa             |
-| `collector export`                     | Writes a versioned dataset under `Dataset/` (Parquet, DuckDB views, manifest, datasheet)              |
-| `collector query`                      | Filters a dataset by game, comment, channel and time and writes the result                            |
-| `collector status`                     | Shows quota per lane, videos per state, recent failures and unresolved title tokens                   |
+| Command                            | Purpose                                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `collector channels discover`      | Adds candidates from `Config/ChannelCandidates.csv` and from the `search.list` frame (lane L4)        |
+| `collector channels evaluate`      | Measures candidates for C1–C4 and C6 (lane L3)                                                        |
+| `collector channels check-chat`    | Measures C5 (chat replay) from watch pages                                                            |
+| `collector channels carry-over`    | Copies an earlier policy version's measurements into the current version and re-judges them (offline) |
+| `collector channels apply-reviews` | Re-judges stored evaluations after C6 review decisions (offline)                                      |
+| `collector channels report`        | Writes `ChannelEligibility.csv`, `Cohort.csv` and `Summary.md` under `Cohorts/`                       |
+| `collector channels activate`      | Makes the PASSED channels of a cohort the collected channels (offline)                                |
+| `collector collect discover`       | Registers new uploads of cohort channels from RSS (no quota)                                          |
+| `collector collect backfill`       | Registers past uploads slice by slice, round-robin over channels (lane L2)                            |
+| `collector collect metadata`       | Refreshes video metadata (lanes L1/L2) and reads game cards after streams end                         |
+| `collector collect chat`           | Downloads chat replays of finished game streams with yt-dlp                                           |
+| `collector collect normalize`      | Writes normalized, pseudonymized message Parquet files                                                |
+| `collector attribute`              | Labels videos with game segments (offline; `--all` re-attributes everything)                          |
+| `collector run`                    | Runs discover, metadata, chat, normalize and attribute once                                           |
+| `collector daemon`                 | Collects continuously: discover, backfill, metadata, chat, normalize, attribute in a loop             |
+| `collector annotate sample`        | Writes a seeded, stratified sample of segments as an annotation CSV                                   |
+| `collector annotate evaluate`      | Scores an annotated CSV: accuracy per source (Wilson 95%), confusion table, Cohen's kappa             |
+| `collector export`                 | Writes a versioned dataset under `Dataset/` (Parquet, DuckDB views, manifest, datasheet)              |
+| `collector query`                  | Filters a dataset by game, comment, channel and time and writes the result                            |
+| `collector status`                 | Shows quota per lane, videos per state, recent failures and unresolved title tokens                   |
 
 ## Development
 

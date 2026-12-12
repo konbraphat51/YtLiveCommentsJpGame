@@ -14,7 +14,6 @@ Changes of 1.1.0 against 1.0.0 (rationale and evidence: [ChannelPolicyProposal1.
 - **C6 review for everyone (P3).** Every candidate that passes C1–C5 is `PENDING` on C6 until a row for it exists in `Config/ChannelTypeReviews.csv` (`channel_type.review_all: true`). Keyword flags stay as hints for the reviewer. Under 1.0.0 only flagged candidates needed a review.
 - **`no_game_card` flag (P1).** A candidate whose `game_card_share` is 0 over a C5 sample of at least 3 streams (`channel_type.no_game_card_min_sample: 3`) is flagged for review.
 - **Checklist question Q0 (P1, P2).** "Are most of the channel's Gaming-category streams of video games?" Crane games, pachinko and pachislot are out of scope, and a "no" is a C6 `FAIL` with reason `Q0: not video games`.
-- **Roster source (P6).** Candidates can be added from a roster CSV with source `roster:<name>`, and `collector channels coverage` estimates the eligible population by capture–recapture.
 - **Unchanged (P4, P5).** C1–C5 thresholds, the window, the classification and the search frame are the same as in 1.0.0, so 1.0.0 measurements can be carried over (`collector channels carry-over`). Setting `review_all: false` reproduces the 1.0.0 C6 behavior.
 
 ## 1. Principles
@@ -59,15 +58,10 @@ Why this shape:
 
 ### 3.2 Other Sources
 
-- `roster:<name>`: a roster of channels from outside YouTube search (for example the talent list of an agency), as a CSV with `channel_id,source[,note]` rows where `source` is `roster:<name>`. `collector channels import-candidates --csv <file>` (or `discover`, for `Config/ChannelCandidates.csv`) records the rows with that source in `candidate_discoveries`. Roster channels are measured and judged exactly like search candidates. The overlap between the search frame and the roster sources gives the coverage estimate of section 3.3.
-- `csv:<label>`: the older form, rows `channel_id,source_label,note`, recorded as `csv:<label>`. Not used in the 1.0.0 cohort.
+- `csv:<label>`: a curated list in `Config/ChannelCandidates.csv`, rows `channel_id,source_label,note`, read by `discover` and recorded as `csv:<label>`. Not used in the 2026-11-24 cohorts, so every candidate so far comes from the search frame.
 - Collab snowballing (channels mentioned in included channels' descriptions) is planned and not implemented yet.
 
 Every discovery is stored in `candidate_discoveries` with its source, so the composition of the frame by source can be reported. The source of each channel in the cohort is listed in the `sources` column.
-
-### 3.3 Coverage Estimate
-
-When at least one roster source exists, `collector channels coverage` (and the cohort `Summary.md`) estimates the number of eligible channels by capture–recapture. Let `n1` be the PASSED channels found by the search frame, `n2` those found by any roster source, and `m` those found by both. Chapman's bias-corrected Lincoln–Petersen estimate is `N = (n1+1)(n2+1)/(m+1) − 1`, with variance `(n1+1)(n2+1)(n1−m)(n2−m) / ((m+1)²(m+2))`. The report gives `N`, a 95% interval and the coverage of the search frame `n1 / N`. The estimate assumes the two sources find channels independently. Both favor active, well-known channels, so the true population is likely larger than `N`. Roster channels still must pass C1–C6 like any other candidate, and a roster never decides inclusion.
 
 ## 4. Inclusion Criteria
 
@@ -161,11 +155,11 @@ Consequences:
 
 `collector channels report` writes `Cohorts/Policy<version>_<YYYYMMDD>/`:
 
-| File                     | Content                                                                                                                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ChannelEligibility.csv` | Every evaluated candidate: status, stage, failed and pending criteria, measured values, C6 flags, sources                                                                                     |
-| `Cohort.csv`             | The rows with status `PASSED` or `PENDING`                                                                                                                                                    |
-| `Summary.md`             | Counts by stage, status and source; failure counts per criterion; quantiles of each metric; one-at-a-time sensitivity table; coverage estimate (when a roster source exists); C6 review queue |
+| File                     | Content                                                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ChannelEligibility.csv` | Every evaluated candidate: status, stage, failed and pending criteria, measured values, C6 flags, sources                                    |
+| `Cohort.csv`             | The rows with status `PASSED` or `PENDING`                                                                                                   |
+| `Summary.md`             | Counts by stage, status and source; failure counts per criterion; quantiles of each metric; one-at-a-time sensitivity table; C6 review queue |
 
 CSV files are UTF-8 with a BOM, so Excel on Windows opens them correctly. The full measurements (`metrics_json`) and the raw API responses stay in `Data/` (git-ignored).
 
@@ -194,7 +188,7 @@ These issues led to the changes of 1.1.0 (see the changelog): P3 (review everyon
 
 ## 9. Known Limitations
 
-- **Search frame.** The frame favors channels that stream often in the Gaming category and that the search ranking surfaces. Its coverage of the population is unknown. A roster source (section 3.2) enables a capture–recapture estimate of coverage (section 3.3).
+- **Search frame.** The frame favors channels that stream often in the Gaming category and that the search ranking surfaces. Its coverage of the population is unknown.
 - **Category as the game signal.** Game streams labeled with another category are missed. Talk streams labeled Gaming are counted. `game_card_share` from the C5 sample measures how often the label is backed by a game card.
 - **Premieres** longer than 15 minutes are counted as live streams.
 - **Subscriber counts** are rounded by the API to three significant figures.
