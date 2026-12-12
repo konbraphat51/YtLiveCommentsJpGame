@@ -17,13 +17,14 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from GameChatCollector.Attribution.GameSegmenter import RESOLVER_VERSION
+from GameChatCollector.Storage.CollectionRepository import ACTIVE_CHANNEL_CONDITION
 
 DIMENSION_QUERIES = {
-    "videos": "SELECT video_id, channel_id, title, published_at, actual_start, actual_end, category_id, game_card_channel_id, game_card_title, capture_mode, state FROM videos WHERE state = 'ATTRIBUTED'",
-    "channels": "SELECT channel_id, title, subscriber_count, policy_version, reference_date, group_name, is_vtuber, tags, is_active FROM channels",
+    "videos": "SELECT video_id, channel_id, title, published_at, actual_start, actual_end, category_id, game_card_channel_id, game_card_title, capture_mode, state FROM videos WHERE state = 'ATTRIBUTED' AND " + ACTIVE_CHANNEL_CONDITION,
+    "channels": "SELECT channel_id, title, subscriber_count, policy_version, reference_date, group_name, is_vtuber, tags, is_active FROM channels WHERE is_active = 1",
     "games": "SELECT game_id, canonical_title_ja, canonical_title_en, yt_topic_channel_id, igdb_id, wikidata_qid, genres, platforms, release_year, publisher, is_multiplayer FROM games",
     "game_aliases": "SELECT alias_normalized, game_id, origin FROM game_aliases",
-    "game_segments": "SELECT s.* FROM game_segments s JOIN videos v USING (video_id) WHERE v.state = 'ATTRIBUTED'",
+    "game_segments": "SELECT s.* FROM game_segments s JOIN videos v USING (video_id) WHERE v.state = 'ATTRIBUTED' AND v." + ACTIVE_CHANNEL_CONDITION,
     "channel_eligibility": "SELECT channel_id, policy_version, reference_date, evaluated_at, stage, status, failed_criteria, pending_criteria, criteria_json, metrics_json, manual_exclusion_reason FROM channel_eligibility",
 }
 
@@ -161,7 +162,7 @@ class DatasetExporter:
         self._clock = clock or (lambda: datetime.now(UTC))
 
     def export(self, version: str | None = None, include_unknown: bool = False, alias_hash: str = "", overwrite: bool = False) -> ExportReport:
-        """Exports every ATTRIBUTED video.
+        """Exports every ATTRIBUTED video of the channels still in the cohort.
 
         Args:
             version: Directory name (default vYYYYMMDD of today).

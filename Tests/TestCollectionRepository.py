@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from GameChatCollector.Domain.Video import CaptureMode, VideoState
+from GameChatCollector.Domain.Video import CaptureMode, CohortChannel, Video, VideoState
 from GameChatCollector.Selection.CohortActivator import CohortActivator, load_channel_attributes
 from GameChatCollector.Storage.CatalogRepository import CatalogRepository, EligibilityRecord
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
@@ -55,3 +55,13 @@ def test_activation_copies_passed_channels_with_curated_attributes(tmp_path: Pat
     assert set(channels) == {"UCpass", "UCold"}
     assert channels["UCpass"].group_name == "GroupA" and channels["UCpass"].is_vtuber is True and channels["UCpass"].tags == ("fps", "collab")
     assert channels["UCold"].uploads_playlist_id == "UUold"
+
+
+def test_videos_of_deactivated_channels_are_not_listed(tmp_path: Path) -> None:
+    collection = CollectionRepository(tmp_path / "Catalog.sqlite")
+    for channel_id in ("UCkept", "UCleft"):
+        collection.upsert_channel(CohortChannel(channel_id, channel_id, 20000, "1.0.0", "2026-11-24"), NOW)
+        collection.save_video(Video(f"v-{channel_id}", channel_id, VideoState.ENDED, NOW))
+    collection.save_video(Video("v-unknown", "UCunregistered", VideoState.ENDED, NOW))
+    collection.deactivate_channels_except({"UCkept"})
+    assert {v.video_id for v in collection.list_videos([VideoState.ENDED])} == {"v-UCkept", "v-unknown"}

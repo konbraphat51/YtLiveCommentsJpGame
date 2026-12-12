@@ -72,6 +72,9 @@ MIGRATIONS = {
     "videos": {"discovery_source": "TEXT NOT NULL DEFAULT 'rss'"},
 }
 
+# keeps a video unless its channel was deactivated (videos of channels that left the cohort are no longer processed or exported)
+ACTIVE_CHANNEL_CONDITION = "channel_id NOT IN (SELECT channel_id FROM channels WHERE is_active = 0)"
+
 VIDEO_COLUMNS = (
     "video_id",
     "channel_id",
@@ -243,9 +246,9 @@ class CollectionRepository:
         return self._to_video(row) if row else None
 
     def list_videos(self, states: Iterable[VideoState], limit: int | None = None) -> list[Video]:
-        """Returns videos in the given states, oldest discovery first."""
+        """Returns videos in the given states, oldest discovery first, leaving out videos of channels that left the cohort."""
         names = [s.value for s in states]
-        query = f"SELECT * FROM videos WHERE state IN ({', '.join('?' * len(names))}) ORDER BY discovered_at, video_id"
+        query = f"SELECT * FROM videos WHERE state IN ({', '.join('?' * len(names))}) AND {ACTIVE_CHANNEL_CONDITION} ORDER BY discovered_at, video_id"
         params: list[Any] = list(names)
         if limit is not None:
             query += " LIMIT ?"
