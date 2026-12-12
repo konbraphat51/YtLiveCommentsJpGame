@@ -21,7 +21,6 @@ from GameChatCollector.Selection.ChannelEligibilityEvaluator import ChannelEligi
 from GameChatCollector.Selection.ChatReplayChecker import ChatReplayChecker
 from GameChatCollector.Selection.CohortActivator import CohortActivator, load_channel_attributes
 from GameChatCollector.Selection.CohortReporter import CohortReporter
-from GameChatCollector.Selection.CoverageEstimator import CoverageEstimator
 from GameChatCollector.Selection.EligibilityCriteria import build_default_criteria
 from GameChatCollector.Sources.WatchPageScraper import WatchPageScraper
 from GameChatCollector.VisionCli import register_vision_commands
@@ -43,26 +42,10 @@ def import_csv_candidates(context: Context, path: Path, now: datetime) -> int:
     return sum(context.repository.add_discovery(c.channel_id, c.discovery_source, "csv", c.evidence_titles[0] if c.evidence_titles else "", now) for c in CsvCandidateSource(path).discover())
 
 
-@channels_app.command("import-candidates")
-def import_candidates(csv_path: Annotated[Path | None, typer.Option("--csv", help="CSV with channel_id,source[,note] rows, e.g. source roster:hololive (default: Config/ChannelCandidates.csv).")] = None) -> None:
-    """Adds the channels of a roster CSV as candidates, recording its source (offline, no API calls)."""
-    context = Context()
-    path = csv_path or context.settings.config_dir / "ChannelCandidates.csv"
-    typer.echo(f"new candidates={import_csv_candidates(context, path, datetime.now(UTC))}")
-
-
 @channels_app.command("carry-over")
 def carry_over(reference_date: ReferenceOption, from_version: Annotated[str, typer.Option(help="Earlier policy version whose measurements are reused.")]) -> None:
     """Copies and re-judges the evaluations of an earlier policy version under the current one (offline)."""
     typer.echo(f"carried over {Context().build_carry_over().carry_over(from_version, reference_date)} evaluations")
-
-
-@channels_app.command("coverage")
-def estimate_coverage(reference_date: ReferenceOption) -> None:
-    """Prints the capture-recapture estimate of the eligible population from the search and roster sources (offline)."""
-    context = Context()
-    records = list(context.repository.iterate_eligibility(context.policy.policy_version, reference_date))
-    typer.echo("\n".join(CoverageEstimator.format_markdown(CoverageEstimator().estimate(records, context.repository.list_candidates()))))
 
 
 @channels_app.command("discover")
