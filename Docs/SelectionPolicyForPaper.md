@@ -10,7 +10,7 @@ A short subsection on stream selection for the methods section of a paper that u
 
 We selected streams in two steps: first a cohort of channels, then the streams of those channels.
 
-**Channels.** We found candidate channels with YouTube Data API searches for completed live streams in the Gaming category in the Japan region. The searches were spread evenly over days, hours and query terms within the 28 days before the reference date of 2026-11-24 (Rieder et al. 2025; Efstratiou 2025). Every candidate was judged by the same six criteria over the 180 days before the reference date:
+**Channels.** We found candidate channels with YouTube Data API searches for completed live streams in the Gaming category in the Japan region. The searches were spread evenly over days, hours and query terms within the 28 days before the reference date of 2026-11-24. The query terms were four, used in rotation: no term (an empty query), 配信 ("stream"), 実況 ("let's play"), and ゲーム ("game") (Rieder et al. 2025; Efstratiou 2025). Every candidate was judged by the same six criteria over the 180 days before the reference date:
 
 - (C1) at least 80% of its live-stream titles contain kana;
 - (C2) at least 8 game streams, that is, live streams of 15 minutes or more in the Gaming category;
