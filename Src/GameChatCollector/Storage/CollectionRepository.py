@@ -261,8 +261,8 @@ class CollectionRepository:
         return [(row["c"], row["t"] or "") for row in rows]
 
     def count_videos_by_state(self) -> dict[str, int]:
-        """Returns the number of videos per state."""
-        return {row["state"]: int(row["n"]) for row in self._connection.execute("SELECT state, COUNT(*) AS n FROM videos GROUP BY state")}
+        """Returns the number of videos per state, leaving out videos of channels that left the cohort."""
+        return {row["state"]: int(row["n"]) for row in self._connection.execute(f"SELECT state, COUNT(*) AS n FROM videos WHERE {ACTIVE_CHANNEL_CONDITION} GROUP BY state")}
 
     @staticmethod
     def _to_values(video: Video) -> tuple[Any, ...]:

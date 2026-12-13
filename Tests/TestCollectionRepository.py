@@ -65,3 +65,4 @@ def test_videos_of_deactivated_channels_are_not_listed(tmp_path: Path) -> None:
     collection.save_video(Video("v-unknown", "UCunregistered", VideoState.ENDED, NOW))
     collection.deactivate_channels_except({"UCkept"})
     assert {v.video_id for v in collection.list_videos([VideoState.ENDED])} == {"v-UCkept", "v-unknown"}
+    assert collection.count_videos_by_state() == {"ENDED": 2}
