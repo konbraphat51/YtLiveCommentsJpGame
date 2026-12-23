@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -39,6 +41,8 @@ LOG_BYTES = 5_000_000
 LOG_BACKUPS = 5
 # frames of a typical stream (3 per 30 minutes over about 5 hours); below this the vision budget is treated as spent
 MIN_AFFORDABLE_FRAMES = 30
+# stops the running daemon (gracefully, then by force) and starts the Task Scheduler task again
+RESTART_SCRIPT = Path(__file__).resolve().parents[2] / "Scripts" / "RestartCollector.ps1"
 
 
 def wait_for_stop(stop_event: threading.Event, seconds: float) -> bool:
@@ -197,6 +201,22 @@ def run_daemon(
             indicator.close()
 
 
+def build_restart_command(script: Path) -> list[str]:
+    """Returns the hidden PowerShell command line that runs the restart script."""
+    return ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(script)]
+
+
+def launch_restart(script: Path) -> None:
+    """Starts the restart script detached, so that it outlives this process when it stops the daemon."""
+    command = build_restart_command(script)
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+    try:
+        # leave the Task Scheduler job, which ends together with the daemon
+        subprocess.Popen(command, creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, close_fds=True)
+    except OSError:
+        subprocess.Popen(command, creationflags=flags, close_fds=True)
+
+
 def start_tray(context: Context, log_path: Path, stop_event: threading.Event) -> TrayIndicator | None:
     """Shows the tray icon; returns None (and logs why) where no tray is available."""
 
@@ -204,8 +224,19 @@ def start_tray(context: Context, log_path: Path, stop_event: threading.Event) ->
         LOGGER.info("stop requested from the tray; finishing the current stage")
         stop_event.set()
 
+    def restart_from_tray() -> None:
+        LOGGER.info("restart requested from the tray; stopping, then starting task again")
+        try:
+            launch_restart(RESTART_SCRIPT)
+        except OSError:
+            LOGGER.exception("restart script could not be started; the daemon keeps running")
+            return
+        stop_event.set()
+
+    # the restart goes through Task Scheduler and PowerShell, so it exists only on Windows
+    on_restart = restart_from_tray if os.name == "nt" and RESTART_SCRIPT.exists() else None
     try:
-        indicator = TrayIndicator(UiText(context.settings.ui_language), log_path, stop_from_tray)
+        indicator = TrayIndicator(UiText(context.settings.ui_language), log_path, stop_from_tray, on_restart)
         indicator.start()
     except Exception:
         LOGGER.exception("tray icon unavailable; continuing without it")

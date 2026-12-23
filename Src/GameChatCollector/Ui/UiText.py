@@ -14,6 +14,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "starting": "Starting",
         "open_log": "Open log",
         "stop": "Stop collecting",
+        "restart": "Restart collector",
     },
     "ja": {
         "app": "GameChatCollector",
@@ -24,6 +25,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "starting": "起動中",
         "open_log": "ログを開く",
         "stop": "収集を停止",
+        "restart": "再起動",
     },
 }
 

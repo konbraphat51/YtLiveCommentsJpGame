@@ -32,20 +32,26 @@ def describe_status(status: DaemonStatus, text: UiText) -> tuple[TrayState, str]
 class TrayIndicator:
     """Owns the pystray icon; update() is the DaemonLoop observer."""
 
-    def __init__(self, text: UiText, log_path: Path, on_stop: Callable[[], None]) -> None:
+    def __init__(self, text: UiText, log_path: Path, on_stop: Callable[[], None], on_restart: Callable[[], None] | None = None) -> None:
         """Creates the icon (not yet shown).
 
         Args:
             text: Localized strings.
             log_path: File opened by the "Open log" menu item.
             on_stop: Called by the "Stop collecting" menu item.
+            on_restart: Called by the "Restart" menu item; the item is hidden when None.
         """
         import pystray  # imported here so that headless machines can run the daemon without a tray
 
         self._text = text
         self._log_path = log_path
         self._on_stop = on_stop
-        menu = pystray.Menu(pystray.MenuItem(text.get("open_log"), self._open_log), pystray.MenuItem(text.get("stop"), self._stop))
+        self._on_restart = on_restart
+        items = [pystray.MenuItem(text.get("open_log"), self._open_log)]
+        if on_restart is not None:
+            items.append(pystray.MenuItem(text.get("restart"), self._restart))
+        items.append(pystray.MenuItem(text.get("stop"), self._stop))
+        menu = pystray.Menu(*items)
         self._icon: Any = pystray.Icon("GameChatCollector", draw_icon(TrayState.STARTING), f"{text.get('app')}: {text.get('starting')}", menu)
         self._state = TrayState.STARTING
 
@@ -73,3 +79,8 @@ class TrayIndicator:
     def _stop(self) -> None:
         """Asks the daemon to stop after the current stage."""
         self._on_stop()
+
+    def _restart(self) -> None:
+        """Asks for a restart of the whole daemon."""
+        if self._on_restart is not None:
+            self._on_restart()

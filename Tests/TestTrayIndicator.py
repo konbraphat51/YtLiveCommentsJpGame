@@ -37,3 +37,17 @@ def test_each_state_is_drawn_in_its_colour() -> None:
 def test_unknown_language_follows_the_system_and_falls_back_to_english() -> None:
     assert UiText("auto").language in ("en", "ja")
     assert UiText("ja").get("stop") == "収集を停止"
+
+
+def test_restart_item_is_localized() -> None:
+    assert UiText("en").get("restart") == "Restart collector"
+    assert UiText("ja").get("restart") == "再起動"
+
+
+def test_restart_runs_the_script_in_hidden_powershell() -> None:
+    from GameChatCollector.DaemonCli import RESTART_SCRIPT, build_restart_command
+
+    command = build_restart_command(RESTART_SCRIPT)
+    assert command[0] == "powershell.exe"
+    assert command[-2:] == ["-File", str(RESTART_SCRIPT)]
+    assert RESTART_SCRIPT.exists()
