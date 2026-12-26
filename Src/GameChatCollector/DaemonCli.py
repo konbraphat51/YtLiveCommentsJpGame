@@ -171,9 +171,7 @@ def run_daemon(
     context = Context()
     log_path = context.settings.data_dir / "Logs" / "Daemon.log"
     configure_logging(log_path)
-    # no stage has started yet, so whatever is unfinished was left by an earlier crash or shutdown
-    cleanup = StartupCleaner(context.settings.data_dir).clean()
-    LOGGER.info("startup cleanup: partial_files=%d clips=%d scratch_dirs=%d", cleanup.partial_files, cleanup.clips, cleanup.scratch_dirs)
+    start_cleanup(StartupCleaner(context.settings.data_dir))
     stop_event = threading.Event()
     indicator = start_tray(context, log_path, stop_event) if tray else None
     observer = indicator.update if indicator else None
@@ -199,6 +197,22 @@ def run_daemon(
     finally:
         if indicator is not None:
             indicator.close()
+
+
+def start_cleanup(cleaner: StartupCleaner) -> threading.Thread:
+    """Runs cleaner in the background, because searching all of Data/ can take most of an hour on a USB disk."""
+
+    def clean() -> None:
+        try:
+            report = cleaner.clean()
+        except OSError:
+            LOGGER.exception("startup cleanup failed; leftovers stay until the next start")
+            return
+        LOGGER.info("startup cleanup: partial_files=%d clips=%d scratch_dirs=%d", report.partial_files, report.clips, report.scratch_dirs)
+
+    thread = threading.Thread(target=clean, name="startup-cleanup", daemon=True)
+    thread.start()
+    return thread
 
 
 def build_restart_command(script: Path) -> list[str]:
