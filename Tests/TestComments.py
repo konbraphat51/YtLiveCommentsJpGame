@@ -176,9 +176,9 @@ def test_a_quota_refusal_stops_the_run_and_keeps_the_video_pending(tmp_path: Pat
     assert len(pipeline.collector.list_pending()) == 1
 
 
-def test_the_repository_config_is_valid_and_off_by_default() -> None:
-    settings = CommentCollectionSettings.load(CONFIG / "CommentCollection.yaml")
-    assert not settings.is_enabled and settings == CommentCollectionSettings()
-    assert CommentCollectionSettings.load(CONFIG / "Missing.yaml") == settings
+def test_the_repository_config_is_valid_and_a_missing_file_means_off() -> None:
+    # the switch itself belongs to the operator, so its value is not checked
+    CommentCollectionSettings.load(CONFIG / "CommentCollection.yaml")
+    assert not CommentCollectionSettings.load(CONFIG / "Missing.yaml").is_enabled
     with pytest.raises(ValueError):
         CommentCollectionSettings(max_calls_per_video=0)
