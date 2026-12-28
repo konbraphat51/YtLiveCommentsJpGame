@@ -1,6 +1,6 @@
 # Collection of the comments posted under the archives after the streams (Docs/SystemDesign.md section 17).
 # The daemon collects comments only when this is true; `collector collect comments` works either way.
-is_enabled: false
+is_enabled: true
 # A stream is read once, at least this many days after it ended, so that late comments are included.
 min_age_days: 14
 # Data API calls (1 unit each, 100 comments) allowed for one video; larger ones are marked as truncated.
