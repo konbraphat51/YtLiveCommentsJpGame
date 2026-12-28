@@ -106,9 +106,9 @@ def export_dataset(
     """Exports every ATTRIBUTED video as a versioned star-schema dataset."""
     context = Context()
     alias_hash = context.build_attribution_stage().learn_games().dictionary_hash
-    exporter = DatasetExporter(context.settings.catalog_path, context.settings.normalized_messages_dir, context.settings.dataset_dir, context.settings.config_dir)
+    exporter = DatasetExporter(context.settings.catalog_path, context.settings.normalized_messages_dir, context.settings.normalized_comments_dir, context.settings.dataset_dir, context.settings.config_dir)
     report = exporter.export(version, include_unknown, alias_hash, overwrite)
-    typer.echo(f"wrote {report.directory} videos={report.videos} messages={report.messages}")
+    typer.echo(f"wrote {report.directory} videos={report.videos} messages={report.messages} comments={report.comments}")
 
 
 def query_dataset(

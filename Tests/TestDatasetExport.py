@@ -8,17 +8,22 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
+from GameChatCollector.Domain.Comment import CommentState
 from GameChatCollector.Domain.Video import CaptureMode, CohortChannel, Video, VideoState
 from GameChatCollector.Query.DatasetQuery import DatasetQuery, load_preset
 from GameChatCollector.Stages.AttributionStage import AttributionStage
 from GameChatCollector.Stages.ChatNormalizer import ChatNormalizer
+from GameChatCollector.Stages.CommentNormalizer import CommentNormalizer
 from GameChatCollector.Stages.DatasetExporter import DatasetExporter
 from GameChatCollector.Storage.AttributionRepository import AttributionRepository
 from GameChatCollector.Storage.CatalogRepository import CatalogRepository
 from GameChatCollector.Storage.CollectionRepository import CollectionRepository
+from GameChatCollector.Storage.CommentRepository import CommentRepository
+from GameChatCollector.Storage.RawStore import RawStore
 from GameChatCollector.Text.AuthorPseudonymizer import AuthorPseudonymizer
 from GameChatCollector.Text.TextFeatureExtractor import TextFeatureExtractor
 
@@ -56,8 +61,17 @@ def dataset(tmp_path: Path) -> Path:
     ChatNormalizer(collection, normalized, AuthorPseudonymizer("k" * 16), TextFeatureExtractor(), clock=lambda: NOW).normalize_pending(10)
     report = AttributionStage(collection, attribution, config, clock=lambda: NOW).attribute(is_all=False)
     assert report.videos == 1
-    export = DatasetExporter(catalog, normalized, tmp_path / "Dataset", config, clock=lambda: NOW).export(alias_hash="abc")
-    assert export.messages == 6 and export.directory.name == "v20261207"
+    comments = CommentRepository(catalog)
+    raw_store = RawStore(tmp_path / "Data" / "Raw")
+    snippet = {"textDisplay": "マリカ神回", "authorChannelId": {"value": "UCviewer1"}, "publishedAt": "2026-12-02T00:00:00Z"}
+    page = {"response": {"items": [{"kind": "youtube#commentThread", "id": "c1", "snippet": {"totalReplyCount": 0, "topLevelComment": {"id": "c1", "snippet": snippet}}}]}}
+    path, digest = raw_store.put_json_lines("Comments/vid1/x.jsonl", [page])
+    collection.record_artifact(raw_store.to_key(path), "vid1", "comments", digest, NOW)
+    comments.save_result("vid1", CommentState.FETCHED, NOW)
+    comment_dir = tmp_path / "Data" / "Normalized" / "Comments"
+    CommentNormalizer(collection, comments, raw_store, comment_dir, AuthorPseudonymizer("k" * 16), TextFeatureExtractor(), clock=lambda: NOW).normalize_pending(10)
+    export = DatasetExporter(catalog, normalized, comment_dir, tmp_path / "Dataset", config, clock=lambda: NOW).export(alias_hash="abc")
+    assert export.messages == 6 and export.comments == 1 and export.directory.name == "v20261207"
     return export.directory
 
 
@@ -101,3 +115,17 @@ def test_stats_views_aggregate_by_game(dataset: Path) -> None:
     stats = {row[0]: row for row in connection.execute("SELECT game_id, streams, stream_hours, messages FROM v_game_stats").fetchall()}
     assert stats["g:minecraft"][1] == 1 and abs(stats["g:minecraft"][2] - 50 / 60) < 1e-9 and stats["g:minecraft"][3] == 2
     assert connection.execute("SELECT COUNT(*) FROM v_channel_game_matrix").fetchone() == (2,)
+
+
+def test_comments_are_exported_with_every_game_of_the_stream(dataset: Path) -> None:
+    connection = DatasetQuery.open(dataset)._require_connection()
+    row = connection.execute("SELECT comment_id, video_id, channel_id, channel_title, game_ids, author_key FROM v_comments").fetchall()
+    assert row == [("c1", "vid1", "UCstreamer", "配信者", ["g:minecraft", "g:mariokart"], AuthorPseudonymizer("k" * 16).pseudonymize("UCviewer1"))]
+    assert connection.execute("SELECT state, comment_count, is_truncated FROM video_comments").fetchone() == ("NORMALIZED", 1, False)
+    assert json.loads((dataset / "MANIFEST.json").read_text(encoding="utf-8"))["row_counts"]["comments"] == 1
+
+
+def test_a_dataset_without_comments_gets_an_empty_comment_table(tmp_path: Path) -> None:
+    exporter = DatasetExporter(tmp_path / "Catalog.sqlite", tmp_path, tmp_path, tmp_path, tmp_path)
+    assert exporter._write_comments(tmp_path, {"video_comments": pa.table({"video_id": [], "state": [], "comment_count": []})}) == 0
+    assert pq.read_table(tmp_path / "comments.parquet").schema.names[-1] == "channel_id"
