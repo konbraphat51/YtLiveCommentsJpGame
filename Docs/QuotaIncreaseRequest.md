@@ -19,7 +19,7 @@ A ready-to-submit draft for Google's "YouTube API Services - Audit and Quota Ext
 The client is a non-commercial, academic research tool. It builds a dataset of **live-stream chat of Japanese game streamers**, in which every chat message is linked to the game being played at that moment, so that researchers can study how audiences talk about different games (language use, reactions, community dynamics).
 
 - No end-user application, no advertising, no monetization, no redistribution of YouTube videos or thumbnails.
-- The Data API is used only for public metadata: channel statistics, upload lists, video metadata (title, category, live-streaming details, duration). Chat messages are not available through the Data API and are read from the public chat replay of finished streams, at a low request rate.
+- The Data API is used only for public metadata: channel statistics, upload lists, video metadata (title, category, live-streaming details, duration) and for the public comments posted under collected streams. Chat messages are not available through the Data API and are read from the public chat replay of finished streams, at a low request rate.
 - Output is an analysis dataset in which commenters are pseudonymized (below). Planned release: aggregated statistics and a pseudonymized dataset for research use only, subject to the terms of service and the applicable ethics review `<ETHICS REVIEW / IRB REFERENCE, if any>`.
 
 ## 3. Compliance
@@ -53,6 +53,7 @@ Estimated need (measured on 2026-12-08 where stated; the rest are assumptions). 
 | Ongoing: new uploads per day (measured 2026-12-08: about 300, of which about 135 are ended Gaming streams), 3 refetches each                           | 300 x 3 / 50     | about 18 per day    |
 | One-off backfill, uploads playlists (assumption: 1,500 uploads per channel on average)                                                                 | 248 x 1,500 / 50 | about 7,440         |
 | One-off backfill, metadata of the backfilled videos                                                                                                    | 248 x 1,500 / 50 | about 7,440         |
+| One-off: comments under the collected streams (measured 2026-12-29: about 1.04 calls per stream)                                                       | 44,132 x 1.04    | about 46,000        |
 | Candidate discovery for new cohorts: 100 `search.list` calls per day                                                                                   | 100 x 100        | 10,000 per day      |
 | Eligibility measurement: `channels.list` + `playlistItems.list` + `videos.list` per candidate (assumption: 300 candidates per day, about 4 calls each) | 300 x 4          | about 1,200 per day |
 

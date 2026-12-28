@@ -18,6 +18,7 @@
 | **時間区間(セグメント)単位**でのゲーム紐づけ                                                   | ビン幅(既定30分)より細かい映像ベースの区間分割   |
 | 間引いて取得した静止画を、OpenAIの安価な画像対応モデルで判定し、ゲーム実況区間をおおまかに特定 | 映像・音声全体のダウンロード、文字起こし         |
 | チャット本文、スパチャ、メンバーシップ、ステッカー、絵文字                                     |                                                  |
+| 配信後にアーカイブへ投稿されたコメント(17節。出力データセットには未収録)                       |                                                  |
 
 ### 1.2 要件
 
@@ -51,6 +52,7 @@
 | 指定時刻の静止画               | `yt-dlp` で映像のみのURLを解決し、`ffmpeg -ss <t> -i <url> -frames:v 1` で1枚取得 | 1枚ごとに、ごく一部のデータしか転送しない。代替手段として、ストーリーボード(シークバーのプレビュー画像。`sb*` フォーマット)も使える |
 | 画面に映っている内容の判定     | OpenAIの安価な画像対応モデル(`detail: "low"`、Structured Outputs)                 | トークン単位の従量課金。結果を急がない場合は Batch API の方が安い                                                                   |
 | 終了済み配信のチャット         | `yt-dlp`(`live_chat`)または `chat-downloader` によるチャットリプレイ              | クォータを消費しない。各メッセージに `videoOffsetTimeMsec` がある。モデレーターが削除したメッセージは含まれない                     |
+| アーカイブへのコメント         | Data API の `commentThreads.list` と `comments.list`                              | スレッド100件ごとに1ユニット。スレッドに含まれない返信は、100件ごとにさらに1ユニット。投稿時刻はあるが、動画内の位置はない          |
 | 配信中のチャット               | `chat-downloader` / `pytchat`                                                     | アーカイブを削除・非公開化する配信者向けに必要                                                                                      |
 
 ## 3. 全体構成
@@ -125,13 +127,13 @@ Data API のクォータは既定で1日 10,000 unit で、**太平洋時間の0
 
 **レーン(1日の予算の配分)。** 既定の配分は `Config/ApiQuota.yaml` の `steady` プロファイルです。最初のコホートを作る間だけ、`bootstrap` プロファイル(L3 60%、L4 30%)を使います。各レーンには配分の分を保証します。決まった時刻(既定: リセットの4時間前)までに使われなかった配分は、クォータを無駄にしないよう、レーンの順番に従って残りのレーンへ回します。安全のための予備(既定5%)は、自動では使いません。
 
-| レーン          | 既定の配分 | 作業内容                                                                                                         | この順位の理由                                                                                     |
-| --------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| L1 運用         | 30%        | コホートのチャンネルの新着動画に対する `videos.list`、予定開始前のライブ状態の確認、配信終了後のメタデータ再取得 | 時間に追われる作業で、逃すとデータを失う(再取得しなかったチャプター、始まらなかったライブ収集など) |
-| L2 バックフィル | 40%        | コホートのチャンネルの過去配信に対する `playlistItems.list` + `videos.list`                                      | 過去分のデータセットを作る。待たせてもよいが、均等に進めたい                                       |
-| L3 適格性評価   | 20%        | 候補チャンネルの C1〜C5 の測定(4.2節)                                                                            | コホートを広げ、維持する                                                                           |
-| L4 探索         | 5%         | 新しい候補を探す `search.list`(1回100 unit)                                                                      | 最も高価で、最も急がない                                                                           |
-| 予備            | 5%         | 手動作業や緊急時用                                                                                               |                                                                                                    |
+| レーン          | 既定の配分 | 作業内容                                                                                                            | この順位の理由                                                                                     |
+| --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| L1 運用         | 30%        | コホートのチャンネルの新着動画に対する `videos.list`、予定開始前のライブ状態の確認、配信終了後のメタデータ再取得    | 時間に追われる作業で、逃すとデータを失う(再取得しなかったチャプター、始まらなかったライブ収集など) |
+| L2 バックフィル | 40%        | コホートのチャンネルの過去配信に対する `playlistItems.list` + `videos.list`。配信後に投稿されたコメントの取得(17節) | 過去分のデータセットを作る。待たせてもよいが、均等に進めたい                                       |
+| L3 適格性評価   | 20%        | 候補チャンネルの C1〜C5 の測定(4.2節)                                                                               | コホートを広げ、維持する                                                                           |
+| L4 探索         | 5%         | 新しい候補を探す `search.list`(1回100 unit)                                                                         | 最も高価で、最も急がない                                                                           |
+| 予備            | 5%         | 手動作業や緊急時用                                                                                                  |                                                                                                    |
 
 **各レーン内の優先度ルール。** 正確な並べ替えキーとパラメータは [ChannelPolicy.ja.md](ChannelPolicy.ja.md) 6節にあります。ルールは並べ替え用のキーを作ります。同じ順位になった場合は `hash(channel_id + salt)` で決めます。これは再現可能な疑似乱数の順序です。登録者数や再生数のような人気の指標は、優先度には**決して使いません**。途中でクォータが尽きたときに、データセットが大手チャンネルに偏ってしまうからです。
 
@@ -352,10 +354,12 @@ Data/
     Frames/{video_id}/{offset_ms}.jpg
     Vision/{video_id}/{model}_{prompt_version}/{bin_start_ms}.json
   Normalized/Messages/video_id={video_id}/part-0.parquet
+  Normalized/Comments/video_id={video_id}/part-0.parquet   # 事後コメント
 Dataset/vYYYYMMDD/...
 Config/
   ChannelPolicy.yaml      # 包含基準・観測期間・検索語
   ApiQuota.yaml           # レーン配分とプロファイル・配分を回す時刻・予備・待機期間・呼び出しコスト
+  CommentCollection.yaml  # 事後コメント取得のオン・オフと上限
   ChannelCandidates.csv
   ChannelTypeReviews.csv  # C6 の人手判定の記録
   Channels.csv            # キュレーションした属性のみ
@@ -456,19 +460,20 @@ Docs/
 
 Phase 1(アーカイブ収集の MVP)は実装済みです。この節では、設計と実際のコードの対応と、上の設計と異なる点をまとめます。Phase 0 の結果は [ResearchNotes/20261207_Phase0Spike.md](../ResearchNotes/20261207_Phase0Spike.md) にあります。
 
-| ステージ                           | モジュール                                                                                                             | CLI                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1 コホート → 収集対象のチャンネル  | `Selection/CohortActivator.py`                                                                                         | `channels activate`            |
-| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`、`Sources/RssClient.py`                                                                   | `collect discover`、`backfill` |
-| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`、`Sources/WatchPageScraper.py`                                                           | `collect metadata`             |
-| 4 `ChatCollector`                  | `Stages/ChatCollector.py`、`Sources/ChatSources.py`(`ReplayChatSource`)                                                | `collect chat`                 |
-| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`、`Text/ChatMessageParser.py`、`Text/TextFeatureExtractor.py`、`Text/AuthorPseudonymizer.py` | `collect normalize`            |
-| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`、`Attribution/*.py`                                                                       | `attribute`                    |
-| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                       |
-| 検索の層                           | `Query/DatasetQuery.py`、`Query/QueryFilters.py`                                                                       | `query`                        |
-| 常時収集                           | `Operations/DaemonLoop.py`、`DaemonCli.py`                                                                             | `daemon`                       |
-| 紐づけの検証                       | `Annotation/*.py`、`AnnotationCli.py`                                                                                  | `annotate sample`、`evaluate`  |
-| 方針 1.1.0 の対応                  | `Selection/PolicyCarryOver.py`                                                                                         | `carry-over`                   |
+| ステージ                           | モジュール                                                                                                                                       | CLI                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| 1 コホート → 収集対象のチャンネル  | `Selection/CohortActivator.py`                                                                                                                   | `channels activate`                      |
+| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`、`Sources/RssClient.py`                                                                                             | `collect discover`、`backfill`           |
+| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`、`Sources/WatchPageScraper.py`                                                                                     | `collect metadata`                       |
+| 4 `ChatCollector`                  | `Stages/ChatCollector.py`、`Sources/ChatSources.py`(`ReplayChatSource`)                                                                          | `collect chat`                           |
+| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`、`Text/ChatMessageParser.py`、`Text/TextFeatureExtractor.py`、`Text/AuthorPseudonymizer.py`                           | `collect normalize`                      |
+| 事後コメント                       | `Stages/CommentCollector.py`、`Stages/CommentNormalizer.py`、`Sources/CommentReader.py`、`Text/CommentParser.py`、`Storage/CommentRepository.py` | `collect comments`、`normalize-comments` |
+| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`、`Attribution/*.py`                                                                                                 | `attribute`                              |
+| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                                                      | `export`                                 |
+| 検索の層                           | `Query/DatasetQuery.py`、`Query/QueryFilters.py`                                                                                                 | `query`                                  |
+| 常時収集                           | `Operations/DaemonLoop.py`、`DaemonCli.py`                                                                                                       | `daemon`                                 |
+| 紐づけの検証                       | `Annotation/*.py`、`AnnotationCli.py`                                                                                                            | `annotate sample`、`evaluate`            |
+| 方針 1.1.0 の対応                  | `Selection/PolicyCarryOver.py`                                                                                                                   | `carry-over`                             |
 
 **まだないもの:** `StoryboardFrameSampler`、`LiveChatSource`(Phase 3)、`api_work_items` を使う `ApiScheduler`、`CostTracker`、`CollabSnowballCandidateSource`。
 
@@ -477,6 +482,16 @@ Phase 1(アーカイブ収集の MVP)は実装済みです。この節では、�
 **常時収集。** `collector daemon` は、discover(RSS)→ backfill(L2 レーン、深さ無制限、`BackfillPriorityRule` の順)→ metadata → chat → normalize → attribute を繰り返します。`DaemonLoop` はステージの失敗を切り離し、レーンを使い切ったステージは次の太平洋時間のクォータのリセットまで止め、YouTube にブロックされたステージは待機させます(1 時間から始め、続けてブロックされるたびに倍にして最大 4 時間。チャットのブロック中は静止画の取得も止め、再開時はまず動画 1 本だけで試します。`Operations/BlockProbe.py`)。`--max-hours` と穏やかな停止にも対応します。仕事のないステージが全動画を読まないよう、backfill は全チャンネルの遡りが済んでいればすぐ終わり、Vision の判定依頼は判定待ちのフレームがある動画から始め、Vision の予算で判定できるフレームが 30 枚未満(`MIN_AFFORDABLE_FRAMES`)ならフレーム取得を飛ばし、attribute の未解決の単語の集計は 1 日 1 回にしています。チャットリプレイは作業スレッドでダウンロードし、カタログへの書き込みは呼び出し元のスレッドだけで行います。カタログは WAL と 30 秒の待ち時間で開く(`Storage/CatalogConnection.py`)ので、デーモンの実行中も CLI を使えます。ログは `Data/Logs/Daemon.log`、Windows での自動起動は `Scripts/RegisterCollectorTask.ps1` です(`uvw` で起動するので、コンソール画面は出ません)。タスクトレイのアイコン(`Ui/TrayIndicator.py`。`DaemonLoop` のオブザーバーから状態を受け取る)が、収集中(緑)、待機中(青)、ブロック後の一時停止中(橙)、停止(灰)を示し、メニューからログを開く、デーモンを再起動する(`Scripts/RestartCollector.ps1` をタスクから切り離して実行します。最大 2 分は穏やかな停止を待ち、残ったプロセスは強制終了してから `Start-ScheduledTask` で起動し直します。VPN の接続などネットワークが変わって止まったときのため)、穏やかに止める、のいずれかを選べます。`Scripts/StopCollector.ps1` は、`Stop-ScheduledTask` で残る Python のプロセスも終了させます。
 
 **処理速度と YouTube の上限。** 律速はダウンローダーではなく、チャットの本数でした(30 分の 1 周で 20 本、1 時間あたり約 40 本)。そこでデーモンは 1 周で最大 100 本のチャットを取得し、取得待ちの動画が残っている間は待機を省きます(300 秒の代わりに 10 秒)。視聴ページは、チャットの 2 周分が待つまでしか読みません(`ready_target`)。YouTube 本体への要求(視聴ページ、チャット 1 本、静止画のクリップ)は、プロセスごとに 1 つの 1 時間あたりの上限に計上します(`Operations/YouTubeBudget.py`、`Config/YouTubeBudget.yaml`。重みは 1/4/2、1 時間 1,500 点)。上限に達したステージは、その周の処理を止めます。静止画は、画像判定の予算で判定できる分しか取りません(`VisionClassificationStage.count_affordable_new_frames`。今日判定できる枚数から、判定待ちの枚数を引いた数)。こうして、静止画のクリップがチャットの分の YouTube の上限を使わないようにしています。チャットの取得は、ボット確認か 5 回連続の失敗でも止まります。拒否は `BLOCKED` として記録し、動画をあきらめる判定の失敗回数には数えません。
+
+**事後コメント。** `collect comments` は、アーカイブに投稿されたコメントを Data API で取得します。チャットの状態遷移とは別の枝です。動画ごとの状態(`FETCHED`、`NORMALIZED`、`DISABLED`、`UNAVAILABLE`、`FAILED`)は `video_comments` テーブルに持ち、`videos.state` は変えません。
+
+- _対象。_ 収集期間内で、チャットを取得済みの配信(`CHAT_FETCHED`、`NORMALIZED`、`ATTRIBUTED`)。終了から `min_age_days`(14 日)以上たったものを、収集期間の `order` の順に処理します。各配信は 1 回だけ取得するので、コメントは `fetched_at` 時点のものです。終了から取得までの日数は配信ごとに異なり、その後に増えたコメントや高評価は含みません。
+- _クォータ。_ レーン L2 に計上します。残りが `reserve_units`(500)になったら止まるので、メタデータ用のクォータは必ず残ります。2026-12-29 に、保存済みの `videos.list` の件数を対象配信 13,039 本で調べたところ、1 本あたり平均 12.4 件(36% は 0 件)、約 1.04 ユニットでした。その時点で収集済みの 44,132 本では約 46,000 ユニットになります。1 本の動画は `max_calls_per_video`(300)回で打ち切り、`is_truncated` を付けます。YouTube の Web ページにはアクセスしないので、`YouTubeBudget` とチャットのブロックは関係しません。
+- _失敗。_ 失敗した動画は `max_failures`(3)回まで試します。5 本続けて失敗したら障害とみなして処理を止め、どの動画の失敗回数にも数えません。
+- _生データ。_ `Raw/Comments/{video_id}/{fetched_at}.jsonl.gz` に、全ての応答をリクエストとともに保存します。`Raw/Api/` への呼び出しごとの保存は行いません。
+- _正規化後の列。_ `comment_id`、`video_id`、`parent_id`(返信のみ)、`posted_at`、`updated_at`、`fetched_at`、`author_key`、`is_owner`、`text`、`text_norm`、`tokens`、`char_len`、`like_count`、`reply_count`。`author_key` はチャットと同じ秘密鍵で作るので、同じ視聴者をチャットとコメントの両方で追えます。表示名は残さず、YouTube が返信の先頭に付けるハンドルは `@user` に置き換えます。コメントが 0 件の配信にはファイルを作りません(`video_comments.comment_count` が 0)。
+- _デーモン。_ `Config/CommentCollection.yaml` の `is_enabled` が true のときだけ(既定は false)、各サイクルの最後に最大 300 本を処理します。
+- _未対応。_ `collector export` の出力には含めていません。動画内の位置がないので、配信とそのゲームには紐づけられますが、1 つの区間には紐づけられません。
 
 **突然の停止への備え。** 各ステージは、ファイルを書き終えてから動画の状態を進めます。そのため、電源が切れても、その動画は次回やり直されます。ファイルは `.partial` の付いた一時ファイルに書いてから名前を変えて確定し(`Storage/AtomicFile.py`。生の応答、チャット、正規化した Parquet、静止画)、デーモンの起動時に `StartupCleaner` が残った一時ファイル、静止画用のクリップ、古いチャットの作業フォルダーを消します。この片付けは別スレッドで行い、一時ファイルとクリップは起動より前のものだけを消すので、収集とトレイアイコンは `Data/` の探索を待ちません。画像判定は、バッチを送る前に見込み費用を記録します。このため停止しても費用を少なく数えることはなく、多めに数えることがあるだけです(その場合、同じバッチを二度送ることがあります)。
 

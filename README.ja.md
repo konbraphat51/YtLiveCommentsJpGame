@@ -87,6 +87,18 @@ uv run collector query --dataset Dataset/v20261207 --game マイクラ --keyword
 
 同じフィルタは、Python からも `GameChatCollector.Query.DatasetQuery` で使えます。
 
+### 事後コメントの収集
+
+アーカイブに投稿されたコメントを Data API で取得します(1 配信あたり約 1 ユニット)。各配信につき、終了から 14 日以上たってから 1 回だけ取得します。次の 2 つのコマンドを実行するか、`Config/CommentCollection.yaml` で `is_enabled: true` にしてデーモンを再起動すると、継続して収集します。ファイルは `<DATA_DIR>/Normalized/Comments/` に書き出します。`collector export` の出力にはまだ含まれません。
+
+```bash
+uv run collector collect comments --max-videos 1000
+```
+
+```bash
+uv run collector collect normalize-comments
+```
+
 ### 画像判定(静止画とゲームの判定)
 
 静止画(30 分ビンごとに 3 枚)から、ゲームと遊んだ時間を調べます。`collect frames`(yt-dlp と ffmpeg を使い、キーは不要)、`vision submit`(Batch API。少量なら `--sync`)、`vision poll`、`attribute --all` の順に実行します。`.env` に `OPENAI_API_KEY` が必要で、費用は `VISION_DAILY_BUDGET_USD` と `VISION_TOTAL_BUDGET_USD` で制限します。`collector daemon` は、キーがあるときだけこれらのステージを実行します。詳細は [Docs/Vision.ja.md](Docs/Vision.ja.md)。
@@ -117,28 +129,30 @@ uv run collector annotate evaluate Annotation/Round1.csv
 
 ## 主なCLI
 
-| コマンド                           | 用途                                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `collector channels discover`      | `Config/ChannelCandidates.csv` と `search.list` による探索の枠から候補を追加する(レーン L4)           |
-| `collector channels evaluate`      | 候補の C1〜C4 と C6 を測定する(レーン L3)                                                             |
-| `collector channels check-chat`    | 視聴ページから C5(チャットリプレイ)を測定する                                                         |
-| `collector channels apply-reviews` | C6 の人手判定を記録した後、保存済みの評価を判定し直す(通信なし)                                       |
-| `collector channels report`        | `Cohorts/` の下に `ChannelEligibility.csv`、`Cohort.csv`、`Summary.md` を書き出す                     |
-| `collector channels activate`      | コホートの PASSED のチャンネルを収集対象にする(通信なし)                                              |
-| `collector collect discover`       | コホートのチャンネルの新しいアップロードを RSS から登録する(クォータ不要)                             |
-| `collector collect backfill`       | 過去のアップロードを、期間ごとにチャンネルを順番に回って登録する(レーン L2)                           |
-| `collector collect metadata`       | 動画のメタデータを更新し(レーン L1/L2)、配信終了後にゲームカードを読む                                |
-| `collector collect chat`           | 終了したゲーム配信のチャットリプレイを yt-dlp で取得する                                              |
-| `collector collect normalize`      | 正規化・仮名化したメッセージを Parquet に書き出す                                                     |
-| `collector attribute`              | 動画にゲームの区間を付ける(通信なし。`--all` で全件をやり直す)                                        |
-| `collector daemon`                 | discover、backfill、metadata、chat、normalize、attribute を繰り返し、常時収集する                     |
-| `collector annotate sample`        | 区間の層別標本(乱数の種を固定)をアノテーション用の CSV に書き出す                                     |
-| `collector annotate evaluate`      | 記入済みの CSV を採点する(根拠ごとの正解率と Wilson の 95% 区間、混同表、Cohen の κ)                  |
-| `collector channels carry-over`    | 前の方針の版の測定値を今の版に写し、判定し直す(オフライン)                                            |
-| `collector run`                    | discover、metadata、chat、normalize、attribute を 1 回ずつ実行する                                    |
-| `collector export`                 | `Dataset/` の下に版付きのデータセットを書き出す(Parquet、DuckDB のビュー、マニフェスト、データシート) |
-| `collector query`                  | データセットをゲーム・コメント・チャンネル・時間で絞り込み、結果を書き出す                            |
-| `collector status`                 | レーンごとのクォータ、状態ごとの動画数、最近の失敗、未解決のタイトルの語を表示する                    |
+| コマンド                               | 用途                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `collector channels discover`          | `Config/ChannelCandidates.csv` と `search.list` による探索の枠から候補を追加する(レーン L4)           |
+| `collector channels evaluate`          | 候補の C1〜C4 と C6 を測定する(レーン L3)                                                             |
+| `collector channels check-chat`        | 視聴ページから C5(チャットリプレイ)を測定する                                                         |
+| `collector channels apply-reviews`     | C6 の人手判定を記録した後、保存済みの評価を判定し直す(通信なし)                                       |
+| `collector channels report`            | `Cohorts/` の下に `ChannelEligibility.csv`、`Cohort.csv`、`Summary.md` を書き出す                     |
+| `collector channels activate`          | コホートの PASSED のチャンネルを収集対象にする(通信なし)                                              |
+| `collector collect discover`           | コホートのチャンネルの新しいアップロードを RSS から登録する(クォータ不要)                             |
+| `collector collect backfill`           | 過去のアップロードを、期間ごとにチャンネルを順番に回って登録する(レーン L2)                           |
+| `collector collect metadata`           | 動画のメタデータを更新し(レーン L1/L2)、配信終了後にゲームカードを読む                                |
+| `collector collect chat`               | 終了したゲーム配信のチャットリプレイを yt-dlp で取得する                                              |
+| `collector collect normalize`          | 正規化・仮名化したメッセージを Parquet に書き出す                                                     |
+| `collector collect comments`           | 収集済みの配信に投稿されたコメントを Data API で取得する(レーン L2)                                   |
+| `collector collect normalize-comments` | 正規化・仮名化したコメントを Parquet に書き出す(オフライン)                                           |
+| `collector attribute`                  | 動画にゲームの区間を付ける(通信なし。`--all` で全件をやり直す)                                        |
+| `collector daemon`                     | discover、backfill、metadata、chat、normalize、attribute を繰り返し、常時収集する                     |
+| `collector annotate sample`            | 区間の層別標本(乱数の種を固定)をアノテーション用の CSV に書き出す                                     |
+| `collector annotate evaluate`          | 記入済みの CSV を採点する(根拠ごとの正解率と Wilson の 95% 区間、混同表、Cohen の κ)                  |
+| `collector channels carry-over`        | 前の方針の版の測定値を今の版に写し、判定し直す(オフライン)                                            |
+| `collector run`                        | discover、metadata、chat、normalize、attribute を 1 回ずつ実行する                                    |
+| `collector export`                     | `Dataset/` の下に版付きのデータセットを書き出す(Parquet、DuckDB のビュー、マニフェスト、データシート) |
+| `collector query`                      | データセットをゲーム・コメント・チャンネル・時間で絞り込み、結果を書き出す                            |
+| `collector status`                     | レーンごとのクォータ、状態ごとの動画数、最近の失敗、未解決のタイトルの語を表示する                    |
 
 ## 開発
 

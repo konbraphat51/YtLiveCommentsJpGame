@@ -18,6 +18,7 @@ Build a reproducible pipeline whose final output is a dataset where **each chat 
 | Game attribution at the **time-segment level**                                                      | Visual segmentation finer than the bin size (30 minutes by default) |
 | Coarse visual detection of gameplay from sampled still frames, using a low-cost OpenAI vision model | Downloading full video or audio; transcription                      |
 | Chat text, Super Chats, memberships, stickers, emoji                                                |                                                                     |
+| Comments posted under the archives after the stream (section 17, not exported yet)                  |                                                                     |
 
 ### 1.2 Requirements
 
@@ -53,6 +54,7 @@ These constraints shape the whole design.
 | Still frames at given times      | `yt-dlp` resolves a video-only stream URL, then `ffmpeg -ss <t> -i <url> -frames:v 1` grabs one frame | Downloads only a small byte range per frame. Fallback: `yt-dlp` storyboard sprite sheets (`sb*` formats), which are very small images.                                                                                    |
 | What is on screen                | Low-cost OpenAI vision model (Chat Completions or Responses API, `detail: "low"`, Structured Outputs) | Paid per token. The Batch API is cheaper when results are not needed immediately.                                                                                                                                         |
 | Chat of finished streams         | Chat replay via `yt-dlp` (`live_chat` subtitle track) or `chat-downloader`                            | Costs no quota. Each message has `videoOffsetTimeMsec`. Messages removed by moderators are missing.                                                                                                                       |
+| Comments under the archive       | Data API `commentThreads.list` and `comments.list`                                                    | 1 unit per 100 threads; replies missing from a thread cost 1 more unit per 100. They have a posting time but no position in the video.                                                                                    |
 | Chat during a live stream        | `chat-downloader` / `pytchat` (or Data API `liveChatMessages.list`, which costs quota)                | Needed for streamers who delete or privatize their archives.                                                                                                                                                              |
 
 ## 3. Architecture Overview
@@ -201,7 +203,7 @@ The default Data API quota is 10,000 units per day, and it **resets at midnight 
 | Lane           | Default share | Work                                                                                                                                    | Why this rank                                                                                                                     |
 | -------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | L1 Operational | 30%           | `videos.list` for new videos from cohort channels, live-status checks before a scheduled start, refetching metadata after a stream ends | Time-critical. If it is missed, data is lost (for example, chapters that are never refetched, or live capture that never starts). |
-| L2 Backfill    | 40%           | `playlistItems.list` + `videos.list` for the past streams of cohort channels                                                            | Builds the historical dataset. It can wait, but should progress evenly.                                                           |
+| L2 Backfill    | 40%           | `playlistItems.list` + `videos.list` for the past streams of cohort channels; comments posted after the streams (section 17)            | Builds the historical dataset. It can wait, but should progress evenly.                                                           |
 | L3 Eligibility | 20%           | Measuring C1–C5 for candidates (section 4.2)                                                                                            | Grows and maintains the cohort                                                                                                    |
 | L4 Discovery   | 5%            | `search.list` for new candidates (100 units per call)                                                                                   | The most expensive, and the least urgent                                                                                          |
 | Reserve        | 5%            | Manual or emergency use                                                                                                                 |                                                                                                                                   |
@@ -812,15 +814,18 @@ Data/
     Api/{video_id}/{fetched_at}.json.gz
     WatchPage/{video_id}/{fetched_at}.json.gz   # extracted ytInitialData only
     Chat/{video_id}/{capture_mode}.jsonl.gz
+    Comments/{video_id}/{fetched_at}.jsonl.gz     # one Data API response per line
     Frames/{video_id}/{offset_ms}.jpg
     Vision/{video_id}/{model}_{prompt_version}/{bin_start_ms}.json
   Normalized/
     Messages/video_id={video_id}/part-0.parquet
+    Comments/video_id={video_id}/part-0.parquet   # post-stream comments
 Dataset/
   vYYYYMMDD/...
 Config/
   ChannelPolicy.yaml
   ApiQuota.yaml           # lane shares and profiles, release time, reserve, cooldowns, call costs
+  CommentCollection.yaml  # switch and limits of the post-stream comment stage
   ChannelCandidates.csv
   ChannelTypeReviews.csv  # logged human C6 decisions
   Channels.csv            # curated attributes only (group, VTuber flag, tags)
@@ -929,19 +934,20 @@ The project owner answered these on 2026-12-08 in GitHub issues #2–#8, delegat
 
 Phase 1 (the archive MVP) is implemented. This section maps the design to the code and lists where the code differs from the design above. Phase 0 findings are in [ResearchNotes/20261207_Phase0Spike.md](../ResearchNotes/20261207_Phase0Spike.md) (Japanese).
 
-| Stage                              | Module                                                                                                                 | CLI                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1 Cohort → collected channels      | `Selection/CohortActivator.py`                                                                                         | `channels activate`            |
-| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`, `Sources/RssClient.py`                                                                   | `collect discover`, `backfill` |
-| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`, `Sources/WatchPageScraper.py`                                                           | `collect metadata`             |
-| 4 `ChatCollector`                  | `Stages/ChatCollector.py`, `Sources/ChatSources.py` (`ReplayChatSource`)                                               | `collect chat`                 |
-| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`, `Text/ChatMessageParser.py`, `Text/TextFeatureExtractor.py`, `Text/AuthorPseudonymizer.py` | `collect normalize`            |
-| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`, `Attribution/*.py`                                                                       | `attribute`                    |
-| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                            | `export`                       |
-| Query layer                        | `Query/DatasetQuery.py`, `Query/QueryFilters.py`                                                                       | `query`                        |
-| Continuous collection              | `Operations/DaemonLoop.py`, `DaemonCli.py`                                                                             | `daemon`                       |
-| Attribution validation             | `Annotation/*.py`, `AnnotationCli.py`                                                                                  | `annotate sample`, `evaluate`  |
-| Policy 1.1.0 support               | `Selection/PolicyCarryOver.py`                                                                                         | `carry-over`                   |
+| Stage                              | Module                                                                                                                                           | CLI                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| 1 Cohort → collected channels      | `Selection/CohortActivator.py`                                                                                                                   | `channels activate`                      |
+| 2 `StreamDiscoverer`               | `Stages/StreamDiscoverer.py`, `Sources/RssClient.py`                                                                                             | `collect discover`, `backfill`           |
+| 3 `MetadataCollector`              | `Stages/MetadataCollector.py`, `Sources/WatchPageScraper.py`                                                                                     | `collect metadata`                       |
+| 4 `ChatCollector`                  | `Stages/ChatCollector.py`, `Sources/ChatSources.py` (`ReplayChatSource`)                                                                         | `collect chat`                           |
+| 5 `ChatNormalizer`                 | `Stages/ChatNormalizer.py`, `Text/ChatMessageParser.py`, `Text/TextFeatureExtractor.py`, `Text/AuthorPseudonymizer.py`                           | `collect normalize`                      |
+| Post-stream comments               | `Stages/CommentCollector.py`, `Stages/CommentNormalizer.py`, `Sources/CommentReader.py`, `Text/CommentParser.py`, `Storage/CommentRepository.py` | `collect comments`, `normalize-comments` |
+| 8 `GameSegmenter` + `GameResolver` | `Stages/AttributionStage.py`, `Attribution/*.py`                                                                                                 | `attribute`                              |
+| 9 `DatasetExporter`                | `Stages/DatasetExporter.py`                                                                                                                      | `export`                                 |
+| Query layer                        | `Query/DatasetQuery.py`, `Query/QueryFilters.py`                                                                                                 | `query`                                  |
+| Continuous collection              | `Operations/DaemonLoop.py`, `DaemonCli.py`                                                                                                       | `daemon`                                 |
+| Attribution validation             | `Annotation/*.py`, `AnnotationCli.py`                                                                                                            | `annotate sample`, `evaluate`            |
+| Policy 1.1.0 support               | `Selection/PolicyCarryOver.py`                                                                                                                   | `carry-over`                             |
 
 **Not built yet:** `StoryboardFrameSampler`, `LiveChatSource` (Phase 3), `ApiScheduler` with `api_work_items`, `CostTracker`, and `CollabSnowballCandidateSource`.
 
@@ -950,6 +956,16 @@ Phase 1 (the archive MVP) is implemented. This section maps the design to the co
 **Continuous collection.** `collector daemon` repeats discover (RSS) → backfill (lane L2, unbounded depth, `BackfillPriorityRule` order) → metadata → chat → normalize → attribute. `DaemonLoop` isolates stage errors, suspends a stage until the next Pacific quota reset when its lane is exhausted, backs off when YouTube blocks a stage (1 hour, doubling with each consecutive block up to 4 hours; frame downloads pause while chat is blocked, and chat restarts with a single one-video probe, `Operations/BlockProbe.py`), and supports `--max-hours` and a graceful stop. Stages avoid reading every video when they have nothing to do: backfill returns at once when every channel's history is complete, vision submission starts from the videos with waiting frames, frame sampling is skipped while the vision budget affords fewer than 30 frames (`MIN_AFFORDABLE_FRAMES`), and the unresolved-token count of attribution runs once a day. Chat replays download in worker threads; catalog writes stay on the calling thread. The catalog is opened with WAL and a 30 s busy timeout (`Storage/CatalogConnection.py`) so CLI commands can run while the daemon does. Logs: `Data/Logs/Daemon.log`. Windows autostart: `Scripts/RegisterCollectorTask.ps1` (started through `uvw`, so no console window); a tray icon (`Ui/TrayIndicator.py`, fed by the `DaemonLoop` observer) shows whether it is collecting (green), waiting (blue), backing off after a block (orange) or stopped (grey), and its menu opens the log, restarts the daemon (`Scripts/RestartCollector.ps1`, detached from the task: a graceful stop for up to 2 minutes, then a forced stop and `Start-ScheduledTask`, for a daemon stuck after a network change such as a VPN) or stops it gracefully. `Scripts/StopCollector.ps1` also ends the Python processes that `Stop-ScheduledTask` leaves behind.
 
 **Throughput and the YouTube budget.** Chat, not the downloader, was the binding limit (20 per 30-minute cycle, about 40 per hour), so the daemon now downloads up to 100 chats per cycle and skips its idle sleep (10 s instead of 300 s) while ready videos remain. Watch pages are read only until twice the chat batch waits (`ready_target`). Every request to YouTube itself (watch page, chat video, frame clip) is charged to one hourly budget per process (`Operations/YouTubeBudget.py`, `Config/YouTubeBudget.yaml`, weights 1/4/2, 1,500 units per hour); a stage stops its batch when the budget is used up. Frames are sampled only as far as the vision budget can judge them (`VisionClassificationStage.count_affordable_new_frames`: affordable frames today minus frames already waiting), so frame clips do not take YouTube budget from chat. A chat batch also stops on a bot check or 5 failures in a row; a refusal is logged as `BLOCKED` and does not count towards giving a video up.
+
+**Post-stream comments.** `collect comments` reads the comments posted under the archives through the Data API. It is a branch beside the chat state machine: the table `video_comments` holds one state per video (`FETCHED`, `NORMALIZED`, `DISABLED`, `UNAVAILABLE`, `FAILED`), and `videos.state` never changes.
+
+- _Targets._ Streams in the collection window whose chat was obtained (`CHAT_FETCHED`, `NORMALIZED`, `ATTRIBUTED`), in the window's `order`, at least `min_age_days` (14) after they ended. Each stream is read once, so the comments are a snapshot at `fetched_at`; streams differ in age at that time, and comments or likes added later are missing.
+- _Quota._ Charged to lane L2. The stage stops while `reserve_units` (500) are left, so metadata always keeps some quota. On 2026-12-29, stored `videos.list` counts of 13,039 target streams gave a mean of 12.4 comments (36% had none) and about 1.04 units per stream, that is, about 46,000 units for the 44,132 streams collected by then. A video stops at `max_calls_per_video` (300) and is marked `is_truncated`. No request goes to YouTube's web pages, so `YouTubeBudget` and chat blocks do not apply.
+- _Failures._ A failing video is retried up to `max_failures` (3). Five failures in a row are treated as an outage: the run stops and none of them counts against a video.
+- _Raw data._ `Raw/Comments/{video_id}/{fetched_at}.jsonl.gz` holds every response with its request; it replaces the per-call files under `Raw/Api/`.
+- _Normalized columns._ `comment_id`, `video_id`, `parent_id` (replies only), `posted_at`, `updated_at`, `fetched_at`, `author_key`, `is_owner`, `text`, `text_norm`, `tokens`, `char_len`, `like_count`, `reply_count`. `author_key` uses the same secret as chat, so a viewer can be followed across both. Display names are dropped, and the handle YouTube puts at the start of a reply becomes `@user`. A stream without comments gets no file (`video_comments.comment_count` is 0).
+- _Daemon._ The stages run last in each cycle, up to 300 streams, only when `is_enabled` is true in `Config/CommentCollection.yaml` (default: false).
+- _Not done._ `collector export` does not include these comments. They have no video offset, so they can be linked to a stream and its games but not to one segment.
 
 **Crash safety.** A stage moves a video to its next state only after its files are complete, so after a power cut the video is redone. Files are written to a `.partial` sibling and renamed onto the target (`Storage/AtomicFile.py`; raw responses, chat, normalized Parquet, frames), and `StartupCleaner` removes leftover partial files, frame clips and stale chat scratch folders when the daemon starts. It runs in a background thread and deletes only partial files and clips older than that start, so collection and the tray icon do not wait for the search of `Data/`. The vision stage reserves a batch's estimated cost before sending it, so a crash can over-count spending but never hide it (the batch may then be sent twice).
 

@@ -125,7 +125,7 @@ The Data API quota is 10,000 units per day, and the day is counted in Pacific Ti
 | Lane           | `steady` share (units) | `bootstrap` share (units) | Work                                                                    |
 | -------------- | ---------------------- | ------------------------- | ----------------------------------------------------------------------- |
 | L1 Operational | 30% (3,000)            | 5% (500)                  | New videos of cohort channels, live checks, final refetch after streams |
-| L2 Backfill    | 40% (4,000)            | 0% (0)                    | Past streams of cohort channels                                         |
+| L2 Backfill    | 40% (4,000)            | 0% (0)                    | Past streams of cohort channels and the comments posted under them      |
 | L3 Eligibility | 20% (2,000)            | 60% (6,000)               | Measuring candidates (section 4.2)                                      |
 | L4 Discovery   | 5% (500)               | 30% (3,000)               | `search.list` points (100 units each)                                   |
 | Reserve        | 5% (500)               | 5% (500)                  | Never spent automatically                                               |
