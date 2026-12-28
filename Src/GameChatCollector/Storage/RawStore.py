@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,19 @@ class RawStore:
             with replace_on_success(path) as temporary:
                 temporary.write_bytes(gzip.compress(body))
         return path
+
+    def put_json_lines(self, relative_path: str, records: Iterable[dict[str, Any]]) -> tuple[Path, str]:
+        """Writes one JSON object per line into Raw/{relative_path}.gz and returns (path, sha256 of the uncompressed bytes).
+
+        Args:
+            relative_path: Target such as "Comments/{video_id}/{timestamp}.jsonl".
+            records: The objects to store.
+        """
+        target = self._root / f"{relative_path}.gz"
+        body = "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records).encode("utf-8")
+        with replace_on_success(target) as temporary:
+            temporary.write_bytes(gzip.compress(body, compresslevel=6))
+        return target, hashlib.sha256(body).hexdigest()
 
     def put_file(self, relative_path: str, source: Path) -> tuple[Path, str]:
         """Gzips a downloaded file into Raw/{relative_path}.gz and returns (path, sha256 of the uncompressed bytes).
