@@ -49,6 +49,11 @@ class Settings(BaseSettings):
         return self.data_dir / "Normalized" / "Messages"
 
     @property
+    def normalized_comments_dir(self) -> Path:
+        """Root of the normalized comment Parquet files."""
+        return self.data_dir / "Normalized" / "Comments"
+
+    @property
     def frames_dir(self) -> Path:
         """Root of the stored frame JPEGs (Frames/{video_id}/{offset_s}.jpg)."""
         return self.data_dir / "Frames"

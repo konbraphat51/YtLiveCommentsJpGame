@@ -75,6 +75,20 @@ def normalize_chat(max_videos: MaxOption = 100) -> None:
     typer.echo(f"videos={report.videos} messages={report.messages} failed={report.failed}")
 
 
+@collect_app.command("comments")
+def collect_comments(max_videos: MaxOption = 100) -> None:
+    """Downloads the comments posted under collected streams through the Data API (lane L2)."""
+    report = Context().build_comment_collector().collect(max_videos)
+    typer.echo(f"fetched={report.fetched} disabled={report.disabled} unavailable={report.unavailable} failed={report.failed} reserve_reached={report.is_reserve_reached} budget_exhausted={report.is_budget_exhausted} interrupted={report.is_interrupted}")
+
+
+@collect_app.command("normalize-comments")
+def normalize_comments(max_videos: MaxOption = 1000) -> None:
+    """Writes normalized, pseudonymized comment Parquet files (offline)."""
+    report = Context().build_comment_normalizer().normalize_pending(max_videos)
+    typer.echo(f"videos={report.videos} comments={report.comments} failed={report.failed}")
+
+
 def attribute_videos(is_all: Annotated[bool, typer.Option("--all", help="Also re-attribute videos that are already ATTRIBUTED.")] = False) -> None:
     """Labels normalized videos with game segments (offline, free)."""
     context = Context()

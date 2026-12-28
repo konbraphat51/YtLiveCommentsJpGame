@@ -113,6 +113,7 @@ def show_status(profile: ProfileOption = None) -> None:
         typer.echo(f"{lane.value}: spent={usage.get(lane, 0)} remaining={context.budget.remaining(lane, now)}")
     typer.echo(f"active channels: {len(context.collection.list_channels())}")
     typer.echo(f"videos by state: {dict(sorted(context.collection.count_videos_by_state().items()))}")
+    typer.echo(f"comments by state: {dict(sorted(context.comments.count_by_state().items()))}")
     for failure in context.collection.list_recent_failures(5):
         typer.echo(f"  failed {failure['stage']} {failure['video_id']}: {str(failure['error'])[:120]}")
     for token, count in context.attribution.list_unresolved_tokens(5):

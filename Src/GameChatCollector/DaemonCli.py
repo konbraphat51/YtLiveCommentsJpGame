@@ -41,6 +41,8 @@ LOG_BYTES = 5_000_000
 LOG_BACKUPS = 5
 # frames of a typical stream (3 per 30 minutes over about 5 hours); below this the vision budget is treated as spent
 MIN_AFFORDABLE_FRAMES = 30
+# videos whose comments are downloaded per cycle; a few minutes of sequential Data API calls
+COMMENT_VIDEOS = 300
 # stops the running daemon (gracefully, then by force) and starts the Task Scheduler task again
 RESTART_SCRIPT = Path(__file__).resolve().parents[2] / "Scripts" / "RestartCollector.ps1"
 
@@ -126,7 +128,26 @@ def build_stages(context: Context, stop_event: threading.Event, chat_workers: in
     # the vision stages spend money, so they run only when the OpenAI key is configured
     if context.settings.openai_api_key is not None:
         stages += build_vision_stages(context, stop_event, frame_videos, vision_videos, paused_while_blocked="chat")
-    return [*stages, DaemonStage("attribute", attribute)]
+    # last, because a batch takes minutes and is the least urgent work
+    comment_stages = build_comment_stages(context, stop_event) if context.comment_settings.is_enabled else []
+    return [*stages, DaemonStage("attribute", attribute), *comment_stages]
+
+
+def build_comment_stages(context: Context, stop_event: threading.Event) -> list[DaemonStage]:
+    """Creates the stages that download and normalize post-stream comments (Data API only, so a YouTube block does not pause them)."""
+    collector = context.build_comment_collector()
+    normalizer = context.build_comment_normalizer()
+
+    def collect_comments() -> StageOutcome:
+        report = collector.collect(COMMENT_VIDEOS, stop_event.is_set)
+        summary = f"fetched={report.fetched} disabled={report.disabled} unavailable={report.unavailable} failed={report.failed} reserve_reached={report.is_reserve_reached} interrupted={report.is_interrupted}"
+        return StageOutcome(summary, report.is_budget_exhausted)
+
+    def normalize_comments() -> StageOutcome:
+        report = normalizer.normalize_pending(COMMENT_VIDEOS)
+        return StageOutcome(f"videos={report.videos} comments={report.comments} failed={report.failed}")
+
+    return [DaemonStage("comments", collect_comments), DaemonStage("normalize_comments", normalize_comments)]
 
 
 def build_vision_stages(context: Context, stop_event: threading.Event, frame_videos: int, vision_videos: int, paused_while_blocked: str | None = None) -> list[DaemonStage]:
