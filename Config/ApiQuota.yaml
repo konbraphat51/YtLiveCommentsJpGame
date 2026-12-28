@@ -35,3 +35,5 @@ costs:
   channels.list: 1
   playlistItems.list: 1
   videos.list: 1
+  commentThreads.list: 1
+  comments.list: 1

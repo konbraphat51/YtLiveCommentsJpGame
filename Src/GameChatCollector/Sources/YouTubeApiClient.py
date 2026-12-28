@@ -18,6 +18,14 @@ API_ROOT = "https://www.googleapis.com/youtube/v3/"
 BATCH_SIZE = 50
 
 
+class CommentsDisabledError(RuntimeError):
+    """Raised when the uploader has turned comments off for a video."""
+
+
+class VideoNotFoundError(RuntimeError):
+    """Raised when the API no longer knows a video (private or deleted)."""
+
+
 @dataclass(frozen=True)
 class PlaylistReadResult:
     """Playlist items read back to a cut-off date."""
@@ -48,15 +56,19 @@ class YouTubeApiClient:
         self._http = http or httpx.Client(base_url=API_ROOT, timeout=30.0, headers={"X-Goog-Api-Key": api_key})
         self._clock = clock or (lambda: datetime.now(UTC))
 
-    def _call(self, method: str, lane: Lane, params: dict[str, Any]) -> dict[str, Any]:
-        """Charges the lane, performs the call, archives the response and returns it."""
+    def _send(self, method: str, lane: Lane, params: dict[str, Any]) -> tuple[httpx.Response, dict[str, Any], datetime]:
+        """Charges the lane, performs the call and returns (response, body, request time); raises QuotaExhaustedError when the lane is empty."""
         now = self._clock()
         self._budget.spend(lane, self._quota_settings.cost(method), now)
         response = self._http.get(method.split(".")[0], params=params)
         payload: dict[str, Any] = response.json()
+        return response, payload, now
+
+    def _call(self, method: str, lane: Lane, params: dict[str, Any]) -> dict[str, Any]:
+        """Performs a charged call, archives the response and returns it."""
+        response, payload, now = self._send(method, lane, params)
         self._raw_store.put_json(f"Api/{method}", payload, {"params": params, "status": response.status_code}, now)
-        if response.status_code == 403 and "quotaExceeded" in response.text:
-            raise QuotaExhaustedError("Data API reported quotaExceeded")
+        _raise_for_quota(response)
         if response.status_code == 404:
             return {"items": []}
         response.raise_for_status()
@@ -106,6 +118,30 @@ class YouTubeApiClient:
             chunk = video_ids[start : start + BATCH_SIZE]
             items += self._call("videos.list", lane, {"part": "snippet,liveStreamingDetails,statistics", "id": ",".join(chunk), "maxResults": BATCH_SIZE}).get("items", [])
         return items
+
+    def call_comments(self, method: str, lane: Lane, params: dict[str, Any]) -> dict[str, Any]:
+        """Performs one charged comment call, translating refusals into typed errors; the caller archives the response.
+
+        Args:
+            method: "commentThreads.list" or "comments.list".
+            lane: Lane charged for the call.
+            params: Query parameters.
+        """
+        response, payload, _ = self._send(method, lane, params)
+        _raise_for_quota(response)
+        reasons = {e.get("reason") for e in payload.get("error", {}).get("errors", [])}
+        if "commentsDisabled" in reasons:
+            raise CommentsDisabledError("comments are disabled")
+        if response.status_code == 404:
+            raise VideoNotFoundError(f"not found: {', '.join(sorted(str(r) for r in reasons))}")
+        response.raise_for_status()
+        return payload
+
+
+def _raise_for_quota(response: httpx.Response) -> None:
+    """Raises QuotaExhaustedError if the API itself reports that the daily quota is used up."""
+    if response.status_code == 403 and "quotaExceeded" in response.text:
+        raise QuotaExhaustedError("Data API reported quotaExceeded")
 
 
 def _format(moment: datetime) -> str:
