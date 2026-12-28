@@ -1,6 +1,6 @@
 # CLAUDE.md v1.5.1
 
-Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/27). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
+Check the newest version in [Gist](https://gist.github.com/konbraphat51/af909a374c59d306c2d2b3fd7788507e) every Monday (Last checked: 2026/12/29). If newer, replace `## User Requests` with the newest document and update the version number, and be careful not to erace `## Claude Notes`. Even if not newer, update the "Last checked" date in this line so that you don't have to make a duplicated fetch. If you noticed it is not updated since last Monday, update.
 
 READ `CLAUDE.local.md` too if exists.
 
@@ -179,3 +179,4 @@ export default {
 - Vision spending goes only through `CostTracker` (`VISION_DAILY_BUDGET_USD`, `VISION_TOTAL_BUDGET_USD`). The current OpenAI key is capped at USD 10 and expires about 2027-01-07 (about USD 0.27 used by 2026-12-08). Never call the real API from tests.
 - Gotcha (2026-12-08): even the user's home network got `google.com/sorry` after ~150 yt-dlp clip downloads plus daemon watch-page reads in one morning. Never run frame sampling, `check-chat` and the daemon at the same time; when blocked, wait hours (the daemon backs off) and never try to bypass it.
 - Scratch space (2026-12-11): chat downloads are staged in `Data/Scratch` (D:), not the system temp folder on C:. New code that writes big temporary files must use `Data/` too; `StartupCleaner` clears stale `chat_*` folders there.
+- Post-stream comments (2026-12-29): `collect comments` / `normalize-comments` use the Data API only (lane L2, `video_comments` table, raw in `Raw/Comments/`, Parquet in `Normalized/Comments/`). Limits and the daemon switch are in `Config/CommentCollection.yaml` (`is_enabled: false` until the owner starts it). `Context().build_comment_collector()` is the wiring. Not part of `collector export`: publishing them needs an owner decision.
