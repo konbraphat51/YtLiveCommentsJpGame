@@ -89,7 +89,7 @@ The same filters are available in Python through `GameChatCollector.Query.Datase
 
 ### Collecting post-stream comments
 
-Comments posted under the archives are read through the Data API (about 1 unit per stream), once per stream and at least 14 days after it ended. Run the two commands below, or set `is_enabled: true` in `Config/CommentCollection.yaml` and restart the daemon to collect them continuously. The files are written to `<DATA_DIR>/Normalized/Comments/`; `collector export` does not include them yet.
+Comments posted under the archives are read through the Data API (about 1 unit per stream), once per stream and at least 14 days after it ended. Run the two commands below, or set `is_enabled: true` in `Config/CommentCollection.yaml` and restart the daemon to collect them continuously. The files are written to `<DATA_DIR>/Normalized/Comments/`; `collector export` publishes them as `comments.parquet` and the view `v_comments`, linked to the stream and all its games.
 
 ```bash
 uv run collector collect comments --max-videos 1000

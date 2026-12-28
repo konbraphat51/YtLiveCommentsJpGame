@@ -6,13 +6,14 @@ How a dataset version made by `collector export` is published. Decided by the pr
 
 ## What Is Published
 
-| Item                                           | Published | Notes                                                       |
-| ---------------------------------------------- | --------- | ----------------------------------------------------------- |
-| `Dataset/v<YYYYMMDD>/` (Parquet, DuckDB views) | Yes       | Release asset, one archive per version                      |
-| `MANIFEST.json`, `DATASHEET.md`, `LICENSE.md`  | Yes       | Inside the archive; also paste the datasheet in the release |
-| Commenter channel IDs and display names        | No        | Only `author_key` (keyed HMAC)                              |
-| `AUTHOR_HASH_SECRET`                           | Never     | Publishing it would allow re-identification                 |
-| `Data/` (catalog, raw chat, watch pages)       | No        | Raw data stays local                                        |
+| Item                                                  | Published | Notes                                                                                                                                                                                     |
+| ----------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Dataset/v<YYYYMMDD>/` (Parquet, DuckDB views)        | Yes       | Release asset, one archive per version                                                                                                                                                    |
+| Post-stream comments (`comments.parquet`)             | Yes       | With text, pseudonymized like chat (owner decision, 2026-12-29). Read through the Data API: check the YouTube API Services terms on storing and redistributing API data before publishing |
+| `MANIFEST.json`, `DATASHEET.md`, `LICENSE.md`         | Yes       | Inside the archive; also paste the datasheet in the release                                                                                                                               |
+| Commenter channel IDs and display names               | No        | Only `author_key` (keyed HMAC)                                                                                                                                                            |
+| `AUTHOR_HASH_SECRET`                                  | Never     | Publishing it would allow re-identification                                                                                                                                               |
+| `Data/` (catalog, raw chat and comments, watch pages) | No        | Raw data stays local                                                                                                                                                                      |
 
 ## Steps
 

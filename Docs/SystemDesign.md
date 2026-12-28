@@ -18,7 +18,7 @@ Build a reproducible pipeline whose final output is a dataset where **each chat 
 | Game attribution at the **time-segment level**                                                      | Visual segmentation finer than the bin size (30 minutes by default) |
 | Coarse visual detection of gameplay from sampled still frames, using a low-cost OpenAI vision model | Downloading full video or audio; transcription                      |
 | Chat text, Super Chats, memberships, stickers, emoji                                                |                                                                     |
-| Comments posted under the archives after the stream (section 17, not exported yet)                  |                                                                     |
+| Comments posted under the archives after the stream (section 17)                                    |                                                                     |
 
 ### 1.2 Requirements
 
@@ -495,6 +495,7 @@ erDiagram
 
 - `Messages/year_month=YYYY-MM/*.parquet`: the fact table. These are the messages joined to segments on `video_id` with `start_ms <= video_offset_ms < end_ms`. Besides the message columns, it adds `game_id`, `label_type`, `attribution_source` and `attribution_confidence`, plus the **denormalized filter keys** `channel_id`, `segment_offset_ms` (time since the segment started) and `stream_offset_ratio` (0–1 position within the stream). Rows within each file are sorted by `(game_id, channel_id, video_id, video_offset_ms)`, so Parquet row-group statistics let readers skip data when filtering by game or channel.
 - Dimension tables: `videos.parquet`, `channels.parquet`, `games.parquet`, `game_aliases.parquet`, `game_segments.parquet`
+- `comments.parquet`: comments posted under the archives, one row each (section 17), plus `channel_id`. `video_comments.parquet` holds the collection state per stream, which tells streams without comments from streams not collected.
 - `channel_eligibility.parquet`: the measured criteria values and results for every evaluated candidate, including those that were excluded. Researchers can use it to describe the population and to run sensitivity analyses at other thresholds.
 - `Dataset.duckdb`: a DuckDB file containing **views only** over the Parquet files (section 6.4). The Parquet files stay the source of truth.
 - `MANIFEST.json`: the code commit, `resolver_version`, alias dictionary hash, `policy_version` with its reference date and cohort size, collection window and row counts
@@ -509,6 +510,7 @@ The dataset is modeled as a **star schema**. Messages form the fact table, and c
 | View                    | Content                                                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `v_messages`            | The fact table joined with every dimension: one wide row per message, including the game title (ja/en), genres, the channel group and so on |
+| `v_comments`            | Post-stream comments joined with their stream, channel and every game of the stream                                                         |
 | `v_game_segments`       | Segments with their game and channel attributes, duration and message count                                                                 |
 | `v_game_stats`          | Per-game totals: streams, channels, stream-hours, messages, Super Chat amount                                                               |
 | `v_channel_game_matrix` | Channel × game: stream-hours and messages                                                                                                   |
@@ -965,7 +967,7 @@ Phase 1 (the archive MVP) is implemented. This section maps the design to the co
 - _Raw data._ `Raw/Comments/{video_id}/{fetched_at}.jsonl.gz` holds every response with its request; it replaces the per-call files under `Raw/Api/`.
 - _Normalized columns._ `comment_id`, `video_id`, `parent_id` (replies only), `posted_at`, `updated_at`, `fetched_at`, `author_key`, `is_owner`, `text`, `text_norm`, `tokens`, `char_len`, `like_count`, `reply_count`. `author_key` uses the same secret as chat, so a viewer can be followed across both. Display names are dropped, and the handle YouTube puts at the start of a reply becomes `@user`. A stream without comments gets no file (`video_comments.comment_count` is 0).
 - _Daemon._ The stages run last in each cycle, up to 300 streams, only when `is_enabled` is true in `Config/CommentCollection.yaml` (default: false).
-- _Not done._ `collector export` does not include these comments. They have no video offset, so they can be linked to a stream and its games but not to one segment.
+- _Export._ `collector export` writes `comments.parquet` and `video_comments.parquet` (owner decision, 2026-12-29). Comments have no video offset, so the view `v_comments` gives each one every game of its stream (`game_ids`, in order of first play) instead of one segment. Filter on `len(game_ids) = 1` to use only single-game streams. `DatasetQuery` and `collector query` cover chat only; query `v_comments` with SQL.
 
 **Crash safety.** A stage moves a video to its next state only after its files are complete, so after a power cut the video is redone. Files are written to a `.partial` sibling and renamed onto the target (`Storage/AtomicFile.py`; raw responses, chat, normalized Parquet, frames), and `StartupCleaner` removes leftover partial files, frame clips and stale chat scratch folders when the daemon starts. It runs in a background thread and deletes only partial files and clips older than that start, so collection and the tray icon do not wait for the search of `Data/`. The vision stage reserves a batch's estimated cost before sending it, so a crash can over-count spending but never hide it (the batch may then be sent twice).
 

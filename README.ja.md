@@ -89,7 +89,7 @@ uv run collector query --dataset Dataset/v20261207 --game マイクラ --keyword
 
 ### 事後コメントの収集
 
-アーカイブに投稿されたコメントを Data API で取得します(1 配信あたり約 1 ユニット)。各配信につき、終了から 14 日以上たってから 1 回だけ取得します。次の 2 つのコマンドを実行するか、`Config/CommentCollection.yaml` で `is_enabled: true` にしてデーモンを再起動すると、継続して収集します。ファイルは `<DATA_DIR>/Normalized/Comments/` に書き出します。`collector export` の出力にはまだ含まれません。
+アーカイブに投稿されたコメントを Data API で取得します(1 配信あたり約 1 ユニット)。各配信につき、終了から 14 日以上たってから 1 回だけ取得します。次の 2 つのコマンドを実行するか、`Config/CommentCollection.yaml` で `is_enabled: true` にしてデーモンを再起動すると、継続して収集します。ファイルは `<DATA_DIR>/Normalized/Comments/` に書き出します。`collector export` は、これを `comments.parquet` とビュー `v_comments` として出力します(配信と、そこで遊んだ全てのゲームに紐づきます)。
 
 ```bash
 uv run collector collect comments --max-videos 1000
